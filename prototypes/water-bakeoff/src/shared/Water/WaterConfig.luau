@@ -20,9 +20,11 @@ local WaterConfig = {
 	-- The fog distance: deeper than this below sea level, nobody can see the surface.
 	HIDE_DEPTH = 160,
 
-	-- Swell waves, one entry per wave.
+	-- Swell waves, one entry per wave. Wavelengths don't divide the 128-stud tile, so the swell
+	-- never lines up with the tile lattice; all stay at least 4 × BONE_SPACING. The speeds are
+	-- slower than deep-water physics on purpose: a heavy, calm swell.
 	WAVE_AMPLITUDE = { 1.2, 0.6, 0.3 },
-	WAVE_LENGTH = { 128, 96, 64 },
+	WAVE_LENGTH = { 131, 89, 67 },
 	WAVE_SPEED = { 12, 9, 7 },
 	WAVE_DIR_X = { 1, 0.6, -0.8 },
 	WAVE_DIR_Z = { 0, 0.8, 0.6 },
@@ -32,10 +34,22 @@ local WaterConfig = {
 	SPLASH_MIN_SPEED = 8,
 	SPLASH_FULL_SPEED = 60,
 	SPLASH_COOLDOWN = 0.3,
-	SPLASH_POOL = 6,
+	SPLASH_POOL = 9,
 	SPLASH_CHECK_HZ = 30,
+	-- Probes along the body (snout, middle, tail), as fractions of half the body length. A long
+	-- shark re-entering throws a run of splashes; the probes share one splash's particle budget.
+	SPLASH_PROBES = { 0.8, 0, -0.8 },
+	SPLASH_FOAM_LIFETIME = 4,
 	WAKE_DEPTH = 4,
 	WAKE_MIN_SPEED = 10,
+	WAKE_OUTER_HALF_WIDTH = 2.6,
+	WAKE_INNER_HALF_WIDTH = 0.8,
+	WAKE_FOAM_SPACING = 3,
+
+	-- Seen from below, the sky squeezes into a bright window of radius depth × tan(48.6°).
+	SNELL_WINDOW_FACTOR = 1.13,
+	SNELL_WINDOW_MIN_DEPTH = 6,
+	SNELL_WINDOW_MAX_RADIUS = 150,
 
 	RIPPLE_MIN_STRENGTH = 0.5,
 	MAX_RIPPLES = 4,

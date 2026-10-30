@@ -40,6 +40,20 @@ function Swell.offset(x: number, z: number, t: number): number
 	return sum
 end
 
+-- The swell's slope (∂h/∂x, ∂h/∂z) at world (x, z) and server time t. Tilting bones to it lets
+-- the swell catch the light; moving them only up and down leaves the surface lit as if flat.
+function Swell.slope(x: number, z: number, t: number): (number, number)
+	local slopeX = 0
+	local slopeZ = 0
+	for i = 1, count do
+		local k = waveNumber[i]
+		local c = amplitude[i] * k * math.cos(k * (directionX[i] * x + directionZ[i] * z - speed[i] * t) + phase[i])
+		slopeX += c * directionX[i]
+		slopeZ += c * directionZ[i]
+	end
+	return slopeX, slopeZ
+end
+
 function Swell.amplitudeSum(): number
 	return amplitudeSum
 end

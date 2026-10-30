@@ -48,10 +48,27 @@ No Terrain water volume: it's read-only and has an open rendering bug with strea
 
 1. Atmosphere and fog driven by the camera's depth zone.
 2. A ColorCorrection tint.
-3. A small, dark skybox (Atmosphere doesn't fog the sky [engine]).
+3. A small underwater skybox with a vertical gradient, light cyan above to deep blue below. Atmosphere's Density "does not directly affect the skybox" [engine] ([Atmosphere](https://create.roblox.com/docs/reference/engine/classes/Atmosphere)); whether Haze and Offset change it is untested.
 4. A surface mesh that follows the camera, seen from below and from above. Its look, swell and splashes are on the [water](water.md) page.
 
 The seabed is meshes. Expanded Terrain (full launch 2026-10-22) is usable only for a thick seabed: its client performance gains were switched off on 2026-10-27 pending a crash fix, and terrain thinner than 16 voxels can vanish under small streaming radii [engine].
+
+### Depth zones [proposed]
+
+Underwater colour is two layers, as in Maneater: Atmosphere for the distance the light travels, and a ColorCorrection `TintColor` that cuts red first with depth. Both change only when the camera changes zone, tweened over 1 s. The values are starting points from the [water research report](../../reports/Game%20water%20visuals%20and%20techniques.md), not yet tuned on a phone.
+
+| Zone | Depth below sea level | Atmosphere Color / Decay | Density | `TintColor` (R, G, B) | Grade | What it shows |
+|---|---|---|---|---|---|---|
+| Sunlit | 0–40 studs | #2C9ED8 / #1B5FAA | 0.40 | 0.85, 0.97, 1.0 | Contrast +0.03, Brightness +0.02 | Light shafts, the bright window overhead |
+| Middle | 40–100 studs | #1B5FAA / #123A78 | 0.46 | 0.6, 0.85, 1.0 | Saturation −0.05, Contrast +0.04 | Fewer shafts, schools, reef edges |
+| Deep | Below 100 studs | #123A78 / #0A1A3D | 0.52 | 0.4, 0.65, 0.9 | Saturation −0.15, Contrast −0.03, Brightness −0.02 | Drop-offs, giant silhouettes, bioluminescence |
+
+- A boundary moves 3 studs away from the side the camera is on, so zones don't flicker at the edges.
+- `TintColor` scales every pixel, the player's shark and blood included, so its red stays at 0.4 or more. It also scales the fog, so the two darken together: judge the final on-screen colour on a phone screenshot, not the numbers.
+- Fog lightness steps down by zone but never reaches black, so silhouettes still read. Fog must reach full density inside the streaming and fish render radii, or pop-in breaks the illusion.
+- Marine snow: one ParticleEmitter in a 60 × 40 × 60 stud box that follows the camera, about 30 particles a second, 4–8 s life, 0.2-stud flakes in world space, so the shark's speed reads as parallax.
+- Light shafts: a pool of 6 additive Beams (`LightEmission` 1, `LightInfluence` 0) on a ring around the camera, 55 studs long, wider at the bottom and fading out downward. All 6 in the sunlit zone, 3 in the middle zone, none deeper. SunRays can't do this: it needs a visible sun and is off at low graphics levels.
+- Bioluminescence in the deep comes from Neon or emissive masks with additive particle halos, and at most a few shadowless PointLights near the camera.
 
 ### Textures [decided]
 
@@ -106,5 +123,6 @@ On-device checks only; see [testing-and-performance](testing-and-performance.md)
 
 ## History
 
+- 2026-10-30 — Added depth zones (fog and tint per zone, marine snow, light shafts) and corrected the skybox claim: the docs say only that Atmosphere's Density doesn't directly affect the sky — from the water research report.
 - 2026-10-30 — Linked the surface mesh to the new [water](water.md) page — the surface design outgrew one list item.
 - 2026-10-30 — Created with the planned design from the tech stack research.

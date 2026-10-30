@@ -16,15 +16,14 @@ local BakeoffConfig = {
 	TERRAIN_GAP_SECONDS = 12,
 
 	-- Variants run in this order. Set ONLY to one variant's name to run just that one.
-	VARIANTS = { "Off", "M0", "M1", "M1s", "M2", "T" },
+	VARIANTS = { "Off", "M0", "M1", "M2", "T" },
 	ONLY = nil :: string?,
 
 	VARIANT_LABELS = {
 		Off = "Off: no water surface (baseline)",
-		M0 = "M0: mesh tiles, tier 0 (flat, ripple drift, splashes)",
-		M1 = "M1: mesh tiles, tier 1 (adds the bone swell)",
-		M1s = "M1s: tier 1 without ripple drift (tiles stay still)",
-		M2 = "M2: mesh tiles, tier 2 (faster swell, adds ripples)",
+		M0 = "M0: mesh tiles, tier 0 (still surface, baked look, splashes)",
+		M1 = "M1: mesh tiles, tier 1 (adds the tilted bone swell)",
+		M2 = "M2: mesh tiles, tier 2 (adds ripple drift and ripples)",
 		T = "T: Terrain water (built-in look, same splashes)",
 	} :: { [string]: string },
 

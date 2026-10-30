@@ -6,6 +6,7 @@ Format: `- [page](link) — what changed`
 
 ## 2026-10-30
 
+- [water](systems/water.md), [rendering](systems/rendering.md) — Folded in the water research report: a baked look that survives graphics level 1, an opaque surface, drift at tier 2 only, tilted bones and irregular swell wavelengths, six-layer splashes with body probes, a two-Trail wake, a Snell's-window disc, and underwater depth zones with marine snow and light shafts.
 - [water](systems/water.md), [testing-and-performance](systems/testing-and-performance.md) — First bake-off runs on a PC: two meshes per tile, a light-web underside, the far frame, variant M1s, and the measurements.
 - [water](systems/water.md) — Created as a proposal: surface tiles, swell, splashes, water tiers and the Terrain water bake-off.
 - [decisions](decisions.md) — D8 links the water page, and lists fixes to Terrain water's streaming bugs and the water bake-off as reasons to revisit.

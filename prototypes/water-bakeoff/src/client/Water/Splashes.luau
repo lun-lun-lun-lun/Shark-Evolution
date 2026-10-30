@@ -1,8 +1,9 @@
 --!strict
 -- Spec: wiki/systems/water.md (Splashes and wakes)
--- Detects sharks crossing sea level from positions the client already has, and plays pooled
--- particle bursts. No remote events. Particle textures are Roblox's built-in rbxasset ones, so the
--- prototype needs no uploads.
+-- Detects sharks crossing sea level at probes along each body, from positions the client already
+-- has, and plays pooled six-layer particle bursts. Wakes are two soft Trails plus foam dropped per
+-- stud travelled. No remote events. Textures are Roblox's built-in rbxasset ones, so the prototype
+-- needs no uploads.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -13,38 +14,57 @@ local SurfaceTiles = require(script.Parent.SurfaceTiles)
 
 local SEA = WaterConfig.SEA_LEVEL_Y
 local CHECK_INTERVAL = 1 / WaterConfig.SPLASH_CHECK_HZ
-local WAKE_HALF_WIDTH = 1.8
+local PROBES = WaterConfig.SPLASH_PROBES
+local PROBE_SHARE = 1 / #PROBES
+local FOAM_LIFETIME = WaterConfig.SPLASH_FOAM_LIFETIME
+local FOAM_SPACING = WaterConfig.WAKE_FOAM_SPACING
 
-local SMOKE_TEXTURE = "rbxasset://textures/particles/smoke_main.dds"
-local SPARKLE_TEXTURE = "rbxasset://textures/particles/sparkles_main.dds"
-local RING_TEXTURE = "rbxasset://textures/particles/explosion01_shockwave_main.dds"
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
+local RING = "rbxasset://textures/particles/explosion01_shockwave_main.dds"
+local CORE = "rbxasset://textures/particles/explosion01_core_main.dds"
+local WHITE = Color3.fromRGB(235, 245, 255)
 
 type Rig = {
 	attachment: Attachment,
-	spray: ParticleEmitter,
+	core: ParticleEmitter,
+	droplets: ParticleEmitter,
+	mist: ParticleEmitter,
+	ring: ParticleEmitter,
 	foam: ParticleEmitter,
 	bubbles: ParticleEmitter,
-	ring: ParticleEmitter,
 	usedAt: number,
 }
 
-type Tracker = {
+type Probe = {
 	side: number,
 	lastY: number,
+	lastPosition: Vector3,
+	lastSplash: number,
+}
+
+type Tracker = {
+	probes: { Probe },
 	lastX: number,
 	lastZ: number,
-	lastSplash: number,
 	lastSeen: number,
-	wake0: Attachment,
-	wake1: Attachment,
-	trail: Trail,
+	foamDistance: number,
+	outer0: Attachment,
+	outer1: Attachment,
+	inner0: Attachment,
+	inner1: Attachment,
+	centre: Attachment,
+	outerTrail: Trail,
+	innerTrail: Trail,
+	wakeFoam: ParticleEmitter,
 }
 
 local holder: Part
 local rigs: { Rig } = {}
 local trackers: { [BasePart]: Tracker } = {}
+local coreSizes: { NumberSequence } = {}
 local ringSizes: { NumberSequence } = {}
-local sprayRanges: { NumberRange } = {}
+local dropletSpeeds: { NumberRange } = {}
 local checkTimer = 0
 local frame = 0
 local ripplesOn = false
@@ -61,8 +81,16 @@ local function emitter(parent: Attachment, texture: string): ParticleEmitter
 	particles.Rate = 0
 	particles.LightInfluence = 1
 	particles.LockedToPart = false
+	particles.Color = ColorSequence.new(WHITE)
 	particles.Parent = parent
 	return particles
+end
+
+local function flat(particles: ParticleEmitter)
+	particles.EmissionDirection = Enum.NormalId.Top
+	particles.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+	particles.Speed = NumberRange.new(0.05)
+	particles.SpreadAngle = Vector2.zero
 end
 
 local function newRig(index: number): Rig
@@ -70,30 +98,63 @@ local function newRig(index: number): Rig
 	attachment.Name = "Splash" .. index
 	attachment.Parent = holder
 
-	local spray = emitter(attachment, SMOKE_TEXTURE)
-	spray.EmissionDirection = Enum.NormalId.Top
-	spray.SpreadAngle = Vector2.new(22, 22)
-	spray.Acceleration = Vector3.new(0, -90, 0)
-	spray.Drag = 1.2
-	spray.Lifetime = NumberRange.new(0.5, 0.9)
-	spray.Size = sequence(0.8, 2.4)
-	spray.Transparency = sequence(0.1, 1)
-	spray.Color = ColorSequence.new(Color3.fromRGB(235, 245, 255))
-	spray.Rotation = NumberRange.new(0, 360)
-	spray.RotSpeed = NumberRange.new(-60, 60)
+	-- Core: a short bright burst at the point of impact.
+	local core = emitter(attachment, CORE)
+	core.Speed = NumberRange.new(0)
+	core.Lifetime = NumberRange.new(0.35, 0.5)
+	core.Size = coreSizes[2]
+	core.Transparency = sequence(0.15, 1)
+	core.LightEmission = 0.3
+	core.Rotation = NumberRange.new(0, 360)
+	core.ZOffset = 0.5
 
-	local foam = emitter(attachment, SMOKE_TEXTURE)
-	foam.EmissionDirection = Enum.NormalId.Top
-	foam.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-	foam.Speed = NumberRange.new(0.05)
-	foam.SpreadAngle = Vector2.zero
-	foam.Lifetime = NumberRange.new(1.2, 1.6)
-	foam.Size = sequence(2.5, 7)
-	foam.Transparency = sequence(0.25, 1)
-	foam.Color = ColorSequence.new(Color3.fromRGB(245, 250, 255))
+	-- Droplets: stretched along their flight, falling under gravity.
+	local droplets = emitter(attachment, SMOKE)
+	droplets.EmissionDirection = Enum.NormalId.Top
+	droplets.Orientation = Enum.ParticleOrientation.VelocityParallel
+	droplets.Squash = NumberSequence.new(1.5)
+	droplets.SpreadAngle = Vector2.new(22, 22)
+	droplets.Acceleration = Vector3.new(0, -90, 0)
+	droplets.Drag = 1.2
+	droplets.Lifetime = NumberRange.new(0.5, 0.9)
+	droplets.Size = sequence(0.5, 0.25)
+	droplets.Transparency = sequence(0.1, 1)
+
+	-- Mist: a few large, faint, slow sprites that give the splash volume.
+	local mist = emitter(attachment, SMOKE)
+	mist.EmissionDirection = Enum.NormalId.Top
+	mist.Speed = NumberRange.new(2, 5)
+	mist.SpreadAngle = Vector2.new(40, 40)
+	mist.Acceleration = Vector3.new(0, 2, 0)
+	mist.Drag = 1
+	mist.Lifetime = NumberRange.new(1.2, 1.8)
+	mist.Size = sequence(4, 12)
+	mist.Transparency = sequence(0.75, 1)
+	mist.LightEmission = 0.05
+
+	-- Ring: one flat particle that grows and fades on the water.
+	local ring = emitter(attachment, RING)
+	flat(ring)
+	ring.Lifetime = NumberRange.new(1.5)
+	ring.Size = ringSizes[2]
+	ring.Transparency = sequence(0.15, 1)
+	ring.LightEmission = 0.2
+
+	-- Foam: flat patches that linger and fade by spreading and thinning, never popping.
+	local foam = emitter(attachment, SMOKE)
+	flat(foam)
+	foam.Lifetime = NumberRange.new(FOAM_LIFETIME - 1, FOAM_LIFETIME + 1)
+	foam.Size = sequence(2.5, 9)
+	foam.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.3),
+		NumberSequenceKeypoint.new(0.6, 0.55),
+		NumberSequenceKeypoint.new(1, 1),
+	})
 	foam.Rotation = NumberRange.new(0, 360)
+	foam.RotSpeed = NumberRange.new(-8, 8)
 
-	local bubbles = emitter(attachment, SPARKLE_TEXTURE)
+	-- Bubbles: pushed down on entry, then rising.
+	local bubbles = emitter(attachment, SPARKLE)
 	bubbles.EmissionDirection = Enum.NormalId.Bottom
 	bubbles.SpreadAngle = Vector2.new(60, 60)
 	bubbles.Speed = NumberRange.new(4, 9)
@@ -102,51 +163,82 @@ local function newRig(index: number): Rig
 	bubbles.Lifetime = NumberRange.new(1, 1.6)
 	bubbles.Size = NumberSequence.new(0.35)
 	bubbles.Transparency = sequence(0.2, 1)
-	bubbles.Color = ColorSequence.new(Color3.fromRGB(220, 240, 255))
 
-	local ring = emitter(attachment, RING_TEXTURE)
-	ring.EmissionDirection = Enum.NormalId.Top
-	ring.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-	ring.Speed = NumberRange.new(0.05)
-	ring.SpreadAngle = Vector2.zero
-	ring.Lifetime = NumberRange.new(1.5)
-	ring.Size = ringSizes[2]
-	ring.Transparency = sequence(0.15, 1)
-	ring.Color = ColorSequence.new(Color3.fromRGB(225, 242, 255))
-	ring.LightEmission = 0.2
+	return {
+		attachment = attachment,
+		core = core,
+		droplets = droplets,
+		mist = mist,
+		ring = ring,
+		foam = foam,
+		bubbles = bubbles,
+		usedAt = -math.huge,
+	}
+end
 
-	return { attachment = attachment, spray = spray, foam = foam, bubbles = bubbles, ring = ring, usedAt = -math.huge }
+local function wakeAttachment(name: string): Attachment
+	local attachment = Instance.new("Attachment")
+	attachment.Name = name
+	attachment.Parent = holder
+	return attachment
+end
+
+local function wakeTrail(
+	a0: Attachment,
+	a1: Attachment,
+	lifetime: number,
+	transparency: number,
+	widthEnd: number
+): Trail
+	local trail = Instance.new("Trail")
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	-- A texture with soft, ragged alpha edges; an untextured Trail draws as a solid strip.
+	trail.Texture = SMOKE
+	trail.TextureMode = Enum.TextureMode.Stretch
+	trail.FaceCamera = false
+	trail.Lifetime = lifetime
+	trail.MinLength = 0.2
+	trail.LightInfluence = 1
+	trail.LightEmission = 0.1
+	trail.Color = ColorSequence.new(WHITE)
+	trail.Transparency = sequence(transparency, 1)
+	trail.WidthScale = sequence(1, widthEnd)
+	trail.Enabled = false
+	trail.Parent = holder
+	return trail
 end
 
 local function newTracker(shark: BasePart): Tracker
-	local wake0 = Instance.new("Attachment")
-	wake0.Name = shark.Name .. "Wake0"
-	wake0.Parent = holder
-	local wake1 = Instance.new("Attachment")
-	wake1.Name = shark.Name .. "Wake1"
-	wake1.Parent = holder
-	local trail = Instance.new("Trail")
-	trail.Attachment0 = wake0
-	trail.Attachment1 = wake1
-	trail.FaceCamera = false
-	trail.Lifetime = 1
-	trail.MinLength = 0.2
-	trail.LightInfluence = 1
-	trail.Color = ColorSequence.new(Color3.fromRGB(240, 248, 255))
-	trail.Transparency = sequence(0.3, 1)
-	trail.WidthScale = sequence(1, 2.2)
-	trail.Enabled = false
-	trail.Parent = holder
+	local probes: { Probe } = {}
+	for index = 1, #PROBES do
+		probes[index] = { side = 0, lastY = 0, lastPosition = Vector3.zero, lastSplash = -math.huge }
+	end
+	local outer0 = wakeAttachment(shark.Name .. "WakeOuter0")
+	local outer1 = wakeAttachment(shark.Name .. "WakeOuter1")
+	local inner0 = wakeAttachment(shark.Name .. "WakeInner0")
+	local inner1 = wakeAttachment(shark.Name .. "WakeInner1")
+	local centre = wakeAttachment(shark.Name .. "WakeCentre")
+	local wakeFoam = emitter(centre, SMOKE)
+	flat(wakeFoam)
+	wakeFoam.Lifetime = NumberRange.new(2, 3)
+	wakeFoam.Size = sequence(1.2, 3.5)
+	wakeFoam.Transparency = sequence(0.4, 1)
+	wakeFoam.Rotation = NumberRange.new(0, 360)
 	local tracker: Tracker = {
-		side = 0,
-		lastY = 0,
+		probes = probes,
 		lastX = 0,
 		lastZ = 0,
-		lastSplash = -math.huge,
 		lastSeen = -1,
-		wake0 = wake0,
-		wake1 = wake1,
-		trail = trail,
+		foamDistance = 0,
+		outer0 = outer0,
+		outer1 = outer1,
+		inner0 = inner0,
+		inner1 = inner1,
+		centre = centre,
+		outerTrail = wakeTrail(outer0, outer1, 1.6, 0.72, 1.8),
+		innerTrail = wakeTrail(inner0, inner1, 0.7, 0.35, 0.5),
+		wakeFoam = wakeFoam,
 	}
 	trackers[shark] = tracker
 	return tracker
@@ -164,8 +256,9 @@ function Splashes.init()
 	holder.CFrame = CFrame.identity
 	holder.Parent = Workspace
 
+	coreSizes = { sequence(1.5, 4), sequence(2, 6), sequence(3, 9) }
 	ringSizes = { sequence(1.5, 8), sequence(1.5, 14), sequence(1.5, 22) }
-	sprayRanges = { NumberRange.new(10, 18), NumberRange.new(16, 28), NumberRange.new(24, 40) }
+	dropletSpeeds = { NumberRange.new(10, 18), NumberRange.new(16, 28), NumberRange.new(24, 40) }
 	for index = 1, WaterConfig.SPLASH_POOL do
 		rigs[index] = newRig(index)
 	end
@@ -175,10 +268,18 @@ function Splashes.setRipples(enabled: boolean)
 	ripplesOn = enabled
 end
 
+local function setWake(tracker: Tracker, on: boolean)
+	if tracker.outerTrail.Enabled ~= on then
+		tracker.outerTrail.Enabled = on
+		tracker.innerTrail.Enabled = on
+	end
+end
+
 function Splashes.reset()
 	for _, tracker in trackers do
-		tracker.trail.Enabled = false
-		tracker.trail:Clear()
+		setWake(tracker, false)
+		tracker.outerTrail:Clear()
+		tracker.innerTrail:Clear()
 		tracker.lastSeen = -1
 	end
 end
@@ -194,27 +295,26 @@ local function takeRig(now: number): Rig
 	return oldest
 end
 
-function Splashes.splash(
-	x: number,
-	z: number,
-	strength: number,
-	downward: boolean,
-	now: number,
-	cameraPosition: Vector3
-)
+-- One probe's splash. Its particle counts are a share of a whole splash's budget (about 25 at
+-- full strength), so the probes along a body add up to one splash, spread along its length.
+function Splashes.splash(position: Vector3, strength: number, downward: boolean, now: number, cameraPosition: Vector3)
 	local rig = takeRig(now)
 	local bucket = if strength < 0.34 then 1 elseif strength < 0.67 then 2 else 3
-	rig.attachment.WorldPosition = Vector3.new(x, SurfaceTiles.drawnHeight(x, z, now, cameraPosition) + 0.15, z)
-	rig.spray.Speed = sprayRanges[bucket]
+	local surface = SurfaceTiles.drawnHeight(position.X, position.Z, now, cameraPosition)
+	rig.attachment.WorldPosition = Vector3.new(position.X, surface + 0.15, position.Z)
+	rig.core.Size = coreSizes[bucket]
+	rig.droplets.Speed = dropletSpeeds[bucket]
 	rig.ring.Size = ringSizes[bucket]
-	rig.spray:Emit(math.round(3 + 9 * strength))
-	rig.foam:Emit(math.round(1 + 3 * strength))
+	rig.core:Emit(1)
 	rig.ring:Emit(1)
+	rig.droplets:Emit(math.max(1, math.round((2 + 8 * strength) * PROBE_SHARE)))
+	rig.mist:Emit(math.max(1, math.round((1 + 2 * strength) * PROBE_SHARE)))
+	rig.foam:Emit(math.max(1, math.round((1 + 3 * strength) * PROBE_SHARE)))
 	if downward then
-		rig.bubbles:Emit(math.round(2 + 6 * strength))
+		rig.bubbles:Emit(math.max(1, math.round((1 + 5 * strength) * PROBE_SHARE)))
 	end
 	if ripplesOn and strength >= WaterConfig.RIPPLE_MIN_STRENGTH then
-		Ripples.add(x, z, now, strength)
+		Ripples.add(position.X, position.Z, now, strength)
 	end
 end
 
@@ -233,16 +333,63 @@ local function updateWake(tracker: Tracker, position: Vector3, dt: number, now: 
 	local speed = moved / math.max(dt, 1e-3)
 	local depth = SEA - position.Y
 	local on = depth >= 0 and depth <= WaterConfig.WAKE_DEPTH and speed >= WaterConfig.WAKE_MIN_SPEED and speed < 400
-	if tracker.trail.Enabled ~= on then
-		tracker.trail.Enabled = on
+	setWake(tracker, on)
+	if not on then
+		tracker.foamDistance = 0
+		return
 	end
-	if on then
-		local sideX = -dz / moved * WAKE_HALF_WIDTH
-		local sideZ = dx / moved * WAKE_HALF_WIDTH
-		local surface = SurfaceTiles.drawnHeight(position.X, position.Z, now, cameraPosition) + 0.12
-		tracker.wake0.WorldPosition = Vector3.new(position.X + sideX, surface, position.Z + sideZ)
-		tracker.wake1.WorldPosition = Vector3.new(position.X - sideX, surface, position.Z - sideZ)
+	local sideX = -dz / moved
+	local sideZ = dx / moved
+	local surface = SurfaceTiles.drawnHeight(position.X, position.Z, now, cameraPosition) + 0.12
+	local outer = WaterConfig.WAKE_OUTER_HALF_WIDTH
+	local inner = WaterConfig.WAKE_INNER_HALF_WIDTH
+	tracker.outer0.WorldPosition = Vector3.new(position.X + sideX * outer, surface, position.Z + sideZ * outer)
+	tracker.outer1.WorldPosition = Vector3.new(position.X - sideX * outer, surface, position.Z - sideZ * outer)
+	tracker.inner0.WorldPosition = Vector3.new(position.X + sideX * inner, surface + 0.02, position.Z + sideZ * inner)
+	tracker.inner1.WorldPosition = Vector3.new(position.X - sideX * inner, surface + 0.02, position.Z - sideZ * inner)
+	tracker.centre.WorldPosition = Vector3.new(position.X, surface, position.Z)
+	-- Foam by distance, not time, keeps the wake's density the same at any speed.
+	tracker.foamDistance += moved
+	local count = math.min(math.floor(tracker.foamDistance / FOAM_SPACING), 4)
+	if count > 0 then
+		tracker.foamDistance -= count * FOAM_SPACING
+		tracker.wakeFoam:Emit(count)
 	end
+end
+
+local function probePosition(shark: BasePart, fraction: number): Vector3
+	return (shark.CFrame * CFrame.new(0, 0, -fraction * shark.Size.Z * 0.5)).Position
+end
+
+local function checkProbe(probe: Probe, position: Vector3, interval: number, now: number, cameraPosition: Vector3)
+	local y = position.Y - SEA
+	local hysteresis = WaterConfig.CROSSING_HYSTERESIS
+	local newSide = probe.side
+	if probe.side < 0 and y > hysteresis then
+		newSide = 1
+	elseif probe.side > 0 and y < -hysteresis then
+		newSide = -1
+	end
+	if newSide ~= probe.side then
+		probe.side = newSide
+		local verticalSpeed = (y - probe.lastY) / math.max(interval, 1e-3)
+		if
+			math.abs(verticalSpeed) >= WaterConfig.SPLASH_MIN_SPEED
+			and now - probe.lastSplash >= WaterConfig.SPLASH_COOLDOWN
+		then
+			probe.lastSplash = now
+			-- A boosting shark moves about 5 studs between checks: splash where the path crossed.
+			local crossing = position
+			if (probe.lastY > 0) ~= (y > 0) then
+				local t = math.clamp(probe.lastY / (probe.lastY - y), 0, 1)
+				crossing = probe.lastPosition:Lerp(position, t)
+			end
+			local strength = math.clamp(math.abs(verticalSpeed) / WaterConfig.SPLASH_FULL_SPEED, 0, 1)
+			Splashes.splash(crossing, strength, newSide < 0, now, cameraPosition)
+		end
+	end
+	probe.lastY = y
+	probe.lastPosition = position
 end
 
 function Splashes.update(dt: number, now: number, cameraPosition: Vector3, sharks: { BasePart }, count: number)
@@ -253,42 +400,30 @@ function Splashes.update(dt: number, now: number, cameraPosition: Vector3, shark
 	if check then
 		checkTimer = 0
 	end
-	local hysteresis = WaterConfig.CROSSING_HYSTERESIS
 	for index = 1, count do
 		local shark = sharks[index]
 		local tracker = trackers[shark] or newTracker(shark)
 		local position = shark.Position
-		local y = position.Y - SEA
 		if tracker.lastSeen ~= frame - 1 then
 			-- New, or back from hiding: start fresh so a teleport isn't read as a crossing.
-			tracker.side = if y >= 0 then 1 else -1
-			tracker.lastY = y
+			for probeIndex, probe in tracker.probes do
+				local probeAt = probePosition(shark, PROBES[probeIndex])
+				probe.lastY = probeAt.Y - SEA
+				probe.side = if probe.lastY >= 0 then 1 else -1
+				probe.lastPosition = probeAt
+			end
 			tracker.lastX = position.X
 			tracker.lastZ = position.Z
-			tracker.trail.Enabled = false
-			tracker.trail:Clear()
+			tracker.foamDistance = 0
+			setWake(tracker, false)
+			tracker.outerTrail:Clear()
+			tracker.innerTrail:Clear()
 		else
 			updateWake(tracker, position, dt, now, cameraPosition)
 			if check then
-				local newSide = tracker.side
-				if tracker.side < 0 and y > hysteresis then
-					newSide = 1
-				elseif tracker.side > 0 and y < -hysteresis then
-					newSide = -1
+				for probeIndex, probe in tracker.probes do
+					checkProbe(probe, probePosition(shark, PROBES[probeIndex]), interval, now, cameraPosition)
 				end
-				if newSide ~= tracker.side then
-					tracker.side = newSide
-					local verticalSpeed = (y - tracker.lastY) / math.max(interval, 1e-3)
-					if
-						math.abs(verticalSpeed) >= WaterConfig.SPLASH_MIN_SPEED
-						and now - tracker.lastSplash >= WaterConfig.SPLASH_COOLDOWN
-					then
-						tracker.lastSplash = now
-						local strength = math.clamp(math.abs(verticalSpeed) / WaterConfig.SPLASH_FULL_SPEED, 0, 1)
-						Splashes.splash(position.X, position.Z, strength, newSide < 0, now, cameraPosition)
-					end
-				end
-				tracker.lastY = y
 			end
 		end
 		tracker.lastSeen = frame

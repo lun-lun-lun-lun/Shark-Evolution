@@ -5,11 +5,12 @@ A throwaway test place that runs every water variant from [wiki/systems/water.md
 | Variant | What runs |
 |---|---|
 | Off | No water surface (the baseline) |
-| M0 | Mesh tiles, tier 0: flat tiles, ripple drift, splashes and wakes |
-| M1 | Tier 1: adds the bone swell |
-| M1s | Tier 1 with the ripple drift off, to measure the drift on its own |
-| M2 | Tier 2: faster swell, adds ripples from big splashes |
+| M0 | Mesh tiles, tier 0: still surface with the look baked into colour and emissive, splashes and wakes |
+| M1 | Tier 1: adds the bone swell, with bones tilted to the slope |
+| M2 | Tier 2: adds the ripple drift and ripples from big splashes |
 | T | Terrain water from the seabed to sea level, with the same particle splashes |
+
+Every variant also gets the underwater depth zones, marine snow and light shafts; the mesh variants add the Snell's-window disc. The first round's recordings, which had an M1s variant (tier 1 with the drift off), are in `recordings/v1`.
 
 The route has six legs: deep cruise, surface skim from below, breaches seen from above, following a breach through the surface, above water towards the sun, and a boost run.
 

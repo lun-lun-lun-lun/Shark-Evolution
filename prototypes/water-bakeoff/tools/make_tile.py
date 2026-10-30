@@ -31,17 +31,17 @@ TEXTURE_SIZE = 512
 OUT_DIR = Path(__file__).resolve().parent.parent / "assets"
 
 
-def ripple_height(size: int, seed: int = 7) -> np.ndarray:
+def ripple_height(size: int, seed: int = 7, k_min: int = 3, k_max: int = 16, count: int = 56) -> np.ndarray:
     """A height field that tiles seamlessly: a sum of sines with integer wave vectors."""
     rng = np.random.default_rng(seed)
     coords = np.arange(size) / size
     u, v = np.meshgrid(coords, coords, indexing="xy")
     height = np.zeros((size, size))
     waves = 0
-    while waves < 56:
-        kx, ky = (int(k) for k in rng.integers(-16, 17, size=2))
+    while waves < count:
+        kx, ky = (int(k) for k in rng.integers(-k_max, k_max + 1, size=2))
         radius = math.hypot(kx, ky)
-        if radius < 3 or radius > 16:
+        if radius < k_min or radius > k_max:
             continue
         amplitude = 1.0 / radius**1.25
         phase = rng.uniform(0, 2 * math.pi)
@@ -73,6 +73,38 @@ def light_web(height: np.ndarray) -> np.ndarray:
 def underside(height: np.ndarray, base: tuple[int, int, int]) -> Image.Image:
     web = light_web(height)
     rgb = np.array(base, dtype=float)[None, None, :] * (0.55 + 0.75 * web[..., None])
+    return Image.fromarray(np.clip(rgb, 0, 255).round().astype(np.uint8), "RGB")
+
+
+def streak_lines(field: np.ndarray, levels: tuple[float, ...] = (0.42, -0.38), width: float = 0.05) -> np.ndarray:
+    """Crisp contour lines of a smooth field: swirling streaks that need no lighting, 0 to 1."""
+    lines = np.zeros_like(field)
+    for level in levels:
+        lines = np.maximum(lines, np.clip(1 - np.abs(field - level) / width, 0, 1))
+    return np.clip((lines - 0.35) / 0.3, 0, 1)  # sharpen to near-hard edges
+
+
+def sparkle_flecks(size: int, count: int = 90, seed: int = 3) -> np.ndarray:
+    """Small soft dots that wrap at the edges, so the texture still tiles, 0 to 1."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:size, 0:size]
+    flecks = np.zeros((size, size))
+    for _ in range(count):
+        cx, cy = rng.uniform(0, size, 2)
+        radius = rng.uniform(1.0, 2.2)
+        dx = np.minimum(np.abs(xx - cx), size - np.abs(xx - cx))
+        dy = np.minimum(np.abs(yy - cy), size - np.abs(yy - cy))
+        flecks = np.maximum(flecks, np.clip(1 - np.hypot(dx, dy) / radius, 0, 1))
+    return np.clip(flecks * 1.6, 0, 1)
+
+
+def surface_top(height: np.ndarray, lines: np.ndarray, flecks: np.ndarray) -> Image.Image:
+    """The look from above at graphics level 1: mid blue, lighter streaks, white flecks."""
+    base = np.array((22, 115, 192), dtype=float)[None, None, :] + 6 * height[..., None]
+    streak = np.array((99, 185, 236), dtype=float)
+    fleck = np.array((242, 251, 255), dtype=float)
+    rgb = base * (1 - lines[..., None]) + streak * lines[..., None]
+    rgb = rgb * (1 - flecks[..., None]) + fleck * flecks[..., None]
     return Image.fromarray(np.clip(rgb, 0, 255).round().astype(np.uint8), "RGB")
 
 
@@ -179,7 +211,12 @@ def build() -> bytes:
     height = ripple_height(TEXTURE_SIZE)
     glb = GlbBuilder()
 
-    top_colour = glb.image(tinted(height, (16, 64, 102), 7), "WaterTopColor")
+    # At graphics level 1 Roblox drops the normal map and specular, so the look from above is
+    # baked into colour and emissive: streaks from a broader field, plus sparkle flecks.
+    lines = streak_lines(ripple_height(TEXTURE_SIZE, seed=11, k_min=2, k_max=6, count=14))
+    flecks = sparkle_flecks(TEXTURE_SIZE)
+    top_colour = glb.image(surface_top(height, lines, flecks), "WaterTopColor")
+    top_emissive = glb.image(grey(0.22 * lines + flecks), "WaterTopEmissive")
     top_mr = glb.image(flat((255, 30, 0)), "WaterTopMetalRough")  # G = roughness 0.12, B = metalness 0
     normal = glb.image(normal_map(height), "WaterNormal")
     # From below, a uniform glow hid the ripples; the light web gives the underside visible,
@@ -245,6 +282,8 @@ def build() -> bytes:
                     "roughnessFactor": 1.0,
                 },
                 "normalTexture": {"index": normal},
+                "emissiveTexture": {"index": top_emissive},
+                "emissiveFactor": [0.45, 0.62, 0.75],
             },
             {
                 "name": "WaterBottom",

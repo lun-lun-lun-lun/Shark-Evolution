@@ -68,6 +68,8 @@ Add a row for every measurement, newest first. PC rows compare variants with eac
 
 | Date | Device / setup | Build or commit | Scenario | Result | Link |
 |---|---|---|---|---|---|
+| 2026-10-30 | Same PC, Graphics Quality 1, second round | Uncommitted prototype, after folding in the water research report | [Water bake-off](water.md#terrain-water-bake-off): Off, M0, M1, M2, T × 6 legs | Water code p95, median of legs: M0 0.036, M1 0.098, M2 0.52, T 0.022 ms. Every variant at the 240 fps cap. | `prototypes/water-bakeoff/recordings/results_low.json` (gitignored) |
+| 2026-10-30 | Same PC, Graphics Quality 10, second round | Same | Same | Water code p95: M0 0.034 (0.48 in the first round, with drift), M1 0.10 (bone tilt adds about 0.02), M2 0.57, T 0.019 ms. Frame p95, median of legs: about 7.0 ms for every water variant, 6.0 for Off; worst frame p99: M0 and M1 10.1, M2 8.0, T 9.9 ms. Water code also spikes to about 2 ms at most in the mesh variants. | `prototypes/water-bakeoff/recordings/results_high.json` (gitignored) |
 | 2026-10-30 | PC (i7-12700F, RTX 3070, 16 GB), Studio playtest, in-game Graphics Quality 1, 240 fps cap, screen recorder running | Uncommitted prototype | [Water bake-off](water.md#terrain-water-bake-off): 6 variants × 6 legs | Water code p95, median of legs: M0 0.45, M1 0.49, M1s 0.08, M2 0.50, T 0.02 ms. Every variant sat at the 240 fps cap. Terrain water added about 32 MB GraphicsTerrain and 8.7 MB TerrainVoxels. | `prototypes/water-bakeoff/recordings/results_low.json` (gitignored) |
 | 2026-10-30 | Same PC, Graphics Quality 10 | Uncommitted prototype | Same | Water code p95: M0 0.48, M1 0.53, M1s 0.08, M2 0.53, T 0.02 ms. Frame p95, median of legs: Off 6.0, mesh 7.0–7.1, T 7.6 ms; worst frame p99: mesh 8.0–9.0, T 11.0 ms. Terrain water added 32–68 MB GraphicsTerrain and about 9 MB TerrainVoxels; Studio carries memory over between playtests, so this is rough. | `prototypes/water-bakeoff/recordings/results_high.json` (gitignored) |
 
@@ -86,6 +88,7 @@ This page defines the test layers; each system page lists its own specs.
 
 ## History
 
+- 2026-10-30 — Recorded the second water bake-off round, after the water page took in the research report.
 - 2026-10-30 — Recorded the first water bake-off runs, on a PC in Studio — the prototype now exists.
 - 2026-10-30 — Added the water bake-off to the first milestone — it needs the milestone's fish and sharks for realistic numbers.
 - 2026-10-30 — Created with the planned design from the tech stack research.

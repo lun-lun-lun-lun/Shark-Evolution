@@ -20,9 +20,10 @@ local Look = require(script.Water.Look)
 local Ripples = require(script.Water.Ripples)
 local Splashes = require(script.Water.Splashes)
 local SurfaceTiles = require(script.Water.SurfaceTiles)
+local UnderwaterFx = require(script.Water.UnderwaterFx)
 
-local VARIANT_TIER: { [string]: number } = { M0 = 0, M1 = 1, M1s = 1, M2 = 2 }
-local STILL_VARIANTS: { [string]: boolean } = { M1s = true }
+-- The ripple drift runs at tier 2 only: in the first bake-off it was most of the water's script time.
+local VARIANT_TIER: { [string]: number } = { M0 = 0, M1 = 1, M2 = 2 }
 
 local camera = Workspace.CurrentCamera
 camera.CameraType = Enum.CameraType.Scriptable
@@ -61,6 +62,7 @@ SurfaceTiles.init(if assets then assets:FindFirstChild("WaterTile") else nil)
 Splashes.init()
 StandIns.init()
 Look.init()
+UnderwaterFx.init()
 Hud.init()
 
 local startTime = waitForStart()
@@ -80,10 +82,11 @@ local function enterVariant(variant: string)
 	tier = VARIANT_TIER[variant] or -1
 	splashesOn = variant ~= "Off" and variant ~= ""
 	if tier >= 0 then
-		SurfaceTiles.start(tier, not STILL_VARIANTS[variant])
+		SurfaceTiles.start(tier, tier >= 2)
 	end
 	Splashes.setRipples(tier >= 2)
 	Look.setMode(if variant == "T" then "terrain" else "fake")
+	UnderwaterFx.setWindow(tier >= 0)
 end
 
 local function enterSegment(segment: Schedule.Segment)
@@ -130,9 +133,12 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	local cameraPosition = camera.CFrame.Position
-	local started = os.clock()
 	local crossing =
 		Look.update(cameraPosition, SurfaceTiles.drawnHeight(cameraPosition.X, cameraPosition.Z, now, cameraPosition))
+	UnderwaterFx.update(cameraPosition, Look.zone())
+
+	-- Water time covers the surface, splashes and ripples: the parts that differ by variant.
+	local started = os.clock()
 	if tier >= 0 then
 		SurfaceTiles.update(now, cameraPosition)
 	end

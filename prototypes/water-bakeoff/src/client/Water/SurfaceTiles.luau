@@ -26,7 +26,7 @@ local ZERO = WaterConfig.SWELL_ZERO_RADIUS
 local MAX_OFFSET = WaterConfig.SURFACE_MAX_OFFSET
 local EPSILON = 0.003
 local FAR_SIZE = 1024
-local TOP_COLOUR = Color3.fromRGB(16, 64, 102)
+local TOP_COLOUR = Color3.fromRGB(22, 115, 192)
 
 type Tile = {
 	parts: { BasePart },
@@ -35,6 +35,9 @@ type Tile = {
 	cellZ: number,
 	pointBones: { { Bone } },
 	pointUps: { { Vector3 } },
+	-- Each bone's rest rotation and its inverse, to turn a world-space tilt into bone space.
+	pointRests: { { CFrame } },
+	pointRestInverses: { { CFrame } },
 	lastHeight: { number },
 	dirty: boolean,
 }
@@ -127,9 +130,13 @@ local function buildTile(template: Model?, parent: Instance): Tile
 	local pointCount = BONES * BONES
 	local pointBones: { { Bone } } = table.create(pointCount)
 	local pointUps: { { Vector3 } } = table.create(pointCount)
+	local pointRests: { { CFrame } } = table.create(pointCount)
+	local pointRestInverses: { { CFrame } } = table.create(pointCount)
 	for index = 1, pointCount do
 		pointBones[index] = {}
 		pointUps[index] = {}
+		pointRests[index] = {}
+		pointRestInverses[index] = {}
 	end
 	local mapped = 0
 	for _, descendant in model:GetDescendants() do
@@ -143,8 +150,11 @@ local function buildTile(template: Model?, parent: Instance): Tile
 			local j = math.round((position.Z + TILE / 2) / SPACING)
 			if i >= 0 and i < BONES and j >= 0 and j < BONES then
 				local index = i + j * BONES + 1
+				local rest = descendant.WorldCFrame.Rotation
 				table.insert(pointBones[index], descendant)
-				table.insert(pointUps[index], descendant.WorldCFrame:VectorToObjectSpace(Vector3.yAxis))
+				table.insert(pointUps[index], rest:VectorToObjectSpace(Vector3.yAxis))
+				table.insert(pointRests[index], rest)
+				table.insert(pointRestInverses[index], rest:Inverse())
 				mapped += 1
 			end
 		end
@@ -159,6 +169,8 @@ local function buildTile(template: Model?, parent: Instance): Tile
 		cellZ = math.huge,
 		pointBones = pointBones,
 		pointUps = pointUps,
+		pointRests = pointRests,
+		pointRestInverses = pointRestInverses,
 		lastHeight = table.create(pointCount, 0),
 		dirty = false,
 	}
@@ -251,7 +263,7 @@ local function moveTiles()
 	Workspace:BulkMoveTo(moveParts, moveCFrames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
-local function writeTilePoint(cellX: number, cellZ: number, i: number, j: number, height: number)
+local function writeTilePoint(cellX: number, cellZ: number, i: number, j: number, height: number, tilt: CFrame)
 	local dx = cellX - camCellX + HALF_GRID
 	local dz = cellZ - camCellZ + HALF_GRID
 	if dx < 0 or dx >= GRID or dz < 0 or dz >= GRID then
@@ -270,8 +282,11 @@ local function writeTilePoint(cellX: number, cellZ: number, i: number, j: number
 	tile.lastHeight[index] = height
 	local bones = tile.pointBones[index]
 	local ups = tile.pointUps[index]
+	local rests = tile.pointRests[index]
+	local restInverses = tile.pointRestInverses[index]
 	for b = 1, #bones do
-		bones[b].Transform = CFrame.new(ups[b] * height)
+		-- Lift along world up, then tilt to the slope in world space: rest⁻¹ · tilt · rest.
+		bones[b].Transform = CFrame.new(ups[b] * height) * restInverses[b] * tilt * rests[b]
 	end
 	if height ~= 0 then
 		tile.dirty = true
@@ -279,21 +294,30 @@ local function writeTilePoint(cellX: number, cellZ: number, i: number, j: number
 end
 
 -- A lattice point is shared by up to four tiles; write all of them in the same slice.
-local function writePoint(gx: number, gz: number, height: number)
+local function writePoint(gx: number, gz: number, height: number, tilt: CFrame)
 	local cellX = gx // SEGMENTS
 	local cellZ = gz // SEGMENTS
 	local i = gx - cellX * SEGMENTS
 	local j = gz - cellZ * SEGMENTS
-	writeTilePoint(cellX, cellZ, i, j, height)
+	writeTilePoint(cellX, cellZ, i, j, height, tilt)
 	if i == 0 then
-		writeTilePoint(cellX - 1, cellZ, SEGMENTS, j, height)
+		writeTilePoint(cellX - 1, cellZ, SEGMENTS, j, height, tilt)
 	end
 	if j == 0 then
-		writeTilePoint(cellX, cellZ - 1, i, SEGMENTS, height)
+		writeTilePoint(cellX, cellZ - 1, i, SEGMENTS, height, tilt)
 	end
 	if i == 0 and j == 0 then
-		writeTilePoint(cellX - 1, cellZ - 1, SEGMENTS, SEGMENTS, height)
+		writeTilePoint(cellX - 1, cellZ - 1, SEGMENTS, SEGMENTS, height, tilt)
 	end
+end
+
+-- The rotation that turns world up into the surface normal for a slope (∂h/∂x, ∂h/∂z).
+local function slopeTilt(slopeX: number, slopeZ: number): CFrame
+	local steepness = math.sqrt(slopeX * slopeX + slopeZ * slopeZ)
+	if steepness < 1e-4 then
+		return CFrame.identity
+	end
+	return CFrame.fromAxisAngle(Vector3.new(-slopeZ / steepness, 0, slopeX / steepness), math.atan(steepness))
 end
 
 local function updateBones(now: number, cameraPosition: Vector3)
@@ -318,14 +342,17 @@ local function updateBones(now: number, cameraPosition: Vector3)
 				local dx = worldX - cameraX
 				local f = fade(math.sqrt(dx * dx + dz * dz))
 				local height = 0
+				local tilt = CFrame.identity
 				if f > 0 then
 					local offset = Swell.offset(worldX, worldZ, now)
 					if withRipples then
 						offset += Ripples.sample(worldX, worldZ, now)
 					end
 					height = math.clamp(f * offset, -MAX_OFFSET, MAX_OFFSET)
+					local slopeX, slopeZ = Swell.slope(worldX, worldZ, now)
+					tilt = slopeTilt(f * slopeX, f * slopeZ)
 				end
-				writePoint(gx, gz, height)
+				writePoint(gx, gz, height, tilt)
 			end
 		end
 	end

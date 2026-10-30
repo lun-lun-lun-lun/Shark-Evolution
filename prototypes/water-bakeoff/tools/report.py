@@ -12,14 +12,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "recordings"
-VARIANTS = ["Off", "M0", "M1", "M1s", "M2", "T"]
+VARIANTS = ["Off", "M0", "M1", "M2", "T"]
 LEGS = ["deep", "skim", "watch", "follow", "above", "boost"]
 LABELS = {
     "Off": "No water surface (baseline)",
-    "M0": "Mesh tiles, tier 0: flat, ripple drift, splashes",
-    "M1": "Tier 1: adds the bone swell",
-    "M1s": "Tier 1 without ripple drift",
-    "M2": "Tier 2: faster swell, adds ripples",
+    "M0": "Mesh tiles, tier 0: still surface, baked look, splashes",
+    "M1": "Tier 1: adds the tilted bone swell",
+    "M2": "Tier 2: adds ripple drift and ripples",
     "T": "Terrain water",
 }
 
