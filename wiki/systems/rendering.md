@@ -3,7 +3,7 @@ title: Rendering
 status: planned
 code: []
 decisions: [D8, D9]
-related: [fish-simulation, animation, ui, testing-and-performance]
+related: [fish-simulation, animation, ui, testing-and-performance, water]
 last_verified: n/a (no code yet)
 ---
 
@@ -49,7 +49,7 @@ No Terrain water volume: it's read-only and has an open rendering bug with strea
 1. Atmosphere and fog driven by the camera's depth zone.
 2. A ColorCorrection tint.
 3. A small, dark skybox (Atmosphere doesn't fog the sky [engine]).
-4. A camera-following surface mesh seen from below.
+4. A surface mesh that follows the camera, seen from below and from above. Its look, swell and splashes are on the [water](water.md) page.
 
 The seabed is meshes. Expanded Terrain (full launch 2026-10-22) is usable only for a thick seabed: its client performance gains were switched off on 2026-10-27 pending a crash fix, and terrain thinner than 16 voxels can vanish under small streaming radii [engine].
 
@@ -106,4 +106,5 @@ On-device checks only; see [testing-and-performance](testing-and-performance.md)
 
 ## History
 
+- 2026-10-30 — Linked the surface mesh to the new [water](water.md) page — the surface design outgrew one list item.
 - 2026-10-30 — Created with the planned design from the tech stack research.

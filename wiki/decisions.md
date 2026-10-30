@@ -124,9 +124,9 @@ The evidence for D1–D14 is in the [2026-10-30 tech stack report](../reports/Ro
   - Lighting is Soft, or Realistic with PrioritizeLightingQuality off, chosen by comparing both on a real phone. Bloom is subtle or off; no depth of field or sun rays.
   - No Terrain water: the water is faked.
 
-  Details: [rendering](systems/rendering.md).
+  Details: [rendering](systems/rendering.md), [water](systems/water.md).
 - **Why:** low-end devices can already cut draw distance to 200 studs. Most mobile crashes are memory-related, and streaming is Roblox's biggest memory lever. Future lighting (Realistic with PrioritizeLightingQuality on) gives up draw distance on weak devices. Terrain water has open streaming bugs.
-- **Revisit when:** Roblox ships the planned 500-stud minimum draw distance or adaptive streaming radius, or re-enables Expanded Terrain's client performance gains (switched off on 2026-10-27).
+- **Revisit when:** Roblox ships the planned 500-stud minimum draw distance or adaptive streaming radius, re-enables Expanded Terrain's client performance gains (switched off on 2026-10-27), or fixes Terrain water's streaming bugs; or the [water bake-off](systems/water.md#terrain-water-bake-off) shows Terrain water passing on the baseline phones.
 
 ## D9. Fish and shark rendering
 

@@ -3,7 +3,7 @@ title: Shark movement
 status: planned
 code: []
 decisions: [D4]
-related: [input-and-controls, eating-and-bites, animation, architecture]
+related: [input-and-controls, eating-and-bites, animation, architecture, water]
 last_verified: n/a (no code yet)
 ---
 
@@ -71,7 +71,9 @@ None yet. Planned Lune specs:
 - Speed, acceleration, turn rate and boost numbers.
 - Whether growth changes mass and forces (growth isn't designed).
 - Collisions with the seabed and obstacles.
+- Breaching: what a shark does above sea level (gravity, re-entry). The [water](water.md) page assumes sharks can cross the surface and splash.
 
 ## History
 
+- 2026-10-30 — Added breaching as an open question — the water page's splashes depend on it.
 - 2026-10-30 — Created with the planned design from the tech stack research.

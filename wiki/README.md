@@ -21,6 +21,7 @@ The exact, current description of how the game works, written so an AI agent (or
 | [shark-movement](systems/shark-movement.md) | Swim physics, client ownership, server movement checks | planned |
 | [input-and-controls](systems/input-and-controls.md) | Input Action System actions, mobile controls | planned |
 | [rendering](systems/rendering.md) | Fog, streaming, lighting, fake water, fish rendering, client budgets | planned |
+| [water](systems/water.md) | Sea surface look, swell, splashes, water tiers, Terrain water bake-off | planned |
 | [animation](systems/animation.md) | Shark rig and Animation Graph, procedural fish motion | planned |
 | [persistence](systems/persistence.md) | Player profiles, migrations, purchases, leaderboards, analytics | planned |
 | [ui](systems/ui.md) | vide menus, HUD updates, safe areas, touch sizes | planned |

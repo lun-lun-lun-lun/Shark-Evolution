@@ -3,7 +3,7 @@ title: Testing and performance
 status: planned
 code: []
 decisions: [D12, D13]
-related: [networking, rendering, fish-simulation]
+related: [networking, rendering, fish-simulation, water]
 last_verified: n/a (no code yet)
 ---
 
@@ -54,7 +54,7 @@ Always report p95 (and p99), never only averages: SMASH failed on p95.
 
 ### First milestone [decided]
 
-Before any content production: a vertical slice with 300 fish and 20 sharks, running on a 2–3 GB Android phone and an older iPhone over a real cellular connection, judged against the budgets above.
+Before any content production: a vertical slice with 300 fish and 20 sharks, running on a 2–3 GB Android phone and an older iPhone over a real cellular connection, judged against the budgets above. The [water bake-off](water.md#terrain-water-bake-off) runs in the same test place.
 
 ### CI pipeline [decided]
 
@@ -64,10 +64,12 @@ Before any content production: a vertical slice with 300 fish and 20 sharks, run
 
 ## Measurements
 
-None yet. Add a row for every measurement, newest first.
+Add a row for every measurement, newest first. PC rows compare variants with each other; they don't count as phone measurements.
 
 | Date | Device / setup | Build or commit | Scenario | Result | Link |
 |---|---|---|---|---|---|
+| 2026-10-30 | PC (i7-12700F, RTX 3070, 16 GB), Studio playtest, in-game Graphics Quality 1, 240 fps cap, screen recorder running | Uncommitted prototype | [Water bake-off](water.md#terrain-water-bake-off): 6 variants × 6 legs | Water code p95, median of legs: M0 0.45, M1 0.49, M1s 0.08, M2 0.50, T 0.02 ms. Every variant sat at the 240 fps cap. Terrain water added about 32 MB GraphicsTerrain and 8.7 MB TerrainVoxels. | `prototypes/water-bakeoff/recordings/results_low.json` (gitignored) |
+| 2026-10-30 | Same PC, Graphics Quality 10 | Uncommitted prototype | Same | Water code p95: M0 0.48, M1 0.53, M1s 0.08, M2 0.53, T 0.02 ms. Frame p95, median of legs: Off 6.0, mesh 7.0–7.1, T 7.6 ms; worst frame p99: mesh 8.0–9.0, T 11.0 ms. Terrain water added 32–68 MB GraphicsTerrain and about 9 MB TerrainVoxels; Studio carries memory over between playtests, so this is rough. | `prototypes/water-bakeoff/recordings/results_high.json` (gitignored) |
 
 ## Invariants
 
@@ -84,4 +86,6 @@ This page defines the test layers; each system page lists its own specs.
 
 ## History
 
+- 2026-10-30 — Recorded the first water bake-off runs, on a PC in Studio — the prototype now exists.
+- 2026-10-30 — Added the water bake-off to the first milestone — it needs the milestone's fish and sharks for realistic numbers.
 - 2026-10-30 — Created with the planned design from the tech stack research.
