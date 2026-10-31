@@ -1,0 +1,328 @@
+"""Frilled shark: a Medium (M) player shark, in the advanced stud style.
+
+Built from the animal's general shape, with no references downloaded, on the
+lemon shark's rig through studkit.shark (the same bones, face rig and mouth
+machinery) on a body of its own, drawn at the template's size and built at
+3.09 times it, on shared stud tiles.
+
+The frilled shark (Chlamydoselachus anguineus) is a deep-sea "living fossil"
+that looks like an eel. It has a long, slim body, a broad, flat, snake-like
+head with its mouth right at the front, rows of small, many-pointed teeth,
+and six pairs of frilly gill slits; the first pair meets across the throat
+like a collar. Its small fins sit far back, with one dorsal, and its tail
+ends in a long, low fin. It's a dark chocolate brown. The design pushes those,
+following reports/Shark character design appeal.md (the juvenile band):
+- Signature: the frills. A rosy collar rings the neck, with six frilled
+  ridges standing out of it down each side; the first wraps under the throat.
+- Outline (v5, an exaggerated phantom): pushed are an eel's body lying in a
+  serpentine S, a broad snake's head, widest at its back over a narrower
+  neck, and every fin but the pectorals crowded back near the tail round a
+  long, low tail fin that closes in one spear point. Toned down: tiny
+  pectoral paddles and one small dorsal. The mako is a missile, the bull
+  shark a humped brawler, the goblin a blade of a snout, the nurse shark a
+  slumped bean-bag, and the blue shark a glider.
+- Dark chocolate, with a rosy collar and big, pale eyes from the deep.
+- Eyes (v6, "eyes changed per shark", user 2026-10-31): big, calm eyes with
+  level lids top and bottom, a pale ghostly mint iris round a white ring and a
+  small pupil, one glint, and no brows: eerie, not evil, so the whites stay.
+
+Size (proposed): 3.09 times the lemon shark's drawing. Axes: the shark faces
+-Y, +Z is up, and its left side is +X.
+"""
+from studkit import geo
+from studkit import weights as W
+from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, station
+
+NAME = "frilled-shark"
+OBJECT_NAME = "FrilledShark"
+# What its face and shape say (creatures.md, "Personality").
+PERSONALITY = ("The Phantom (sage): calm, browless and eerie, big level-lidded eyes with pale, ghostly irises and "
+               "small pupils, a half-smile parted on rows of trident teeth")
+TEXTURE_SIZE = 512
+TRI_BUDGET = 5000
+SEED = 199
+SCALE = 3.09114  # M: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
+TILE = 1.2  # shared stud tile size in built studs
+
+PALETTE = {
+    "body": (96, 80, 74),        # dark chocolate
+    "back": (82, 68, 64),
+    "head": (96, 80, 74),
+    "ledge": (86, 72, 66),
+    "belly": (150, 128, 118),
+    "jaw": (146, 124, 114),
+    "collar": (178, 92, 100),    # the signature: a rosy, frilled collar
+    "frill": (226, 128, 134),
+    "gills": (96, 80, 74),
+    "fin": (90, 74, 68),
+    "fin_tip": (90, 74, 68),
+    "mouth": (128, 36, 52),
+    "tongue": (204, 96, 110),
+    "bag": (64, 16, 28),
+    "tooth": (250, 249, 242),
+    "tooth_side": (206, 210, 218),
+    "eye_white": (250, 248, 240),
+    "eye_iris": (128, 220, 186), # a pale, ghostly mint
+    "eye_ring": (236, 250, 244), # a white ring round the small pupil: a ghost's lantern
+    "eye_pupil": (18, 16, 22),
+    "eye_hi": (246, 244, 236),
+    "brow": (150, 128, 118),     # lighter than its head, or it vanishes
+    "lid": (96, 80, 74),
+    "lash": (60, 48, 44),
+    "gum": (44, 16, 26),
+}
+PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
+                 "lid", "lash", "mouth", "tongue", "frill", "gum"]
+STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "jaw", "collar", "fin", "fin_tip"],
+                  variants=3, seed=SEED)
+
+_FIELD = dict(size=0.12, gap=0.05, fill=(0.5, 1.0), drop=0.12)
+_FIN_FIELD = dict(_FIELD, size=0.11)
+_SMALL = dict(_FIELD, fill=(0.2, 0.6))
+_SOLID = (0.65, 0.95)  # studs show less on a dark body
+_FAINT = (0.40, 0.65)
+STAMPS = {
+    "back": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "body": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "head": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "ledge": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "belly": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "jaw": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "collar": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "fin": dict(field=dict(_FIN_FIELD, chance=1.0), alpha=_SOLID),
+    "fin_tip": dict(field=dict(_FIN_FIELD, chance=1.0), alpha=_SOLID),
+}
+
+# ---------------------------------------------------------------- shape
+
+# (y, half width, top, bottom), at the drawing's scale: a broad, flat, snake-
+# like head and a long, thin, round body.
+_REAL = [
+    station(-3.92, 0.30, 0.08, -0.08),  # a broad, flat, rounded snout, like a snake's
+    station(-3.80, 0.40, 0.14, -0.14),
+    station(-3.62, 0.46, 0.19, -0.18),  # front of the mouth: right at the front
+    station(-3.40, 0.48, 0.23, -0.21),
+    station(-3.14, 0.48, 0.26, -0.23),  # mouth corner: a long mouth
+    station(-2.86, 0.45, 0.28, -0.24),
+    station(-2.50, 0.40, 0.30, -0.25),  # the frilled neck
+    station(-2.10, 0.38, 0.32, -0.26),
+    station(-1.50, 0.37, 0.33, -0.27),
+    station(-0.80, 0.36, 0.33, -0.27),
+    station(-0.10, 0.35, 0.32, -0.27),
+    station(0.60, 0.33, 0.31, -0.26),
+    station(1.30, 0.30, 0.29, -0.24),
+    station(1.95, 0.25, 0.26, -0.21),
+    station(2.50, 0.20, 0.22, -0.17),
+    station(3.00, 0.15, 0.18, -0.12),
+    station(3.40, 0.10, 0.15, -0.08),
+    # The tail runs on into the long, low tail fin and tapers out inside it.
+    station(3.70, 0.06, 0.12, -0.04),
+    station(3.90, 0.03, 0.10, -0.02),
+]
+
+
+def _widen(stations, y, reach, k):
+    """Widen (k > 0) or narrow (k < 0) the body by up to k of its width around y."""
+    out = []
+    for st in stations:
+        t = max(0.0, 1.0 - abs(st["y"] - y) / reach)
+        out.append(dict(st, w=st["w"] * (1.0 + k * t * t * (3.0 - 2.0 * t))))
+    return out
+
+
+# The phantom, pushed past the real shark: an eel lying in a serpentine S, and
+# a broad snake's head, widest at its back over a narrower neck. The rise is 0
+# over the head, so the face is as it was; the frills are built from the
+# body's own sections, so they ride the bend.
+RISE = curve([(-3.0, 0.0), (-1.9, 0.20), (-0.3, -0.16), (1.4, 0.14), (2.9, -0.08), (3.9, 0.02)])
+# The tail runs on as a thin taper inside the tail fin, so both halves of the
+# fin close on its tip in one spear point, with no fork between them.
+_TIP = [station(4.03, 0.022, 0.085, -0.012), station(4.16, 0.010, 0.065, 0.005)]
+STATIONS = bend(_widen(_widen(_REAL + _TIP, -3.15, 0.55, 0.20), -2.45, 0.45, -0.10), RISE)
+MOUTH = [(-3.62, -0.05), (-3.40, -0.07), (-3.14, -0.04), (-2.98, -0.02)]
+SHARK = Shark(STATIONS, MOUTH, corner=-3.14, eye=(-3.42, 0.13, 0.196), joints=[-2.95, -1.80, -0.50, 0.80, 2.00, 3.00],
+              tail_end=3.70, eye_turn=(-0.10, 0.12), brow_half=(0.17, 0.035, 0.05), brow_lift=-0.11, brow_tilt=0.0,
+              scale=SCALE, tile=TILE, arch=0.2, chin=0.92, iris=0.62, pupil=0.26, iris_ring=0.60,
+              lid_rest=(0.24, 0.16), lid_tilt=(0.0, 0.0), eye_aspect=1.12, eye_round=0.45, sparkle=1, rest_gape=5,
+              palate_lip="gum", gape=75)
+GAPE = SHARK.gape  # how wide it opens to bite
+BODY = SHARK.body
+# brow_lift: the head is lower than its big eyes, so the brows come down onto it, or they float.
+HEAD_END = -3.00
+COLLAR = (-3.05, -2.30)  # the rosy collar under the frills
+FRILL_YS = (-2.98, -2.86, -2.74, -2.62, -2.50, -2.38)  # six gill frills; the first meets under the throat
+
+
+def part(kind, k, y, i, j):
+    if kind == "cap":
+        return "head" if i == 0 else "body"
+    if COLLAR[0] < y < COLLAR[1] and (kind == "bottom" or k >= 2):
+        return "collar"
+    if kind == "bottom" or k >= 5:
+        return "belly"
+    if k == 4:
+        return "ledge"
+    if kind == "top" or k <= 1:
+        return "head" if y < HEAD_END else "back"
+    return "head" if y < HEAD_END else "body"
+
+
+def _sheet(mb, inner, outer, part):
+    """A two-sided strip between two rows of points: a frill is thin."""
+    vi = [mb.vert(p, SHARK.weights(p)) for p in inner]
+    vo = [mb.vert(p, SHARK.weights(p)) for p in outer]
+    for a in range(len(inner) - 1):
+        quad = [vi[a], vi[a + 1], vo[a + 1], vo[a]]
+        n = geo.newell([inner[a], inner[a + 1], outer[a + 1], outer[a]])
+        mb.face(quad, part, outward=n)
+        mb.face(quad, part, outward=geo.mul(n, -1.0))
+
+
+def _frills(mb):
+    """The signature: six frilled ridges stand out of the collar and flare
+    back down each side of the neck; the first pair meets under the throat."""
+    for k, y in enumerate(FRILL_YS):
+        zc = BODY.params_at(y)["zc"]
+        half = BODY.half(y)
+        side = half[3:] if k == 0 else half[2:7]  # the first runs on round the throat
+        runs = [[(x, z) for x, z in side] + [(-x, z) for x, z in reversed(side)]] if k == 0 else \
+            [side, [(-x, z) for x, z in side]]
+        lift = 0.11 - 0.008 * k
+        for run in runs:
+            inner, outer = [], []
+            for x, z in run:
+                n = geo.norm((x, 0.0, z - zc))
+                inner.append((x * 0.98, y, zc + (z - zc) * 0.98))
+                outer.append((x + n[0] * lift, y + 0.08, z + n[2] * lift))
+            _sheet(mb, inner, outer, "frill")
+
+
+def _side(y, z, inset=0.04):
+    """A point on the left flank at (y, z), set into the skin."""
+    return (BODY.surface_x(y, z) - inset, y, z)
+
+
+def _top(y, inset=0.05):
+    return (0, y, BODY.top_z(y) - inset)
+
+
+def _under(y, inset=0.04):
+    return (0, y, BODY.bottom_z(y) + inset)
+
+
+def _mid(y):
+    return BODY.params_at(y)["zc"]
+
+
+# An eel's fins (style.md, "Silhouettes"): tiny pectoral paddles, and every
+# other fin pushed back near the tail, where they crowd round a long, low tail
+# fin like a ribbon's end.
+PECTORAL = curved_fin(_side(-2.22, _mid(-2.22) - 0.20), _side(-1.94, _mid(-1.94) - 0.22),
+                      (0.64, -2.02, _mid(-2.02) - 0.34), n=3, bow=0.10, hollow=-0.20, tip_chord=0.12,
+                      thick=(0.10, 0.04))  # left (+X): tiny paddles
+PELVIC = curved_fin(_side(1.68, BODY.bottom_z(1.68) + 0.07), _side(2.18, BODY.bottom_z(2.18) + 0.07),
+                    (0.56, 2.12, BODY.bottom_z(2.00) - 0.20), n=3, bow=0.08, hollow=-0.18, tip_chord=0.14,
+                    thick=(0.10, 0.04))  # left fin (+X): low, far back
+DORSAL = curved_fin(_top(2.42), _top(2.92), (0, 2.80, BODY.top_z(2.70) + 0.26), n=3, bow=0.08, hollow=-0.12,
+                    tip_chord=0.10, thick=(0.10, 0.04))  # one small dorsal, far back
+ANAL = curved_fin(_under(2.26, 0.03), _under(2.90, 0.03), (0, 2.74, BODY.bottom_z(2.60) - 0.30), n=4, bow=0.08,
+                  hollow=-0.16, tip_chord=0.16, thick=(0.11, 0.04))  # bigger than the dorsal, under it
+CAUDAL_UPPER = curved_fin(_top(3.02, 0.03), (0, 4.14, _mid(4.14)), (0, 3.64, RISE(3.64) + 0.34), n=3, bow=0.06,
+                          hollow=0.04, tip_chord=0.14, thick=(0.10, 0.05))  # a long, low fin over the tail
+CAUDAL_LOWER = curved_fin(_under(2.98, 0.05), (0, 4.14, _mid(4.14)), (0, 3.30, RISE(3.30) - 0.48), n=3, bow=0.06,
+                          hollow=0.04, tip_chord=0.22, thick=(0.10, 0.05))  # and under it, deeper: one spear
+
+
+def _fins(mb):
+    t = SHARK.fin_tile
+    for s in (1, -1):
+        a, b = ("PectoralL", "PectoralL2") if s > 0 else ("PectoralR", "PectoralR2")
+
+        def pec(p, sp, a=a, b=b):
+            if sp < 0.15:
+                return {"Chest": 1.0}
+            r = W.ramp(sp, 0.5, 0.85)
+            return W.mix(({a: 1.0}, 1.0 - r), ({b: 1.0}, r))
+
+        geo.fin(mb, mirror(PECTORAL, s), pec, hint=(0.25 * s, 0, 1), tip_s=0.75, name="pectoral",
+                tile=t, cut_edges=True)
+        geo.fin(mb, mirror(PELVIC, s), lambda p, sp: SHARK.weights(p), hint=(0.3 * s, 0, 1), tip_s=0.65,
+                name="pelvic", tile=t, cut_edges=True)
+    geo.fin(mb, DORSAL, lambda p, sp: SHARK.weights(p) if sp < 0.2 else {"Dorsal": 1.0},
+            hint=(1, 0, 0), tip_s=0.75, name="dorsal", tile=t, cut_edges=True)
+    geo.fin(mb, ANAL, lambda p, sp: SHARK.weights(p), hint=(1, 0, 0), tip_s=0.65, name="anal", tile=t, cut_edges=True)
+
+    def lobe(bone):
+        def w(p, sp):
+            if sp < 0.2:
+                return {"Tail": 1.0}
+            return W.mix(({"Tail": 1.0}, 1.0 - W.ramp(sp, 0.2, 0.6)), ({bone: 1.0}, W.ramp(sp, 0.2, 0.6)))
+        return w
+
+    geo.fin(mb, CAUDAL_UPPER, lobe("TailUpper"), hint=(1, 0, 0), tip_s=0.70, root_cap=True, name="caudal",
+            tile=t, cut_edges=True)
+    geo.fin(mb, CAUDAL_LOWER, lobe("TailLower"), hint=(1, 0, 0), tip_s=0.70, root_cap=True, name="caudal",
+            tile=t, cut_edges=True)
+
+
+def build(mb):
+    SHARK.build_head(mb, part, upper=(0.09, 0.11), lower=(0.09, 0.11), bite='grin', upper_style=dict(cusps=3),
+                      lower_style=dict(cusps=3))
+    SHARK.build_eyes(mb, brows=False)
+    _frills(mb)
+    _fins(mb)
+    SHARK.finish(mb)
+
+
+# ---------------------------------------------------------------- rig
+
+BONES = SHARK.bones([
+    fin_bone("TailUpper", CAUDAL_UPPER, "Tail"),
+    fin_bone("TailLower", CAUDAL_LOWER, "Tail"),
+    fin_bone("PectoralL", PECTORAL, "Chest", (0.0, 0.5)),
+    fin_bone("PectoralL2", PECTORAL, "PectoralL", (0.5, 1.0)),
+    fin_bone("PectoralR", mirror(PECTORAL, -1), "Chest", (0.0, 0.5)),
+    fin_bone("PectoralR2", mirror(PECTORAL, -1), "PectoralR", (0.5, 1.0)),
+    fin_bone("Dorsal", DORSAL, "Spine4"),
+])
+
+# ---------------------------------------------------------------- sheets
+
+swing, at, cam = SHARK.swing, SHARK.at, SHARK.cam
+ANGRY, HAPPY = SHARK.brows(22), SHARK.brows(-12)
+
+
+def here(y, z):
+    """A focus point drawn on the v4 body, moved with the bend."""
+    return at(*lift((0, y, z), RISE))
+EEL = {"Chest": (0, 0, -10), "Spine1": (0, 0, 22), "Spine2": (0, 0, -24), "Spine3": (0, 0, 22), "Spine4": (0, 0, -18),
+       "Tail": (0, 0, 14)}  # an S-bend, as an eel swims
+
+CAMERA = dict(distance=20.0 * SCALE, height=1.0 * SCALE, target=at(0, 0, 0.0), lens=50, size=(800, 560), sun=3.6,
+              ambient=1.0)
+POSE_CAMERA = dict(distance=14.0 * SCALE, height=0.8 * SCALE, target=at(0, 0, 0.0))
+POSE_TESTS = [
+    ("REST", {"Root": (0, 0, 90)}),
+    ("TAIL LEFT", pose({"Root": (90, 0, 0)}, swing(60, True))),
+    ("TAIL RIGHT", pose({"Root": (90, 0, 0)}, swing(60, False))),
+    ("EEL SWIM", pose({"Root": (90, 0, 0)}, EEL)),
+    ("PITCH", pose({"Root": (0, 0, 90), "Head": (-10, 0, 0)}, SHARK.pitch(40))),
+    ("FRIENDLY", pose({"Root": (-6, 0, 28), "Jaw": (10, 0, 0)}, HAPPY)),
+    ("ANGRY BITE", pose({"Root": (-10, 0, 28), "Jaw": (GAPE, 0, 0)}, ANGRY)),
+    ("BIG BITE", pose({"Root": (-10, 0, 28)}, SHARK.chomp(), ANGRY)),  # both jaws: the upper swings up too
+    ("FINS UP", pose({"Root": (-8, 0, 0)}, SHARK.fins_down(-28),
+                     {"PectoralL2": (0, -18, 0), "PectoralR2": (0, 18, 0)})),
+]
+HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6), "Jaw": (10, 0, 0)}, swing(18, False)),
+            focus=here(-1.0, 0.0), camera=cam(11.0, 1.4), phone_px=(96, 48))
+FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=here(-0.4, 0.1), camera=cam(10.0, 3.2))
+EXPRESSIONS = SHARK.expressions(focus=at(0, -3.4, 0.0), camera=cam(3.6, 0.4))
+DETAILS = [
+    dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.4, -0.05), camera=cam(4.2, 0.4)),
+    dict(label="FRILLS 3/4", pose={"Root": (-6, 0, 50), "Jaw": (12, 0, 0)}, focus=at(0, -2.9, -0.05),
+         camera=cam(4.6, 0.4)),
+    dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.4, -0.1), camera=cam(4.0, 0.3)),
+    dict(label="FRILLS FROM BELOW", pose={"Root": (0, 0, 180)}, focus=here(-2.7, -0.2), camera=cam(3.0, -3.0)),
+    dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=here(2.9, 0.0), camera=cam(6.4, 0.8)),
+    dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=here(0.0, 0.0), camera=cam(13.5, 0.3)),
+]

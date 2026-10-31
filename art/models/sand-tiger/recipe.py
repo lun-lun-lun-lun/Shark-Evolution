@@ -1,0 +1,350 @@
+"""Sand tiger shark: a Large (L) player shark, in the advanced stud style.
+
+Built from the animal's general shape, with no references downloaded, on the
+lemon shark's rig through studkit.shark (the same bones, face rig and mouth
+machinery) on a body of its own, drawn at the template's size and built at
+4.50 times it (L: each tier is 1.2 x 3.2^(1/6) times the one below; user,
+2026-10-31), on shared stud tiles: 1.9 studs, 3 variants, with its small
+faces (nose dome, fin tips, caps) on the tiles too. The gill slits are built
+as thin dark plates on the skin, so the plates under them share the tiles.
+
+The sand tiger (Carcharias taurus) looks fiercer than it is: rows of long,
+thin, crooked teeth stick out of its mouth even when it's closed. It's bulky
+and humpbacked, with a pointed, flattened snout, small yellow eyes, two dorsal
+fins of nearly one size set well back, a long upper tail lobe, and a light
+bronze coat with reddish-brown spots on its back half. The design pushes
+those, following reports/Shark character design appeal.md (the juvenile
+band):
+- Signature: the snaggle-toothed grin. Long, crooked fangs jut out of the
+  closed mouth every which way: down and out from the upper lip, and forward
+  and up from the jaw's front, over the regular rows.
+- Outline (v5, pushed past the real shark): a big hump rising behind the
+  low, pointed head, a bulky body over a soft, round belly, and the whole
+  back half hanging tail-down, the way a sand tiger hovers, with a long, low
+  upper lobe drooping behind. Two big, soft-tipped dorsals of nearly one
+  size set well back, an anal fin to match, and soft, rounded pectorals and
+  pelvics. Toned down: a short lower lobe. The great white is a robust
+  torpedo, the tiger shark big-headed and pot-bellied, the great hammerhead
+  hammer-headed under a towering sickle, and the thresher compact with a
+  scythe tail.
+- Light bronze with reddish-brown stud spots on its back half.
+- Eyes and brows (v6): big, round, soft eyes drooping at the outer corners
+  over a smiling lower lid, big pupils with three glints in a warm amber-gold
+  iris round a honey ring; thin, arched brows with raised inner ends, worried
+  and kind.
+
+Size (proposed): 4.50 times the lemon shark's drawing, 39.3 studs. Axes: the
+shark faces -Y, +Z is up, and its left side is +X.
+"""
+import random
+
+from studkit import geo
+from studkit import weights as W
+from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, mirror, pose, sculpt, station
+
+NAME = "sand-tiger"
+OBJECT_NAME = "SandTiger"
+# What its face and shape say (creatures.md, "Personality").
+PERSONALITY = ("The Softie (gentle): scary snaggle teeth always showing, but big, soft, smiling eyes with three"
+               " glints, drooping at their outer corners, under worried, raised inner brows")
+TEXTURE_SIZE = 512
+TRI_BUDGET = 5000
+SEED = 223
+SCALE = 4.502893  # L: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
+TILE = 1.9  # shared stud tile size in built studs
+
+PALETTE = {
+    "back": (164, 132, 96),      # light bronze
+    "body": (184, 152, 114),
+    "rear": (184, 152, 114),     # the spotted back half
+    "rear_back": (164, 132, 96),
+    "head": (184, 152, 114),
+    "ledge": (164, 134, 100),
+    "belly": (242, 234, 220),
+    "jaw": (238, 228, 212),
+    "gill_slit": (64, 53, 40),   # the slits, built as thin dark plates on the skin
+    "fin": (170, 138, 102),
+    "fin_tip": (170, 138, 102),
+    "mouth": (128, 36, 52),
+    "tongue": (204, 96, 110),
+    "bag": (64, 16, 28),
+    "tooth": (250, 249, 242),
+    "tooth_side": (206, 210, 218),
+    "eye_white": (250, 248, 240),
+    "eye_iris": (236, 156, 44),  # warm amber-gold
+    "eye_ring": (252, 210, 120),  # a honey ring round the pupil: warm and glassy
+    "eye_pupil": (18, 16, 22),
+    "eye_hi": (246, 244, 236),
+    "brow": (110, 84, 58),
+    "lid": (184, 152, 114),
+    "lash": (96, 72, 50),
+    "gum": (150, 56, 76),
+}
+PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow", "lid",
+                 "lash", "mouth", "tongue", "gum", "gill_slit"]
+STUD_TILES = dict(size=TILE, parts=["back", "body", "rear", "rear_back", "head", "ledge", "belly", "jaw", "fin",
+                                    "fin_tip"], variants=3, seed=SEED, ngons=True)
+
+_FIELD = dict(size=0.12, gap=0.05, fill=(0.5, 1.0), drop=0.12)
+_FIN_FIELD = dict(_FIELD, size=0.11)
+_SMALL = dict(_FIELD, fill=(0.2, 0.6))
+_SOLID = (0.55, 0.85)
+_FAINT = (0.30, 0.55)
+SPOTS = dict(_FIELD, fill=(0.4, 0.9), drop=0.7, chance=1.0, color=(126, 74, 52))  # reddish-brown spots, as studs
+STAMPS = {
+    "back": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "body": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "rear": dict(field=SPOTS, alpha=_SOLID),
+    "rear_back": dict(field=SPOTS, alpha=_SOLID),
+    "head": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "ledge": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "belly": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "jaw": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "fin": dict(field=dict(_FIN_FIELD, chance=1.0), alpha=_SOLID),
+    "fin_tip": dict(field=dict(_FIN_FIELD, chance=1.0), alpha=_SOLID),
+}
+
+# ---------------------------------------------------------------- shape
+
+# (y, half width, top, bottom), at the drawing's scale: a low, pointed,
+# flattened head, and a hump that rises behind it.
+_REAL = [
+    station(-3.85, 0.08, 0.04, -0.06),  # a pointed, flattened snout
+    station(-3.66, 0.26, 0.13, -0.15),
+    station(-3.40, 0.42, 0.24, -0.25),
+    station(-3.10, 0.56, 0.36, -0.35),  # front of the mouth: long and low
+    station(-2.80, 0.66, 0.48, -0.43),
+    station(-2.48, 0.74, 0.62, -0.50),  # mouth corner
+    station(-2.10, 0.80, 0.78, -0.56),
+    station(-1.60, 0.84, 0.94, -0.60),  # the hump rises behind the head
+    station(-1.00, 0.85, 1.02, -0.62),
+    station(-0.35, 0.82, 1.00, -0.60),
+    station(0.30, 0.74, 0.90, -0.54),
+    station(0.95, 0.62, 0.76, -0.45),
+    station(1.55, 0.48, 0.60, -0.34),
+    station(2.10, 0.34, 0.45, -0.23),
+    station(2.55, 0.23, 0.34, -0.13),
+    station(2.90, 0.16, 0.27, -0.06),
+    station(3.15, 0.10, 0.23, -0.01),
+    station(3.30, 0.05, 0.21, 0.01),
+]
+
+
+def _widen(stations, k):
+    """Each station's half width times k(y)."""
+    return [dict(st, w=st["w"] * k(st["y"])) for st in stations]
+
+
+def _between(stations, ys):
+    """Extra stations at ys, on straight lines between the old ones, so a bump
+    pushed over them comes out round rather than as a ridge."""
+    out = list(stations)
+    for y in ys:
+        a, b = next((a, b) for a, b in zip(stations, stations[1:]) if a["y"] < y < b["y"])
+        t = (y - a["y"]) / (b["y"] - a["y"])
+        out.append({k: a[k] + (b[k] - a[k]) * t for k in ("y", "w", "h", "zc")})
+    return sorted(out, key=lambda st: st["y"])
+
+
+# The softie's build, pushed past the real shark (style.md, "Silhouettes"): a
+# big hump rising behind the low, pointed head, a bulky body over a soft, round
+# belly, and the whole back half hanging tail-down, the way a sand tiger
+# hovers, with the tail lobe drooping behind. The head and face are left as
+# they were.
+WIDE = curve([(-2.4, 1.0), (-1.4, 1.10), (0.2, 1.10), (1.4, 1.0)])
+RISE = curve([(-2.2, 0.0), (-1.2, 0.0), (0.2, -0.10), (1.6, -0.34), (3.30, -0.66)])
+STATIONS = bend(sculpt(_widen(_between(_REAL, (-1.85, -1.30, -0.68, -0.02)), WIDE),
+                       [("top", -1.30, 1.30, 0.30), ("bottom", -0.30, 1.60, 0.24)]), RISE)
+MOUTH = [(-3.10, -0.20), (-2.80, -0.27), (-2.48, -0.27), (-2.32, -0.23)]
+# Eyes and brows (user, 2026-10-31: "I wanna see the eyes changed per shark"): the softie's kind eyes, all the
+# softer against the snaggle teeth. Bigger (0.20, was 0.16), round, soft-cornered eyes drooping at their outer
+# corners, where a sliver of upper lid slopes down (lid_tilt < 0), over a smiling lower lid; big round pupils,
+# three glints and a warm amber-gold iris round a honey ring, looking a little down; thin, arched brows with
+# their inner ends raised, worried and kind, drooping at the back. On this low, sloping head brow_tilt alone
+# laid the brows in a stern V, so brow_turn turns them up on the skin: about 24 degrees against the eye.
+SHARK = Shark(STATIONS, MOUTH, corner=-2.48, eye=(-2.98, 0.17, 0.20), joints=[-2.20, -0.60, 0.50, 1.30, 2.00, 2.70],
+              tail_end=3.15, brow_half=(0.20, 0.035, 0.05), brow_lift=0.03, brow_tilt=14.0, scale=SCALE, tile=TILE,
+              arch=0.35, chin=0.65, iris=0.68, pupil=0.48, gaze=(0.3, -0.1), lid_rest=(0.07, 0.16),
+              lid_tilt=(-14.0, 0.0), gape=60, eye_round=0.55, eye_slant=-10.0, sparkle=3, iris_ring=0.86,
+              brow_turn=62.0, brow_curve=0.08, brow_end=-0.10, brow_taper=0.6)
+GAPE = SHARK.gape  # how wide it opens to bite
+BODY = SHARK.body
+HEAD_END = -2.25
+REAR = -0.30  # the spots cover the body behind here
+GILL_YS = (-2.32, -2.20, -2.08, -1.96, -1.85)
+
+
+def part(kind, k, y, i, j):
+    if kind == "cap":
+        return "head" if i == 0 else "body"
+    if kind == "bottom" or k >= 5:
+        return "belly"
+    # The plates under the gill slits are plain skin on the shared tiles: the slits are built on top.
+    if k == 4:
+        return "ledge"
+    if kind == "top" or k <= 1:
+        return "head" if y < HEAD_END else "rear_back" if y > REAR else "back"
+    return "head" if y < HEAD_END else "rear" if y > REAR else "body"
+
+
+def _fang(mb, root, down, out, width, height, bone):
+    """A long, thin tooth: `down` is where it points, `out` the way its face looks."""
+    d = geo.norm(down)
+    o = geo.norm(geo.sub(out, geo.mul(d, geo.dot(out, d))))
+    geo.tooth(mb, root, geo.cross(d, o), d, o, width, height, 0.04,
+              {bone: 1.0} if bone != "Head" else SHARK.jaw_mix({"Head": 1.0}, root))
+
+
+def _snaggle(mb):
+    """The signature: long, crooked fangs that stick out of the closed mouth
+    every which way, over the regular rows. The upper ones splay down and out
+    from the lip; the jaw's front ones jut forward and up, in front of it."""
+    rng = random.Random(SEED * 13)
+    front, corner = SHARK.front, SHARK.corner
+    for s in (1, -1):
+        for k in range(6):
+            y = front + 0.12 + (corner - 0.16 - front - 0.12) * k / 5
+            _a, x_e, z_e = SHARK.palate_cut(y)  # the upper lip, raised over the resting slot
+            _fang(mb, (s * x_e * 0.99, y, z_e), (s * rng.uniform(0.15, 0.55), rng.uniform(-0.35, 0.15), -1.0),
+                  (s, 0.0, 0.0), 0.06, rng.uniform(0.28, 0.40), "Head")
+    a0, x0, _z0 = SHARK.cut(front)
+    zm0 = SHARK.mouth_z(front)
+    up0, down0 = SHARK.slot_at(front)
+    for f in (-0.55, -0.18, 0.18, 0.55):  # across the front of the upper lip
+        x = f * x0
+        _fang(mb, (x, front - 0.02, zm0 + up0 - a0 * x * x),
+              (x * 0.9 + rng.uniform(-0.1, 0.1), -rng.uniform(0.3, 0.6), -1.0),
+              (0.0, -1.0, 0.0), 0.06, rng.uniform(0.30, 0.40), "Head")
+    xj = x0 * SHARK.jaw_taper(front) * 0.97
+    for f in (-0.5, 0.0, 0.5):  # jutting forward and up from the jaw's front
+        x = f * xj
+        _fang(mb, (x, front + 0.03, zm0 - down0 - a0 * x * x - 0.03), (x * 0.6, -0.9, 0.55), (0.0, -0.4, 1.0), 0.06,
+              rng.uniform(0.26, 0.34), "Jaw")
+
+
+def _side(y, z, inset=0.04):
+    """A point on the left flank at (y, z), set into the skin."""
+    return (BODY.surface_x(y, z) - inset, y, z)
+
+
+def _top(y, inset=0.06):
+    return (0, y, BODY.top_z(y) - inset)
+
+
+def _under(y, inset=0.04):
+    return (0, y, BODY.bottom_z(y) + inset)
+
+
+# The signature fins are pushed, the small ones kept small (style.md, "Silhouettes").
+PECTORAL = curved_fin(_side(-2.10, -0.46, 0.06), _side(-1.30, -0.58, 0.06), (1.92, -1.30, -1.24), bow=0.10,
+                      hollow=-0.10, tip_chord=0.18, thick=(0.17, 0.05),
+                      arc=(0.0, 0.0, -0.08))  # left (+X): soft, rounded
+PELVIC = curved_fin(_side(0.36, BODY.bottom_z(0.36) + 0.10), _side(0.88, BODY.bottom_z(0.88) + 0.10),
+                    (0.74, 0.86, BODY.bottom_z(0.88) - 0.30), n=3, bow=0.06, hollow=-0.06, tip_chord=0.12,
+                    thick=(0.11, 0.05))  # left fin (+X): rounded
+DORSAL = curved_fin(_top(-0.22), _top(0.64), (0, 0.52, BODY.top_z(0.2) + 1.02), n=5, bow=0.10, hollow=0.04,
+                    tip_chord=0.16, thick=(0.18, 0.05))  # set back behind the hump: a broad, soft-tipped sail
+DORSAL2 = curved_fin(_top(1.14), _top(1.90), (0, 1.84, BODY.top_z(1.52) + 0.94), n=5, bow=0.10, hollow=0.04,
+                     tip_chord=0.15, thick=(0.17, 0.05))  # nearly as big
+ANAL = curved_fin(_under(1.46, 0.03), _under(2.06, 0.03), (0, 1.98, BODY.bottom_z(1.76) - 0.44), n=4, bow=0.08,
+                  hollow=0.02, tip_chord=0.12, thick=(0.13, 0.05))  # about the second dorsal's size
+CAUDAL_UPPER = curved_fin(_top(2.52, 0.02), (0, 3.26, RISE(3.26) + 0.12), (0, 4.80, RISE(3.3) + 0.54), n=6,
+                          bow=0.08, hollow=0.04, tip_chord=0.09, thick=(0.15, 0.04),
+                          arc=(0.0, 0.0, -0.12))  # a long, low lobe, drooping behind
+CAUDAL_LOWER = curved_fin(_under(2.80, 0.02), (0, 3.28, RISE(3.28) + 0.10), (0, 3.56, RISE(3.3) - 0.42), n=3,
+                          bow=0.06, hollow=0.06, tip_chord=0.08, thick=(0.12, 0.04))  # short
+
+
+def _fins(mb):
+    t = SHARK.fin_tile
+    for s in (1, -1):
+        a, b = ("PectoralL", "PectoralL2") if s > 0 else ("PectoralR", "PectoralR2")
+
+        def pec(p, sp, a=a, b=b):
+            if sp < 0.15:
+                return {"Chest": 1.0}
+            r = W.ramp(sp, 0.5, 0.85)
+            return W.mix(({a: 1.0}, 1.0 - r), ({b: 1.0}, r))
+
+        geo.fin(mb, mirror(PECTORAL, s), pec, hint=(0.25 * s, 0, 1), tip_s=0.75, name="pectoral",
+                tile=t, cut_edges=True)
+        geo.fin(mb, mirror(PELVIC, s), lambda p, sp: SHARK.weights(p), hint=(0.3 * s, 0, 1), tip_s=0.65,
+                name="pelvic", tile=t, cut_edges=True)
+    geo.fin(mb, DORSAL, lambda p, sp: SHARK.weights(p) if sp < 0.2 else {"Dorsal": 1.0},
+            hint=(1, 0, 0), tip_s=0.75, name="dorsal", tile=t, cut_edges=True)
+    geo.fin(mb, DORSAL2, lambda p, sp: SHARK.weights(p) if sp < 0.2 else {"Dorsal2": 1.0},
+            hint=(1, 0, 0), tip_s=0.75, name="dorsal2", tile=t, cut_edges=True)
+    geo.fin(mb, ANAL, lambda p, sp: SHARK.weights(p), hint=(1, 0, 0), tip_s=0.65, name="anal", tile=t, cut_edges=True)
+
+    def lobe(bone):
+        def w(p, sp):
+            if sp < 0.2:
+                return {"Tail": 1.0}
+            return W.mix(({"Tail": 1.0}, 1.0 - W.ramp(sp, 0.2, 0.6)), ({bone: 1.0}, W.ramp(sp, 0.2, 0.6)))
+        return w
+
+    geo.fin(mb, CAUDAL_UPPER, lobe("TailUpper"), hint=(1, 0, 0), tip_s=0.75, root_cap=True, name="caudal",
+            tile=t, cut_edges=True)
+    geo.fin(mb, CAUDAL_LOWER, lobe("TailLower"), hint=(1, 0, 0), tip_s=0.65, root_cap=True, name="caudal",
+            tile=t, cut_edges=True)
+
+
+def build(mb):
+    SHARK.build_head(mb, part, upper=(0.06, 0.20), lower=(0.06, 0.22), bite='overbite', upper_style=dict(crooked=14),
+                      lower_style=dict(crooked=14))
+    _snaggle(mb)
+    SHARK.build_eyes(mb)
+    _fins(mb)
+    # Gills: Five long slits, all ahead of the pectoral fin.
+    SHARK.gills(mb, GILL_YS, z=0.06, length=0.34, sizes=(0.9, 1.0, 1.0, 0.95, 0.85), lean=6, flap=0.022,
+                stamp=False, slit="gill_slit")  # built slits: stamped ones need untiled plates, too big at L
+    SHARK.finish(mb)
+
+
+# ---------------------------------------------------------------- rig
+
+BONES = SHARK.bones([
+    fin_bone("TailUpper", CAUDAL_UPPER, "Tail"),
+    fin_bone("TailLower", CAUDAL_LOWER, "Tail"),
+    fin_bone("PectoralL", PECTORAL, "Chest", (0.0, 0.5)),
+    fin_bone("PectoralL2", PECTORAL, "PectoralL", (0.5, 1.0)),
+    fin_bone("PectoralR", mirror(PECTORAL, -1), "Chest", (0.0, 0.5)),
+    fin_bone("PectoralR2", mirror(PECTORAL, -1), "PectoralR", (0.5, 1.0)),
+    fin_bone("Dorsal", DORSAL, "Spine1"),
+    fin_bone("Dorsal2", DORSAL2, "Spine3"),
+])
+
+# ---------------------------------------------------------------- sheets
+
+swing, at, cam = SHARK.swing, SHARK.at, SHARK.cam
+ANGRY, HAPPY = SHARK.brows(22), SHARK.brows(-12)
+
+CAMERA = dict(distance=20.0 * SCALE, height=1.0 * SCALE, target=at(0, 0, 0.2), lens=50, size=(800, 560), sun=3.6,
+              ambient=1.0)
+POSE_CAMERA = dict(distance=14.5 * SCALE, height=0.8 * SCALE, target=at(-0.45, 0, 0.1))  # side-on, y runs along -x
+POSE_TESTS = [
+    ("REST", {"Root": (0, 0, 90)}),
+    ("TAIL LEFT", pose({"Root": (90, 0, 0)}, swing(60, True))),
+    ("TAIL RIGHT", pose({"Root": (90, 0, 0)}, swing(60, False))),
+    ("C TURN", pose({"Root": (90, 0, 0), "Chest": (0, 0, 14), "Head": (0, 0, 10)}, swing(44, True))),
+    ("PITCH", pose({"Root": (0, 0, 90), "Head": (-10, 0, 0)}, SHARK.pitch(40))),
+    ("FRIENDLY", pose({"Root": (-6, 0, 28), "Jaw": (10, 0, 0)}, HAPPY)),
+    ("ANGRY BITE", pose({"Root": (-10, 0, 28), "Jaw": (GAPE, 0, 0)}, ANGRY)),
+    ("BIG BITE", pose({"Root": (-10, 0, 28)}, SHARK.chomp(), ANGRY)),  # both jaws: the upper swings up too
+    ("FINS UP", pose({"Root": (-8, 0, 0)}, SHARK.fins_down(-28),
+                     {"PectoralL2": (0, -18, 0), "PectoralR2": (0, 18, 0)})),
+]
+# The mouth shut: the snaggle fangs show anyway.
+HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6)}, swing(18, False)),
+            focus=at(0, -0.6, 0.2), camera=cam(11.0, 1.4), phone_px=(96, 48))
+FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.2, 0.0), camera=cam(10.5, 3.2))
+EXPRESSIONS = SHARK.expressions(focus=at(0, -3.0, 0.0), camera=cam(4.6, 0.4))
+DETAILS = [
+    dict(label="SNAGGLE GRIN", pose={"Root": (-4, 0, 20)}, focus=at(0, -3.1, -0.2), camera=cam(4.6, 0.3)),
+    dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.8, -0.1),
+         camera=cam(5.8, 0.6)),
+    dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.2), camera=cam(5.0, 0.3)),
+    dict(label="HUMP AND SPOTS", pose={"Root": (0, 0, 90)}, focus=at(0, 0.0, 0.4), camera=cam(7.8, 0.8)),
+    dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 3.2, -0.3), camera=cam(6.8, 0.8)),
+    dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.48, 0.0), camera=cam(14.0, 0.3)),
+]

@@ -1,0 +1,14 @@
+{
+  "model": "frilled-shark",
+  "approved": "2026-10-31",
+  "note": "v7: scaled up to 3.09 (M, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 25.0 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "af47baf4c2f2564a",
+    "weights": "3811a24e60e27dcc",
+    "uvs": "1a3a9189f07bbe3e",
+    "rig": "ab28a787f5bc2d44",
+    "texture": "2ff8e0632df9918d"
+  },
+  "triangles": 3550,
+  "bones": 31
+}

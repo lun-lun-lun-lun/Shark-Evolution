@@ -1,0 +1,147 @@
+---
+title: Size tiers
+status: planned
+code: []
+decisions: [D14]
+related: [animation, eating-and-bites, shark-movement, rendering]
+last_verified: n/a (no code yet)
+---
+
+# Size tiers
+
+## Summary
+
+Player sharks come in 15 size tiers, from Tiny up to a secret top tier, "???". A tier is a shark's size class, shown on a badge. Decided so far:
+
+- the ladder: names, order and badges;
+- studs keep one size on every tier, so bigger sharks carry more studs;
+- the big tiers fit those studs into their texture budget with shared stud tiles.
+
+For now the roster stops at XXL: 34 sharks, 4 to 6 per tier. Open: sizes, how a shark moves up, what each tier can eat, and the tiers above XXL.
+
+## Spec
+
+### The ladder [decided]
+
+Set by the user on 2026-10-30, smallest first:
+
+| # | Badge | Name |
+|---|---|---|
+| 1 | T | Tiny |
+| 2 | XS | Extra Small |
+| 3 | S | Small |
+| 4 | M | Medium |
+| 5 | L | Large |
+| 6 | XL | Extra Large |
+| 7 | XXL | Extra Extra Large |
+| 8 | SP | Super |
+| 9 | SPL | Super Large |
+| 10 | H | Huge |
+| 11 | MG | Mega |
+| 12 | G | Giga |
+| 13 | C | Colossal |
+| 14 | ∞ (letter U) | Unbound |
+| 15 | ??? | Secret |
+
+### Studs [decided]
+
+- Studs keep one size on every tier (user, 2026-10-30). A field stud is 0.12 studs wide on a Tiny shark and on a Colossal one, so a bigger shark carries more studs, not bigger ones, and reads as bigger.
+- Each tier's mesh is therefore built at its size in the game, and the game doesn't scale it up or down. The skill's stamps are sized in studs, so a scaled mesh would scale its studs.
+- **Big tiers use shared stud tiles**, the cheapest option (user, 2026-10-30: "whatever the cheapest option is for big sharks will work"). Big NPCs use them too.
+  - **How:** each tiled part gets a few studded tiles in the model's one colour map. The model's plates are built about tile-sized, and each shows a true-scale patch of one tile at a random spot and quarter turn. The skill's `STUD_TILES` does this, first used on the ocean sunfish on 2026-10-31.
+  - **Cost:** no extra texture memory and no extra draw calls. Triangles grow with the model's surface area, since its plates are tile-sized; the 5.4-stud ocean sunfish came to 548 at 1-stud tiles [measured 2026-10-31, studkit build].
+  - **Look:** tiles carry no bevel band, so a big model's plate edges read by lighting alone.
+- If a Studio test shows that a tiling material (a MaterialVariant) works on a skinned MeshPart that also has a colour map, it would cost no extra triangles and would replace the tiles.
+
+### Roster
+
+**Scope [decided]:** for now the roster stops at XXL. SP and above come later (user, 2026-10-30).
+
+**T to XXL [decided]:** 34 sharks, approved by the user on 2026-10-30. Each tier lists the first wave, the three sharks to build first, ahead of the rest [proposed]. Each shark's note is what it's known for, a starting point for its signature feature (the skill's `references/style.md`: "one clear idea and one signature feature").
+
+| Tier | First wave | Later |
+|---|---|---|
+| T | Lemon shark (built, the starter); dwarf lanternshark (glowing belly); cookiecutter shark (bites round plugs) | Bamboo shark (striped pup) |
+| XS | Epaulette shark (walks on its fins); horn shark (horn-like ridges over its eyes); bonnethead (a mini hammerhead) | Swell shark (puffs up with water); spiny dogfish (spines on its back) |
+| S | Blacktip reef shark; zebra shark (striped pup, spotted adult); wobbegong (frilly beard) | Leopard shark; angel shark (flat, hides in sand); sawshark (saw snout) |
+| M | Mako (the fastest shark); bull shark (swims up rivers); goblin shark (jaws shoot forward) | Nurse shark; blue shark; frilled shark (eel-like living fossil) |
+| L | Great white (the user's pick); tiger shark (eats almost anything); great hammerhead | Thresher (tail as long as its body); sand tiger (snaggle-toothed grin) |
+| XL | Whale shark (the biggest fish alive); basking shark (giant open mouth); Greenland shark (lives for centuries) | Sixgill shark (deep-sea) |
+| XXL | Megalodon (the biggest shark ever); Helicoprion (buzz-saw spiral of teeth); Cretoxyrhina (the prehistoric "ginsu shark") | Ptychodus (giant prehistoric shell-crusher) |
+
+- No species sits in the tier Hungry Shark World gives it. Many of them also appear in Hungry Shark World or Evolution, since both use well-known real species, so every design must be our own ([D14](../decisions.md#d14-name-and-originality)).
+- **Built:** the whole roster, T to XXL: all 34 sharks, first wave and later ones, as of 2026-10-31. Apart from the lemon shark, every model is a version the user hasn't reviewed yet. Each is in `art/models/<name>/`, and `art/lineup-*.png` compares each tier's outlines.
+- **Personality [proposed]:** each shark has an archetype drawn from its real behaviour, with no two in a tier sharing a temperament, shown through its face, teeth, mouth line and silhouette (the stud-model skill's `references/creatures.md`, "Personality"; the research is `reports/Shark character personality design.md`).
+- **Later, at SP [proposed]:** a monster in the spirit of the one in the game *Iron Lung* (user, 2026-10-30). It must be our own design, not Iron Lung's monster.
+
+### Models [proposed]
+
+- Each tier's shark is its own mesh, built with the stud-model skill (`.claude/skills/stud-model/`). Every tier uses the same bone names, so one set of animations drives them all ([animation](animation.md)).
+- The look per tier (proportions, outline, teeth, colour) is in the skill's `references/style.md`, "Size tiers".
+
+### Originality [decided]
+
+- XS to XXL are generic size letters that Hungry Shark World also uses for its tiers. That's allowed ([D14](../decisions.md#d14-name-and-originality)). Its top tier's name, "Apex", and its roster order (which species sits in which tier) are not.
+- A creature from another game, like Iron Lung's monster, can inspire a role or a mood but not a design.
+
+## Invariants
+
+- Every tier has its own badge.
+- Every tier's shark uses the shark bone names from the skill's `references/rig-and-export.md`.
+- Every tier's studs are at least 4.5 px wide in its colour map at the starter's stud size. The stud-model build checks this ("smallest stud").
+
+## Tests
+
+None yet.
+
+## Open questions
+
+- **XXL's name.** The user's list called XXL "extra large", the same as XL. This page assumes Extra Extra Large.
+- **Sizes:** each tier's length in the game, in studs. Since meshes are built at their game size, the lemon shark is 7.9 studs long in the game unless it's rebuilt.
+  - **Now** (user, 2026-10-31): each tier is 1.2 × 3.2^(1/6) ≈ 1.457 times the length of the one below. The user said: "make the size difference between the biggest and smallest sharks 3.2x bigger (bigger sharks scale up accordingly, no scaling down)". The biggest became 3.2 times its size, T stayed, and the step stays even.
+  - **Before:** proposed while building XS, each tier was 1.2 times the one below. The other reading of the request, the gap in studs growing 3.2 times, would make XXL about 7.4 times T instead of 9.6.
+  - Lengths, in studs, vary with each shark's tail and snout:
+
+  | Tier | T | XS | S | M | L | XL | XXL |
+  |---|---|---|---|---|---|---|---|
+  | Scale (times T) | 1 | 1.46 | 2.12 | 3.09 | 4.50 | 6.56 | 9.56 |
+  | Built lengths | 7.8–8.0 | 10.7–13.3 | 15.5–22.1 | 22.8–27.5 | 36.1–43.2 | 51.6–59.0 | 74.5–80.3 |
+
+  - Tier sharks are drawn at one scale and built at their tier's, so a different step is a one-number change per recipe (its `SCALE`). Above T, every tier uses shared stud tiles.
+  - Long snouts and tails still make some lengths overlap: the sawshark (S, 22.1) is about as long as the bull shark (M, 22.8). Bulk reads the tier first.
+- **Triangles on the largest tiers.** With shared stud tiles, a model's triangles grow with its surface area, about the square of its length.
+  - **How the bigger tiers fit:** once the tiers were spread out (2026-10-31), XXL is about 10 times the starter's length and 100 times its surface. It still fits the skill's 5,000-triangle budget ([testing-and-performance](testing-and-performance.md)) and one 512² colour map:
+    - bigger tiles on bigger tiers: 1.2 studs at XS to M, about 2 at L, 2.2–2.8 at XL, 3.4–3.6 at XXL;
+    - fewer tile variants on the biggest (one at XXL);
+    - gill slits built as plates on L and up, so the skin under them can share the tiles;
+    - every tiled plate cut to tile size, so no stud stretches.
+  - **Measured** [2026-10-31, studkit build]: XXL comes to 4,058–4,998 triangles and the whole roster to 2,406–4,998. The smallest studs are 4.57 px, against a 4.5 px floor.
+  - **Compromises at the top:** the megalodon and Ptychodus fit only with plates cut up to 1.25 times a tile, so their studs stretch up to that much in places. Ptychodus's paved jaws dropped from 5 by 5 crushers to 4 by 4 bigger ones.
+  - **Above XXL:** tiers past XXL will need the budget raised or a cheaper technique, such as a tiling material (MaterialVariant), if a Studio test shows it works on a skinned MeshPart.
+- **Roster above XXL:** SP and above are bigger than any real shark, so they need original designs. Check them against Hungry Shark World's roster too.
+- **Sizes within a tier:** whether a tier's sharks are all one length or vary a little (a wobbegong next to a bonnethead, say).
+- **The starter:** the lemon shark was built as the starter, so T is the working assumption for it.
+- **???:** what the secret tier is, and how players find it.
+- **Moving up:** XP, evolving into the next tier's species, or unlocking sharks to pick. This is part of "Growth and evolution" in the [wiki index](../README.md#not-designed-yet).
+- **Food chain:** what each tier can eat, and what can eat it.
+- **Unbound:** whether ∞ means endless growth or is only the badge.
+- **Per-tier gameplay:** camera distance, bite reach and speed ([shark-movement](shark-movement.md), [eating-and-bites](eating-and-bites.md)).
+- **Growth within a tier:** if a shark grows as it eats, scaling its mesh would grow its studs too.
+
+## History
+
+- 2026-10-31 — The tiers are spread out: each is now about 1.46 times the one below (was 1.2), so XXL is 9.56 times T, about 80 studs. Bigger tiles, built gill slits and tile-sized plates keep every shark inside 5,000 triangles and one 512² map. Lengths and triangle counts are updated — the user: "Okay. Now make the size difference between the biggest and smallest sharks 3.2x bigger (bigger sharks scale up accordingly, no scaling down)".
+- 2026-10-31 — Every shark's eyes and brows are its own (shape, pupils, sparkle, iris colour, brow shape), and two sharks are villains: the megalodon (evil) and the goblin shark (psycho); every other shark keeps white sclera. Triangle counts are updated — the user: "I wanna see the eyes changed per shark the same way the bodies were just now"; "The megalodon and goblin shark are the only ones I want to be ‘evil’ or ‘psycho’ for now".
+- 2026-10-31 — Every shark's outline is pushed into an exaggerated, stylised take on its species and personality, with fins that differ in size, curve and placement. Lengths and triangle counts are updated, and neighbouring tiers' lengths now overlap — the user: "Try to have every sharks’ shape be an exaggerated stylized version of the real shark and their personality"; "the fins shape is differently exaggerated or lessed or curved or positioned between all sharks too".
+- 2026-10-31 — Every shark gets its teeth set in the mouth, a throat, a waving colour line, gills by species, an upper jaw for big bites with the head bending open as the jaws part, and eight of them a pattern; the player-shark budget rises to 5,000 triangles, and the S lengths and triangle counts are updated — the user: "Also, see if the limit can be upped"; "I also feel like currently the body doesnt bend or open with how the jaw parts bend and the mouth should open ip, which looks odd".
+- 2026-10-31 — Every shark gets a round nose that rises off its mouth, a mouth front that curves round, and teeth that mesh without clipping; the S lengths and XXL triangle counts are updated — the user: "the noses look flattened down instead of rounded like a sharks".
+- 2026-10-31 — Each shark gets a personality archetype, shown in its model; XXL triangle counts updated — the user: "The designs and faces of the sharks should be stylized to the sharks personality".
+- 2026-10-31 — The rest of the roster is built (13 later sharks), so all 34 T–XXL sharks exist as models; built lengths and XXL triangle counts updated — the user: "then once youve done that, do the later sharks".
+- 2026-10-31 — The first wave is built from T to XXL as v1 models, at the proposed 1.2 step, with built lengths and the XXL triangle counts recorded — the user: "Continue with the next tier and the next and the next."
+- 2026-10-31 — Tier sharks get their own body plans instead of copies of the lemon shark's — the user: "I feel like the sharks so far have had very similar shapes, I want them to be more different". Proposed a 1.2× length step per tier for XS.
+- 2026-10-31 — Shared stud tiles are built: tile-sized plates, each showing a true-scale patch of a shared tile. The ocean sunfish's measured cost replaces the earlier triangle estimates; it was the first model that needed tiles.
+- 2026-10-30 — The T to XXL roster: 34 sharks, 4 to 6 per tier, with a first wave of three per tier — the user approved the proposed list.
+- 2026-10-30 — The roster stops at XXL for now, with several sharks per tier (about 3 to 6, including well-known ones) — the user's direction for the first roster.
+- 2026-10-30 — 15 tiers: SL became SPL and a secret top tier, "???", was added. The great white is picked for L and an original monster for SP. Big tiers use shared stud tiles for fixed-size studs, the cheapest option — the user's updated list and answer.
+- 2026-10-30 — Super's badge is SP, and studs keep one size on every tier (meshes built at their game size, not scaled) — the user's answers to the page's open questions.
+- 2026-10-30 — Created with the user's 14-tier ladder (T to Unbound), plus proposed model rules from the stud-model skill — the user listed the tiers when asking for shark lines at each size.

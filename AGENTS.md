@@ -41,6 +41,7 @@ Each rule links to the page with the details.
 - Continuous state goes over an UnreliableRemoteEvent as quantized buffers of at most 950 bytes with sequence numbers. Typed low-rate events go through Blink, behind a size and rate check that runs before decoding. ([networking](wiki/systems/networking.md))
 - Encode shared state once per tick and reuse that buffer for every player who needs it. Never re-encode per player.
 - No Humanoids for sharks or fish. No Terrain water. No EditableMesh for crowds. ([rendering](wiki/systems/rendering.md))
+- People (human prey) are Roblox avatars and keep a Humanoid only so their clothing and accessories show: state machine off, anchored, no collisions, and only a small capped set loaded per client. Like fish, they're data on the server. ([people](wiki/systems/people.md))
 - Hot paths allocate nothing per frame: preallocated arrays and reused buffers.
 
 ## Code conventions
@@ -80,4 +81,5 @@ Not scaffolded yet. Once it is, list the setup, sync, test and build commands he
 
 - [Tech stack research report (2026-10-30)](reports/Roblox%20shark%20game%20mobile%20tech%20stack.md): the evidence behind the decisions, with sources. It is a dated snapshot, so don't edit it; record changes in the wiki.
 - `research_notes/Roblox shark game mobile tech stack/`: the six sets of research notes behind the report.
+- `.claude/skills/stud-model/`: how 3D models are made (scripted Blender builds into `art/models/`). Its `references/style.md` is the art style guide, `references/creatures.md` covers each kind of creature (shark size tiers, fish, pufferfish, crabs), and `references/rig-and-export.md` the rigs and export. Agents without skill support can follow its `SKILL.md` as plain instructions.
 - `../SMASH`: the developer's earlier Roblox game, in a sibling folder. Reuse its tooling patterns (Lune spec harness, mobile control tests). Don't copy its 60 Hz prediction netcode, which grew too complex and missed its server frame budget.

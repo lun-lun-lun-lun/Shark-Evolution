@@ -34,5 +34,11 @@ Use these terms exactly, in code names and in docs. Add new terms here when you 
 | Splash ring | A flat particle that grows and fades where something crosses the surface. |
 | Ripple | A ring wave that a big splash adds to the swell bones at water tier 2. |
 | Water tier | A client's water quality level, 0–2, picked from its measured frame time. |
+| Size tier | One of a shark's 15 size classes, from T (Tiny) to the secret "???", shown on a badge ([size-tiers](systems/size-tiers.md)). Not the same as fish tiers A–C or water tiers. |
+| Shared stud tiles | How big sharks keep fixed-size studs: big plates are cut into tile-sized pieces that reuse a few studded tiles in one colour map ([size-tiers](systems/size-tiers.md#studs-decided)). |
+| Person | A human that sharks can eat, drawn from a real Roblox avatar ([people](systems/people.md)). Server-side data like a fish; never a player. |
+| Golden prey | A rare gold tint of any prey, worth a bonus ([food-chain](systems/food-chain.md)). |
+| Eat effect | The burst of blocky red bits on every eat, or bubbles with the Blood setting off ([eating-and-bites](systems/eating-and-bites.md#eat-effect-decided)). |
+| Airborne | A shark above the swell's height, `SEA_LEVEL_Y + Swell.height(x, z, t)` ([D15](decisions.md#d15-gameplay-follows-the-swell)): gravity applies and it turns freely like a Rocket League car ([shark-movement](systems/shark-movement.md#airborne-decided)). |
 | Water bake-off | The phone test of Terrain water against the mesh surface ([water](systems/water.md#terrain-water-bake-off)). |
 | Working title | "Shark Evolution". Not the name the game ships under ([D14](decisions.md#d14-name-and-originality)). |

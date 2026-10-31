@@ -1,0 +1,15 @@
+{
+  "model": "shrimp-swarm",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "b869667443ac8ed4",
+    "weights": "6b45e7a7997ad0be",
+    "uvs": "7e61da836030bf32",
+    "rig": "2c7869ce044a6fd8",
+    "texture": "cf0d5520c50c4304",
+    "tint": "2775f3bf82c982b4"
+  },
+  "triangles": 576,
+  "bones": 3
+}

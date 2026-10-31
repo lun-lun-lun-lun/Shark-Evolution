@@ -26,6 +26,9 @@ The exact, current description of how the game works, written so an AI agent (or
 | [persistence](systems/persistence.md) | Player profiles, migrations, purchases, leaderboards, analytics | planned |
 | [ui](systems/ui.md) | vide menus, HUD updates, safe areas, touch sizes | planned |
 | [testing-and-performance](systems/testing-and-performance.md) | Test layers, network and device testing, budgets, measurements, first milestone | planned |
+| [size-tiers](systems/size-tiers.md) | The 15 shark size tiers from Tiny to the secret "???", badges, fixed-size studs, the T to XXL roster | planned |
+| [food-chain](systems/food-chain.md) | What each tier eats at release, hazards and AI hunters, golden prey | planned |
+| [people](systems/people.md) | People as prey: Roblox avatars from friends lists or a curated list, how clients draw them, budgets | planned |
 
 Keep the Status column in sync with each page's front matter. Recent changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -33,10 +36,10 @@ Keep the Status column in sync with each page's front matter. Recent changes are
 
 Nothing below has been decided, so none of it has a page. When you design one, create its page from [_template.md](_template.md) and add it to the table above.
 
-- Growth and evolution: XP, size tiers, what each size can eat
-- Shark roster and unlocks (original species and designs only, see [D14](decisions.md#d14-name-and-originality))
-- Fish species and the food chain
-- AI predator behaviour and other hazards
+- Growth and evolution: XP, and how a shark moves up a size tier (the ladder and roster are on [size-tiers](systems/size-tiers.md), what each tier eats on [food-chain](systems/food-chain.md))
+- Shark unlocks (original designs only, see [D14](decisions.md#d14-name-and-originality))
+- Prey sizes, numbers and values (the release set is on [food-chain](systems/food-chain.md))
+- AI predator and hazard behaviour (which ones exist is on [food-chain](systems/food-chain.md))
 - PvP rules beyond bite validation
 - Map: size, zones, depth bands, landmarks
 - Economy: currencies, sources, sinks, prices

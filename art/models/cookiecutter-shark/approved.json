@@ -1,0 +1,14 @@
+{
+  "model": "cookiecutter-shark",
+  "approved": "2026-10-31",
+  "note": "v8: sly almond eyes (1.3 wide, tipped up 12 degrees at the back) under a smug raised lower lid, glancing sideways; small pupils (0.28), one glint; a bright blue iris with a darker blue ring; arched brows flicked up at the back, the right one cocked high (brow_cock_side R); not yet reviewed",
+  "fingerprint": {
+    "mesh": "eafeba566adde250",
+    "weights": "e960db186266b217",
+    "uvs": "57d87ef703e03ae5",
+    "rig": "63eb07a861023aa7",
+    "texture": "ecf9087d0761db0e"
+  },
+  "triangles": 2406,
+  "bones": 32
+}

@@ -1,0 +1,14 @@
+{
+  "model": "blue-shark",
+  "approved": "2026-10-31",
+  "note": "v7: scaled up to 3.09 (M, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 26.6 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "6f71a15d16469ac0",
+    "weights": "6cf68b1ce86b9ec3",
+    "uvs": "8e69036870a95e98",
+    "rig": "ca24903245441df4",
+    "texture": "d239516dbcb98df8"
+  },
+  "triangles": 3130,
+  "bones": 32
+}

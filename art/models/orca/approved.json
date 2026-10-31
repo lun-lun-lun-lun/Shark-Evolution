@@ -1,0 +1,14 @@
+{
+  "model": "orca",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "0aa35a1d3bea487a",
+    "weights": "8bb04f42d02cc979",
+    "uvs": "a8dd48cfe84177c8",
+    "rig": "93583b9aeb657658",
+    "texture": "75d6694f4561bf67"
+  },
+  "triangles": 1032,
+  "bones": 7
+}

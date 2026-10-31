@@ -3,7 +3,7 @@ title: Eating and bites
 status: planned
 code: []
 decisions: [D7]
-related: [fish-simulation, networking, shark-movement, persistence]
+related: [fish-simulation, networking, shark-movement, persistence, food-chain, people, ui]
 last_verified: n/a (no code yet)
 ---
 
@@ -31,6 +31,15 @@ Clients detect bites and show them immediately; the server decides whether they 
 6. **Accept** if that position is within bite range plus a tolerance and inside the mouth cone, measured from the biting shark's latest replicated position and orientation on the server [proposed].
 7. **Accepted:** apply the eat on the server (growth and so on), remove the target, and send `Eaten` to every client that can see it. **Rejected:** send `BiteRejected` with a reason to the biter, whose client shows the target again.
 
+### Eat effect [decided]
+
+Set by the user on 2026-10-30.
+
+- **Blocky blood:** every eat, of fish or people, throws out a quick burst of small red cubes or stud-shaped bits that fade within about a second. There's no splatter, no pools and no lasting stain.
+- **Blood setting:** a setting switches the bits to bubbles ([ui](ui.md)).
+- **Why this is allowed:** Roblox counts blood as unrealistic when it's "pixelated or having a different color or shape". Its Minimal label allows "light unrealistic blood" and Mild allows "heavy unrealistic blood", and both are open to Roblox Kids (ages 5–8) and Roblox Select (ages 9–15) [engine] ([content maturity](https://create.roblox.com/docs/production/promotion/content-maturity)). Realistic blood raises the label, so the game never shows it.
+- **Expected label:** Mild, for repeated mild violence and heavy unrealistic blood [proposed].
+
 ### Rewind clamps
 
 | Target | When the biter saw it | Maximum rewind |
@@ -52,6 +61,7 @@ For every bite, record the rewind used, the player's RTT, the target tier, the r
 - The server never applies an eat it hasn't validated.
 - A target is eaten at most once: the first valid claim wins.
 - No rewind exceeds the tier's ceiling or the player's own clamp.
+- No eat effect uses realistic blood, and with blood switched off no red bits appear at all.
 
 ## Tests
 
@@ -64,11 +74,13 @@ None yet. Planned Lune specs:
 ## Open questions
 
 - Bite range, tolerance, mouth cone angle, cooldown and the eats-per-second rate. These depend on shark sizes, which aren't designed.
-- What "big enough to eat it" means (the food chain isn't designed).
+- What "big enough to eat it" means. The release set on [food-chain](food-chain.md) gives each prey the smallest tier that can eat it; the size numbers aren't designed.
+- Whether the blood setting defaults to on and is saved in the player's profile ([persistence](persistence.md)).
 - How each player's RTT is measured.
 - Whether the claim should also carry the attacker's own position, checked against the replicated one within a tolerance.
 - The PvP outcome: damage or an instant eat. Not designed.
 
 ## History
 
+- 2026-10-30 — Added the eat effect: blocky red bits, with a setting that switches them to bubbles — the user's design, checked against Roblox's maturity labels.
 - 2026-10-30 — Created with the planned design from the tech stack research.

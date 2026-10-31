@@ -1,0 +1,14 @@
+{
+  "model": "great-white",
+  "approved": "2026-10-31",
+  "note": "v9: scaled up to 4.50 (L, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 36.1 studs; 2.25-stud tiles, 3 variants, small faces tiled, built gill slits; jagged line kept tooth for tooth (picked per drawn station); spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "90e2c4fd3b7b0a64",
+    "weights": "0ee3c85499926295",
+    "uvs": "30a1a86d1dc12467",
+    "rig": "e84f74fd9a839667",
+    "texture": "69d6b4edbcd63738"
+  },
+  "triangles": 3780,
+  "bones": 32
+}

@@ -1,0 +1,15 @@
+{
+  "model": "barracuda",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "48cbdd5c547a0352",
+    "weights": "8bf6dfd880b3fdc3",
+    "uvs": "62fa542421d60792",
+    "rig": "ffb9c70001557aa0",
+    "texture": "dfabf5041dd37382",
+    "tint": "d93d6ef070b8f890"
+  },
+  "triangles": 720,
+  "bones": 5
+}

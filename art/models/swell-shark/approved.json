@@ -1,0 +1,14 @@
+{
+  "model": "swell-shark",
+  "approved": "2026-10-31",
+  "note": "v7: built at 1.46 times the template (11.9 studs) on 1.2-stud tiles, 3 variants, built gill slits; smaller spot patches on the tiles; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "31e62a8a8c23a44d",
+    "weights": "28f98bcb64ae5040",
+    "uvs": "24ad38837aad5aa5",
+    "rig": "9b2f00a6059cd923",
+    "texture": "06c8773365170806"
+  },
+  "triangles": 2794,
+  "bones": 35
+}

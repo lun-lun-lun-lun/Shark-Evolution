@@ -1,0 +1,14 @@
+{
+  "model": "bonnethead",
+  "approved": "2026-10-31",
+  "note": "v8: built at 1.46 times the template (12.1 studs) on 1.2-stud tiles, 3 variants, built gill slits; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "7dd0cf66cd8b145f",
+    "weights": "d1fd0a6c88765a56",
+    "uvs": "3a8708178439eb62",
+    "rig": "d39481f812487514",
+    "texture": "4cdd4948b47f5067"
+  },
+  "triangles": 3262,
+  "bones": 32
+}

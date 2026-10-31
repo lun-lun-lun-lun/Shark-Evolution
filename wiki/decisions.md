@@ -202,6 +202,7 @@ The evidence for D1–D14 is in the [2026-10-30 tech stack report](../reports/Ro
 
 - **Status:** active, 2026-10-30
 - **Decision:** "Shark Evolution" is a working title; publish under a distinct name. Sharks, characters, UI, maps, logo and audio are original. Keep a record of where each asset came from (an asset provenance page, once assets exist).
+  - Size tiers (user, 2026-10-30): the generic size letters XS to XXL, which Hungry Shark World also uses, are allowed. Its top tier's name, "Apex", and its roster order (which species sits in which tier) are not ([size-tiers](systems/size-tiers.md)).
 - **Why:** "Hungry Shark" is a Ubisoft trademark, the franchise is still supported, and rights holders can have whole games removed from Roblox. Genre ideas (eating to grow, real species, boosting, PvP biting) aren't protected. This is a reading of Roblox's policy, not legal advice; no trademark registry was checked.
 - **Revisit when:** a title is chosen; then check that it isn't confusingly close to an existing game.
 

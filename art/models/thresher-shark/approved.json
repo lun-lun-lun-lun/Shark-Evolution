@@ -1,0 +1,14 @@
+{
+  "model": "thresher-shark",
+  "approved": "2026-10-31",
+  "note": "v7: scaled up to 4.50 (L, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 43.2 studs; 1.9-stud tiles, 3 variants, small faces tiled, built gill slits; TailWhip and speckled fin tips kept; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "17361ce0ba8d087b",
+    "weights": "b175dc238a9dbdb2",
+    "uvs": "7d9181480961b123",
+    "rig": "b7e5209e042dabb6",
+    "texture": "7af3efee8534505f"
+  },
+  "triangles": 3598,
+  "bones": 33
+}

@@ -1,0 +1,14 @@
+{
+  "model": "mako-shark",
+  "approved": "2026-10-31",
+  "note": "v8: scaled up to 3.09 (M, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 25.6 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "901b2d83f282c092",
+    "weights": "70861eddc1bd5609",
+    "uvs": "0701e21f2c8a7f9c",
+    "rig": "39f1672fe0796a52",
+    "texture": "6255b99bc95474b4"
+  },
+  "triangles": 3992,
+  "bones": 32
+}

@@ -1,0 +1,15 @@
+{
+  "model": "giant-squid",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "290e49ed846861e6",
+    "weights": "ffd9064bb1132c81",
+    "uvs": "8b5a2bb54ac1499a",
+    "rig": "63a5e2e0c05f7636",
+    "texture": "9e2ab677e90533bf",
+    "tint": "75688257ff22db4a"
+  },
+  "triangles": 924,
+  "bones": 6
+}

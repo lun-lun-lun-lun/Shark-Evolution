@@ -1,0 +1,14 @@
+{
+  "model": "whale-shark",
+  "approved": "2026-10-31",
+  "note": "v8: scaled up to XL's new size (6.56 times the template, 54.4 studs; user: make the size difference between the biggest and smallest sharks 3.2x bigger), 2.2-stud tiles in 2 variants with small faces on the tiles, gill slits built on the skin; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "99b98893b0a0a06c",
+    "weights": "22715ec7493c22e4",
+    "uvs": "3d57d1e5944c92bf",
+    "rig": "20968fceb665caee",
+    "texture": "14b3c8e11f07ff08"
+  },
+  "triangles": 4938,
+  "bones": 32
+}

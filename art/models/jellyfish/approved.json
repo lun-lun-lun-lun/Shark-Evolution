@@ -1,0 +1,15 @@
+{
+  "model": "jellyfish",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "3bd14766395fa0a2",
+    "weights": "fe2ae2eb89060c9e",
+    "uvs": "0749beb14aa39d5e",
+    "rig": "50fd4211664c772f",
+    "texture": "03019cef57694032",
+    "tint": "94f0f473ce560484"
+  },
+  "triangles": 492,
+  "bones": 4
+}

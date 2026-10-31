@@ -1,0 +1,14 @@
+{
+  "model": "megalodon",
+  "approved": "2026-10-31",
+  "note": "v8: scaled up to 9.56 (XXL, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 79 studs; 3.4-stud tiles, one variant, small faces tiled, built gill slits; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "a84b61603dbe0acd",
+    "weights": "8050a4d5817c476e",
+    "uvs": "f4d403d6063be7d0",
+    "rig": "e41dbb0dc26c31ee",
+    "texture": "9cf94e8d897e4615"
+  },
+  "triangles": 4998,
+  "bones": 32
+}

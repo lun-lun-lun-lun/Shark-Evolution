@@ -1,0 +1,14 @@
+{
+  "model": "spiny-dogfish",
+  "approved": "2026-10-31",
+  "note": "v7: built at 1.46 times the template (11.2 studs) on 1.2-stud tiles, 3 variants, built gill slits; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "f940154bf0278049",
+    "weights": "bca650a2567f1ae6",
+    "uvs": "a3a3624550d3bfc0",
+    "rig": "3d63148fc166fb53",
+    "texture": "175917cf1e9ffc51"
+  },
+  "triangles": 2734,
+  "bones": 32
+}

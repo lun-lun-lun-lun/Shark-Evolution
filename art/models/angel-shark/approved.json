@@ -1,0 +1,14 @@
+{
+  "model": "angel-shark",
+  "approved": "2026-10-31",
+  "note": "v7: scaled up to 2.12 (S, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 15.5 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "0e2c7d1b1d0a274d",
+    "weights": "6b59cff45d8d502d",
+    "uvs": "a6c4b72d2072732b",
+    "rig": "9b77294bd57e8844",
+    "texture": "699c64469522ef3a"
+  },
+  "triangles": 3074,
+  "bones": 32
+}

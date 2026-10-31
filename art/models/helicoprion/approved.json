@@ -1,0 +1,14 @@
+{
+  "model": "helicoprion",
+  "approved": "2026-10-31",
+  "note": "v8: scaled up to XXL's new 9.56 (user, 2026-10-31: 3.2x size spread), 3.4-stud tiles, 1 variant, built gill slit, flat gill cover, small faces on the tiles; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "76d911b19626fee2",
+    "weights": "90c59286e777cc7e",
+    "uvs": "d5f8957a5fd70664",
+    "rig": "7d0d34097e4312e9",
+    "texture": "ab2ca2b3a4cfe6f7"
+  },
+  "triangles": 4058,
+  "bones": 32
+}

@@ -1,0 +1,15 @@
+{
+  "model": "sardine",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "849f036d4697e55c",
+    "weights": "4a0847b8f2139903",
+    "uvs": "33b08a9ad1d52666",
+    "rig": "d1c71749f1785be1",
+    "texture": "e21c36f84adc86d7",
+    "tint": "098d201e6e1b838d"
+  },
+  "triangles": 480,
+  "bones": 4
+}

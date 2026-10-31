@@ -1,0 +1,15 @@
+{
+  "model": "squid",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "ba626999e4abd3e3",
+    "weights": "c1a731a0611517c2",
+    "uvs": "5b944e81534fbefa",
+    "rig": "bf58e2cf409d9254",
+    "texture": "96f3074565308634",
+    "tint": "e211645af37b14ca"
+  },
+  "triangles": 548,
+  "bones": 6
+}

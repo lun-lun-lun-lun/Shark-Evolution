@@ -1,0 +1,14 @@
+{
+  "model": "sawshark",
+  "approved": "2026-10-31",
+  "note": "v7: scaled up to 2.12 (S, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 22.1 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "d2d877ed6f42c962",
+    "weights": "2f211c67b6398db8",
+    "uvs": "ce2478e8b2e333cb",
+    "rig": "c1de290b150a5556",
+    "texture": "c102f90a9daabdec"
+  },
+  "triangles": 2738,
+  "bones": 32
+}

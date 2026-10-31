@@ -16,6 +16,7 @@ Menus are built with vide; values that change every frame are written straight t
 ## Spec
 
 - **Menus** (shop, shark selection, settings): vide 0.4.1, using the `create(class)(props)` form [decided].
+- **Settings** include Blood, which switches the eat effect's blocky red bits to bubbles ([eating-and-bites](eating-and-bites.md#eat-effect-decided)) [decided].
 - **HUD values** (growth bar, boost meter and similar): written directly to Instances at 10–15 Hz, not through reactive state [decided].
 - **Safe area:** `ScreenGui.ScreenInsets = CoreUISafeInsets` (the default). Don't use the legacy FullscreenExtension [decided].
 - **Touch targets:** at least 9 × 9 mm, which is about 56 px at Roblox's normalized ~160 dpi. `TextSize` 20 is about 1/8 inch tall [engine].
@@ -39,4 +40,5 @@ None yet. SMASH's `tools/test-mobile-ui.luau` is a model for a headless layout c
 
 ## History
 
+- 2026-10-30 — Added the Blood setting — the user's design for the eat effect.
 - 2026-10-30 — Created with the planned design from the tech stack research.

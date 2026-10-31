@@ -1,0 +1,293 @@
+"""Mako shark: a Medium (M) player shark, in the advanced stud style.
+
+Built from the animal's general shape, with no references downloaded, on the
+lemon shark's rig through studkit.shark (the same bones, face rig and mouth
+machinery) on a body of its own. Drawn at the template's scale and built at
+3.09 times it, M's scale since the tiers were spread out, on shared stud tiles.
+
+The real shortfin mako (Isurus oxyrinchus) is the fastest shark: a pointed,
+conical snout, a deep torpedo of a body that narrows to a thin tail stock with
+a keel on each side, a crescent tail with nearly equal lobes, long narrow
+pectorals, an electric blue back over a white belly, and slender teeth that
+show even with its mouth shut. The design pushes those, following
+reports/Shark character design appeal.md (the juvenile band):
+- Signature: built for speed. A bullet of a body with a needle-sharp snout and
+  a big crescent tail, in electric blue over white with a sharp line between.
+- Outline (v6, an exaggerated missile): pushed are a needle snout drawn longer
+  than the real one, a back arched high over a deep middle, the thinnest tail
+  stock in its tier with big keels, pitched up in a tense forward lean, the
+  biggest crescent tail in M, a tall dorsal blade swept hard back, and long,
+  narrow pectorals swept back like a jet's wings. Toned down: the second
+  dorsal, anal and pelvic fins are tiny.
+- Slender, pointed teeth show at rest.
+- Eyes and brows (v7, "eyes changed per shark", user 2026-10-31): cocky
+  almond eyes tipped up hard at the back and narrowed by both lids, a huge
+  near-black iris with an electric navy ring and one cool glint, under thin
+  brows that taper to a flick.
+- Pattern: a bright speed stripe along each upper flank, from the gills to the
+  tail stock.
+
+Size (proposed): 25.6 studs, the extra in the snout and the tail. Axes: the shark faces -Y, +Z is up, and its left
+side is +X.
+"""
+from studkit import geo
+from studkit import weights as W
+from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, station
+
+NAME = "mako-shark"
+OBJECT_NAME = "MakoShark"
+# What its face and shape say (creatures.md, "Personality").
+PERSONALITY = ("The Hotshot (ace): cocky almond eyes narrowed and tipped up, huge dark irises with a navy ring and "
+               "one cool glint, thin flicked brows, a one-sided smirk and long daggers jutting from its grin")
+TEXTURE_SIZE = 512
+TRI_BUDGET = 5000
+SEED = 101
+SCALE = 3.09114  # M: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
+TILE = 1.2  # shared stud tile size in built studs
+
+PALETTE = {
+    "back": (44, 76, 168),       # electric indigo-blue
+    "stripe": (96, 158, 246),    # the speed stripe: a brighter electric blue
+    "body": (58, 94, 186),
+    "head": (58, 94, 186),
+    "ledge": (38, 62, 146),
+    "belly": (246, 248, 252),    # bright white, with a sharp line to the blue
+    "jaw": (240, 242, 248),
+    "gills": (58, 94, 186),
+    "fin": (48, 82, 172),
+    "fin_tip": (48, 82, 172),
+    "keel": (38, 62, 146),
+    "mouth": (128, 36, 52),
+    "tongue": (204, 96, 110),
+    "bag": (64, 16, 28),
+    "tooth": (250, 249, 242),
+    "tooth_side": (206, 210, 218),
+    "eye_white": (250, 248, 240),
+    "eye_iris": (16, 22, 52),    # near-black navy: a mako's eyes look black
+    "eye_ring": (40, 92, 210),   # an electric navy ring round the pupil: the dark eye lit, cool and cocky
+    "eye_pupil": (6, 6, 12),
+    "eye_hi": (246, 244, 236),
+    "brow": (24, 40, 96),
+    "lid": (58, 94, 186),
+    "lash": (18, 28, 64),
+    "gum": (92, 26, 40),
+}
+PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
+                 "lid", "lash", "mouth", "tongue", "gum"]
+STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "stripe", "jaw", "fin", "fin_tip",
+                                    "keel"], variants=3, seed=SEED)
+
+_FIELD = dict(size=0.12, gap=0.05, fill=(0.5, 1.0), drop=0.12)
+_FIN_FIELD = dict(_FIELD, size=0.11)
+_SMALL = dict(_FIELD, fill=(0.2, 0.6))
+_SOLID = (0.60, 0.90)
+_FAINT = (0.30, 0.55)
+STAMPS = {
+    "back": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "stripe": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "body": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "head": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "ledge": dict(field=dict(_FIELD, chance=1.0), alpha=_SOLID),
+    "belly": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "jaw": dict(field=dict(_SMALL, chance=1.0), alpha=_FAINT),
+    "fin": dict(field=dict(_FIN_FIELD, chance=1.0), alpha=_SOLID),
+    "fin_tip": dict(field=dict(_FIN_FIELD, chance=1.0), alpha=_SOLID),
+    "keel": dict(field=dict(_FIN_FIELD, chance=1.0), alpha=_SOLID),
+}
+
+# ---------------------------------------------------------------- shape
+
+# (y, half width, top, bottom), at the drawing's scale: a needle-sharp conical
+# snout, the deepest point a third of the way back, and a thin tail stock.
+# The snout ahead of -3.55 is drawn longer than the real one: a needle.
+_REAL = [
+    station(-4.24, 0.05, 0.03, -0.03),  # snout tip
+    station(-3.92, 0.16, 0.12, -0.10),
+    station(-3.55, 0.32, 0.28, -0.22),
+    station(-3.25, 0.46, 0.42, -0.32),  # front of the mouth
+    station(-2.95, 0.58, 0.54, -0.42),
+    station(-2.65, 0.67, 0.64, -0.50),
+    station(-2.35, 0.74, 0.72, -0.56),  # mouth corner
+    station(-2.05, 0.79, 0.79, -0.61),
+    station(-1.50, 0.85, 0.87, -0.67),
+    station(-0.85, 0.86, 0.90, -0.68),  # the deepest point
+    station(-0.20, 0.80, 0.85, -0.62),
+    station(0.45, 0.68, 0.74, -0.52),
+    station(1.05, 0.52, 0.60, -0.40),
+    station(1.60, 0.36, 0.45, -0.28),
+    station(2.05, 0.24, 0.34, -0.18),
+    station(2.40, 0.17, 0.27, -0.10),  # the thin tail stock, with a keel on each side
+    station(2.65, 0.15, 0.23, -0.05),
+    station(2.85, 0.10, 0.21, -0.01),
+    station(3.00, 0.05, 0.20, 0.02),
+]
+# The ace's missile, pushed past the real shark: the back arched high over a
+# deep middle with a flatter belly, a fierce taper to the thinnest tail stock in
+# its tier, and the whole body pitched into a tense forward lean, the tail stock
+# riding high into the crescent. The rise is 0 over the head, so the face is
+# as it was.
+RISE = curve([(-2.4, 0.0), (-1.2, 0.03), (0.4, 0.08), (1.8, 0.20), (3.0, 0.34)])
+STATIONS = bend(sculpt(_REAL, [("top", -1.0, 1.7, 0.34), ("bottom", -0.8, 1.5, 0.14),
+                               ("top", 2.2, 1.1, -0.06), ("bottom", 2.2, 1.1, -0.05)]), RISE)
+MOUTH = [(-3.25, -0.18), (-2.95, -0.26), (-2.65, -0.30), (-2.35, -0.26), (-2.20, -0.22)]
+SHARK = Shark(STATIONS, MOUTH, corner=-2.35, eye=(-2.90, 0.16, 0.19), joints=[-2.05, -0.60, 0.40, 1.20, 1.80, 2.30],
+              tail_end=2.85, brow_half=(0.22, 0.032, 0.05), brow_lift=0.04, brow_tilt=-4.0, brow_end=0.12,
+              brow_taper=0.45, scale=SCALE, tile=TILE, arch=0.45, chin=0.9, iris=0.76, pupil=0.34, iris_ring=0.66,
+              gaze=(0.5, 0.0), lid_rest=(0.28, 0.24), lid_tilt=(10.0, -4.0), eye_aspect=1.38, eye_round=0.32,
+              eye_slant=15.0, sparkle=1, rest_smile=(0.5, 0.0), palate_lip="gum", gape=70)
+GAPE = SHARK.gape  # how wide it opens to bite
+BODY = SHARK.body
+HEAD_END = -2.10
+GILLS = (-2.05, -1.40)
+# A speed stripe (user, 2026-10-31: "give some sharks patterned
+# bodies/fins, depends on the shark, pattern shouldnt be the same"):
+# a bright band along each upper flank, from the gills to the tail stock.
+STRIPE = (GILLS[1], SHARK.joints[4])
+
+
+def part(kind, k, y, i, j):
+    if kind == "cap":
+        return "head" if i == 0 else "body"
+    if kind == "bottom" or k >= 5:
+        return "belly"
+    if GILLS[0] < y < GILLS[1] and k in (2, 3):
+        return "gills"
+    if kind == "side" and k == 2 and STRIPE[0] < y < STRIPE[1]:
+        return "stripe"
+    if k == 4:
+        return "ledge"
+    if kind == "top" or k <= 1:
+        return "head" if y < HEAD_END else "back"
+    return "head" if y < HEAD_END else "body"
+
+
+def _side(y, z, inset=0.04):
+    """A point on the left flank at (y, z), set into the skin."""
+    return (BODY.surface_x(y, z) - inset, y, z)
+
+
+def _top(y, inset=0.06):
+    return (0, y, BODY.top_z(y) - inset)
+
+
+def _under(y, inset=0.04):
+    return (0, y, BODY.bottom_z(y) + inset)
+
+
+# The speed fins are pushed, the small ones kept tiny (style.md, "Silhouettes").
+PECTORAL = curved_fin(_side(-2.04, -0.46), _side(-1.46, -0.54), (2.34, -0.56, -1.12), bow=0.05, hollow=0.12,
+                      tip_chord=0.05, thick=(0.18, 0.05), arc=(0.0, 0.0, -0.05))  # left (+X): narrow jet wings
+DORSAL = curved_fin(_top(-1.34), _top(-0.30), (0, 0.46, 2.92), n=6, bow=0.12, hollow=0.28, tip_chord=0.05,
+                    thick=(0.20, 0.05))  # a tall blade, swept hard back
+DORSAL2 = curved_fin(_top(1.74, 0.03), _top(2.00, 0.03), (0, 2.06, BODY.top_z(1.90) + 0.20), n=3, bow=0.04,
+                     hollow=0.15, tip_chord=0.04, thick=(0.08, 0.04))  # tiny
+PELVIC = curved_fin(_side(0.96, BODY.bottom_z(0.96) + 0.08), _side(1.24, BODY.bottom_z(1.24) + 0.08),
+                    (0.44, 1.38, BODY.bottom_z(1.24) - 0.20), n=3, bow=0.05, hollow=0.15, tip_chord=0.04,
+                    thick=(0.08, 0.03))  # left fin (+X): small
+ANAL = curved_fin(_under(1.80, 0.03), _under(2.04, 0.03), (0, 2.08, BODY.bottom_z(1.94) - 0.17), n=3, bow=0.04,
+                  hollow=0.12, tip_chord=0.03, thick=(0.07, 0.03))  # tiny
+KEEL = lift([  # left keel (+X), mirrored for the right: big ridges on the side of the tail stock
+    dict(s=0.00, le=(0.12, 2.00, 0.09), te=(0.07, 2.90, 0.09), t=0.08),
+    dict(s=1.00, le=(0.40, 2.26, 0.09), te=(0.30, 2.76, 0.09), t=0.05),
+], RISE)
+CAUDAL_UPPER = curved_fin(_top(2.36, 0.02), (0, 2.92, RISE(2.92) + 0.12), (0, 3.98, RISE(3.98) + 1.96), bow=0.10,
+                          hollow=0.24, tip_chord=0.05, thick=(0.16, 0.04))  # the biggest crescent in M
+CAUDAL_LOWER = curved_fin(_under(2.42, 0.02), (0, 2.94, RISE(2.94) + 0.08), (0, 3.86, RISE(3.86) - 1.78), bow=0.10,
+                          hollow=0.24, tip_chord=0.05, thick=(0.15, 0.04))  # nearly as big: a symmetric crescent
+
+
+def _fins(mb):
+    t = SHARK.fin_tile
+    for s in (1, -1):
+        a, b = ("PectoralL", "PectoralL2") if s > 0 else ("PectoralR", "PectoralR2")
+
+        def pec(p, sp, a=a, b=b):
+            if sp < 0.15:
+                return {"Chest": 1.0}
+            r = W.ramp(sp, 0.5, 0.85)
+            return W.mix(({a: 1.0}, 1.0 - r), ({b: 1.0}, r))
+
+        geo.fin(mb, mirror(PECTORAL, s), pec, hint=(0.25 * s, 0, 1), tip_s=0.75, name="pectoral",
+                tile=t, cut_edges=True)
+        geo.fin(mb, mirror(PELVIC, s), lambda p, sp: SHARK.weights(p), hint=(0.4 * s, 0, 1), tip_s=0.65,
+                name="pelvic", tile=t, cut_edges=True)
+        geo.fin(mb, mirror(KEEL, s), lambda p, sp: SHARK.weights(p), parts=("keel", "keel"), hint=(0, 0, 1),
+                name="keel", tile=t, cut_edges=True)
+    geo.fin(mb, DORSAL, lambda p, sp: SHARK.weights(p) if sp < 0.2 else {"Dorsal": 1.0},
+            hint=(1, 0, 0), tip_s=0.75, name="dorsal", tile=t, cut_edges=True)
+    geo.fin(mb, DORSAL2, lambda p, sp: SHARK.weights(p) if sp < 0.2 else {"Dorsal2": 1.0},
+            hint=(1, 0, 0), tip_s=0.75, name="dorsal2", tile=t, cut_edges=True)
+    geo.fin(mb, ANAL, lambda p, sp: SHARK.weights(p), hint=(1, 0, 0), tip_s=0.65, name="anal", tile=t, cut_edges=True)
+
+    def lobe(bone):
+        def w(p, sp):
+            if sp < 0.2:
+                return {"Tail": 1.0}
+            return W.mix(({"Tail": 1.0}, 1.0 - W.ramp(sp, 0.2, 0.6)), ({bone: 1.0}, W.ramp(sp, 0.2, 0.6)))
+        return w
+
+    geo.fin(mb, CAUDAL_UPPER, lobe("TailUpper"), hint=(1, 0, 0), tip_s=0.75, root_cap=True, name="caudal",
+            tile=t, cut_edges=True)
+    geo.fin(mb, CAUDAL_LOWER, lobe("TailLower"), hint=(1, 0, 0), tip_s=0.75, root_cap=True, name="caudal",
+            tile=t, cut_edges=True)
+
+
+def build(mb):
+    # Slender, pointed teeth, which show even at rest, as a mako's do.
+    SHARK.build_head(mb, part, upper=(0.07, 0.28), lower=(0.07, 0.30), bite='grin', upper_style=dict(crooked=8),
+                      lower_style=dict(crooked=10))
+    SHARK.build_eyes(mb)
+    _fins(mb)
+    # Gills: Five very long, straight slits, a fast lamniform's.
+    SHARK.gills(mb, (-2.00, -1.88, -1.76, -1.64, -1.53), z=0.10, length=0.34,
+                sizes=(0.95, 1.0, 1.0, 1.0, 0.92), lean=3, flap=0.022)
+    SHARK.finish(mb)
+
+
+# ---------------------------------------------------------------- rig
+
+BONES = SHARK.bones([
+    fin_bone("TailUpper", CAUDAL_UPPER, "Tail"),
+    fin_bone("TailLower", CAUDAL_LOWER, "Tail"),
+    fin_bone("PectoralL", PECTORAL, "Chest", (0.0, 0.5)),
+    fin_bone("PectoralL2", PECTORAL, "PectoralL", (0.5, 1.0)),
+    fin_bone("PectoralR", mirror(PECTORAL, -1), "Chest", (0.0, 0.5)),
+    fin_bone("PectoralR2", mirror(PECTORAL, -1), "PectoralR", (0.5, 1.0)),
+    fin_bone("Dorsal", DORSAL, "Chest"),
+    fin_bone("Dorsal2", DORSAL2, "Spine4"),
+])
+
+# ---------------------------------------------------------------- sheets
+
+swing, at, cam = SHARK.swing, SHARK.at, SHARK.cam
+ANGRY, HAPPY = SHARK.brows(22), SHARK.brows(-12)
+
+CAMERA = dict(distance=20.0 * SCALE, height=1.0 * SCALE, target=at(0, 0, 0.2), lens=50, size=(800, 560), sun=3.6,
+              ambient=1.0)
+POSE_CAMERA = dict(distance=14.0 * SCALE, height=0.8 * SCALE, target=at(0, 0, 0.2))
+POSE_TESTS = [
+    ("REST", {"Root": (0, 0, 90)}),
+    ("TAIL LEFT", pose({"Root": (90, 0, 0)}, swing(60, True))),
+    ("TAIL RIGHT", pose({"Root": (90, 0, 0)}, swing(60, False))),
+    ("C TURN", pose({"Root": (90, 0, 0), "Chest": (0, 0, 14), "Head": (0, 0, 10)}, swing(44, True))),
+    ("PITCH", pose({"Root": (0, 0, 90), "Head": (-10, 0, 0)}, SHARK.pitch(40))),
+    ("FRIENDLY", pose({"Root": (-6, 0, 28), "Jaw": (10, 0, 0)}, HAPPY)),
+    ("ANGRY BITE", pose({"Root": (-10, 0, 28), "Jaw": (GAPE, 0, 0)}, ANGRY)),
+    ("BIG BITE", pose({"Root": (-10, 0, 28)}, SHARK.chomp(), ANGRY)),  # both jaws: the upper swings up too
+    ("FINS UP", pose({"Root": (-8, 0, 0)}, SHARK.fins_down(-28),
+                     {"PectoralL2": (0, -18, 0), "PectoralR2": (0, 18, 0)})),
+]
+HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6)}, swing(18, False)),
+            focus=at(0, -0.6, 0.3), camera=cam(11.0, 0.8), phone_px=(96, 48))
+FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.0, 0.4), camera=cam(10.0, 3.2))
+EXPRESSIONS = SHARK.expressions(focus=at(0, -2.9, 0.15), camera=cam(4.2, 0.4))
+DETAILS = [
+    dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.1, 0.05), camera=cam(5.0, 0.5)),
+    dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.8, 0.05),
+         camera=cam(5.8, 0.6)),
+    dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -2.9, -0.2), camera=cam(5.0, 0.8)),
+    dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=at(0, -0.4, 0.2), camera=cam(6.6, 0.5)),
+    dict(label="KEELS AND TAIL", pose={"Root": (6, 0, 140)}, focus=at(*lift((0, 2.7, 0.1), RISE)),
+         camera=cam(5.4, 1.2)),
+    dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.2), camera=cam(13.5, 0.3)),
+]

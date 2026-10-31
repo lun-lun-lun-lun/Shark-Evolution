@@ -48,6 +48,7 @@ Three test layers (Lune headless specs, Jest Roblox in the engine, rodeo in play
 | Client memory on 2–3 GB phones | ≤ 500–600 MB |
 | Client Luau per frame (fish, effects, UI) | 2–4 ms |
 | Draw calls / triangles | < 1,000 / < 1 million (Roblox's baseline example) |
+| One player shark's mesh | ≤ 5,000 triangles and one 512² colour map; NPCs ≤ 600 triangles. The 34 T–XXL sharks came to 2,094–3,362 [measured 2026-10-31, studkit build] |
 | Network per client | Typically 10,000–20,000 B/s; ceiling 32 KiB/s |
 
 Always report p95 (and p99), never only averages: SMASH failed on p95.
@@ -106,6 +107,7 @@ This page defines the test layers; each system page lists its own specs.
 
 - 2026-10-31 — Recorded the foam fix's runs: foam coverage and cost against the committed foam.
 - 2026-10-31 — Recorded the water code's optimization: alternating tier-1 runs against the committed code, a recorded full run, and per-call timings with and without native code.
+- 2026-10-31 — Added the player-shark mesh budget, raised from 3,000 to 5,000 triangles so the sharks could carry throats, upper jaws, gill flaps and patterns; 20 sharks at 5,000 is 100,000 triangles, a tenth of Roblox's 1-million example — the user: "Also, see if the limit can be upped".
 - 2026-10-31 — Recorded the sixth water bake-off round, with the rougher sea, the new splashes, wakes, bubbles and sun rays, and the underwater fog that now applies.
 - 2026-10-30 — Recorded the fifth water bake-off round, with the swell patch that fixed the ripple frames' render spike.
 - 2026-10-30 — Recorded the fourth water bake-off round, with the ripple frames, and the tests of what the frame switch costs.

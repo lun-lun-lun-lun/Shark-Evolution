@@ -1,0 +1,14 @@
+{
+  "model": "horn-shark",
+  "approved": "2026-10-31",
+  "note": "v8: built at 1.46 times the template (10.7 studs) on 1.2-stud tiles, 3 variants, built gill slits; smaller spot patches on the tiles; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "5ccd743c86135323",
+    "weights": "c70894a688a9cf6a",
+    "uvs": "738ec86af6fd0864",
+    "rig": "749486c6d5dc6fa1",
+    "texture": "a00743685d326473"
+  },
+  "triangles": 2830,
+  "bones": 32
+}

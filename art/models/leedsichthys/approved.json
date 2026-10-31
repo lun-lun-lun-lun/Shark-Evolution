@@ -1,0 +1,15 @@
+{
+  "model": "leedsichthys",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "4afeda4d2d490677",
+    "weights": "76b0cae3fad613ab",
+    "uvs": "562c1633aeba604a",
+    "rig": "e7ef6b1fd4cc39c0",
+    "texture": "8572553f2db4c56a",
+    "tint": "d65b33c408c89cba"
+  },
+  "triangles": 808,
+  "bones": 4
+}

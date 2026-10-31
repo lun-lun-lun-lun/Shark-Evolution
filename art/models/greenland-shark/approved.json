@@ -1,0 +1,14 @@
+{
+  "model": "greenland-shark",
+  "approved": "2026-10-31",
+  "note": "v8: scaled up to XL's new size (6.56 times the template, 51.6 studs; user: make the size difference between the biggest and smallest sharks 3.2x bigger), 2.3-stud tiles in 2 variants with small faces on the tiles, gill slits built on the skin, v7's frost patches kept; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "d34d6916fa8a3f2c",
+    "weights": "bfa50d0329d5ba15",
+    "uvs": "042f59ac5189a03b",
+    "rig": "930bf238a6d58fc9",
+    "texture": "fdd6981908f7b183"
+  },
+  "triangles": 4926,
+  "bones": 32
+}

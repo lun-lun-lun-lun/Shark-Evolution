@@ -1,0 +1,7 @@
+# Reference images are third-party screenshots: keep them local.
+models/*/refs/
+# Build outputs are regenerated from each recipe.
+models/*/build/
+
+# Python caches from running recipes outside Blender (lineup.py, estimate.py).
+__pycache__/

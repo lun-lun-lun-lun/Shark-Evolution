@@ -1,0 +1,15 @@
+{
+  "model": "tuna",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "dd412ee64dd21e10",
+    "weights": "b7df589a283f799d",
+    "uvs": "a73842b11fbed8fb",
+    "rig": "a2c9eb032fd1ff93",
+    "texture": "cb18b1dbfb7c6306",
+    "tint": "c8c9e5730e6f0e82"
+  },
+  "triangles": 556,
+  "bones": 4
+}

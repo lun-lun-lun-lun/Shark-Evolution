@@ -1,0 +1,14 @@
+{
+  "model": "epaulette-shark",
+  "approved": "2026-10-31",
+  "note": "v8: built at 1.46 times the template (13.3 studs) on 1.2-stud tiles, 3 variants, built gill slits; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "cbe162b23177fc05",
+    "weights": "cf8bd2039ae56b2b",
+    "uvs": "2c714af1c4d3207a",
+    "rig": "a0e152e2c3c5c87c",
+    "texture": "458711b4803b28d0"
+  },
+  "triangles": 2874,
+  "bones": 32
+}

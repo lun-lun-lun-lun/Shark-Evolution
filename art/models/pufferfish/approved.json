@@ -1,0 +1,15 @@
+{
+  "model": "pufferfish",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "6ac7d31ed7ac60ef",
+    "weights": "e19fde9d062dd505",
+    "uvs": "1c013bd3d83fad34",
+    "rig": "b5992c319182b144",
+    "texture": "034f51e73a7cd750",
+    "tint": "6f59a821b2583ab2"
+  },
+  "triangles": 680,
+  "bones": 9
+}

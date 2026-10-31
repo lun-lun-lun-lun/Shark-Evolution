@@ -1,0 +1,14 @@
+{
+  "model": "sixgill-shark",
+  "approved": "2026-10-31",
+  "note": "v7: scaled up to XL's new size (6.56 times the template, 59.0 studs; user: make the size difference between the biggest and smallest sharks 3.2x bigger), 2.22-stud tiles in 3 variants with small faces on the tiles, gill slits built on the skin; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "74eae6ac9ce1c3bb",
+    "weights": "5b7928853fb0837a",
+    "uvs": "ba8d3a99fe80c0b9",
+    "rig": "6f8ae76c55ecf41b",
+    "texture": "698c4d8f115e3c4b"
+  },
+  "triangles": 4594,
+  "bones": 31
+}

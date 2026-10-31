@@ -1,0 +1,14 @@
+{
+  "model": "wobbegong",
+  "approved": "2026-10-31",
+  "note": "v8: scaled up to 2.12 (S, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 16.2 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "71e54345a45dbec9",
+    "weights": "d4df455c910ce8e2",
+    "uvs": "92b954235f6caa78",
+    "rig": "49acfdcbdd13adba",
+    "texture": "0d328d6142fedade"
+  },
+  "triangles": 4074,
+  "bones": 32
+}

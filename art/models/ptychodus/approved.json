@@ -1,0 +1,14 @@
+{
+  "model": "ptychodus",
+  "approved": "2026-10-31",
+  "note": "v7: scaled up to 9.56 (XXL, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 76.9 studs; 3.6-stud tiles, one variant, small faces tiled, built gill slits; pavement 4 by 4 bigger stones to stay in 5,000 triangles; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "b3b8daf00ba85222",
+    "weights": "417572feb377a904",
+    "uvs": "59eab3b227a87943",
+    "rig": "acd30346ea17d4d4",
+    "texture": "a8dc60ed68680e1f"
+  },
+  "triangles": 4784,
+  "bones": 32
+}

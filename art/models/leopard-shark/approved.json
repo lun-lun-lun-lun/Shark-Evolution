@@ -1,0 +1,14 @@
+{
+  "model": "leopard-shark",
+  "approved": "2026-10-31",
+  "note": "v7: scaled up to 2.12 (S, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 18.4 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "f83334f09af080e0",
+    "weights": "e3bdd49f52690ff5",
+    "uvs": "d803214c9d9156c7",
+    "rig": "43c6e16ca5175cec",
+    "texture": "cc51305314469e9d"
+  },
+  "triangles": 2622,
+  "bones": 32
+}

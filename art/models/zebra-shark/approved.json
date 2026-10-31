@@ -1,0 +1,14 @@
+{
+  "model": "zebra-shark",
+  "approved": "2026-10-31",
+  "note": "v8: scaled up to 2.12 (S, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 18.3 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "90f70104c422dfb4",
+    "weights": "f4569dbba2d4f50b",
+    "uvs": "92205eb8f3bf8bd4",
+    "rig": "d1348f85c80e5dbc",
+    "texture": "652444fa2a4aba1e"
+  },
+  "triangles": 3210,
+  "bones": 32
+}

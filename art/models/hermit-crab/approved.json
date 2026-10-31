@@ -1,0 +1,15 @@
+{
+  "model": "hermit-crab",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "9b664e0f0a50eeb6",
+    "weights": "f79eb0d642fdc44c",
+    "uvs": "e396f832a9ef1bfe",
+    "rig": "69ddf1f892f4e5a0",
+    "texture": "60dc96d21084e2f2",
+    "tint": "4fe01a3a2ccad41c"
+  },
+  "triangles": 392,
+  "bones": 6
+}

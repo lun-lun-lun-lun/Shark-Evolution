@@ -1,0 +1,14 @@
+{
+  "model": "dwarf-lanternshark",
+  "approved": "2026-10-31",
+  "note": "v8: the roster's biggest, roundest eyes, wide open and drooping a touch at the outer corners, huge pupils (0.50), three catchlights; a glowing green iris with a bright mint ring and a thin cyan glow rim; thin worried brows, inner ends raised about 17 degrees against the eye, drooping at the back; gaze down and away; not yet reviewed",
+  "fingerprint": {
+    "mesh": "90c465fd9aa2d1fb",
+    "weights": "a64b1ebe509f71ee",
+    "uvs": "43d4faf034a73e26",
+    "rig": "2f00610d61fde777",
+    "texture": "f23915850bfee973"
+  },
+  "triangles": 3106,
+  "bones": 32
+}

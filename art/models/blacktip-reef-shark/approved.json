@@ -1,0 +1,14 @@
+{
+  "model": "blacktip-reef-shark",
+  "approved": "2026-10-31",
+  "note": "v8: scaled up to 2.12 (S, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 15.5 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "56a448126f706bb9",
+    "weights": "00d1ebdb343b01c8",
+    "uvs": "fc6f26721c35ff04",
+    "rig": "cd9e10720d6fed83",
+    "texture": "79649dd0f6533a81"
+  },
+  "triangles": 3098,
+  "bones": 32
+}

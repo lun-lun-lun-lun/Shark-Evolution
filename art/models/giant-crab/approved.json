@@ -1,0 +1,15 @@
+{
+  "model": "giant-crab",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "fingerprint": {
+    "mesh": "31b1153d473ed1d3",
+    "weights": "5ee99c3155108065",
+    "uvs": "bd04d7f39ab40761",
+    "rig": "67b4f01d07bf3c5b",
+    "texture": "8a97b0235c61aaa8",
+    "tint": "d0d5656e23d23b72"
+  },
+  "triangles": 740,
+  "bones": 6
+}

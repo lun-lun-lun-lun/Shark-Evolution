@@ -1,0 +1,14 @@
+{
+  "model": "bamboo-shark",
+  "approved": "2026-10-31",
+  "note": "v6: drowsy almond cat's eyes (1.28 wide, tipped up 6 degrees), half shut by a heavy drooping upper lid over a contented lower one, gaze down; slit pupils, one glint; a green-gold iris with a yellow ring; short, thin, level brows (turned on the skin out of a stern V); glint kept clear of its resting lids; not yet reviewed",
+  "fingerprint": {
+    "mesh": "88df44f52e66f895",
+    "weights": "08c45d47429b8640",
+    "uvs": "85bcc59667347af0",
+    "rig": "356d1a85335e0d3a",
+    "texture": "57b989b3e305e5ee"
+  },
+  "triangles": 2850,
+  "bones": 32
+}

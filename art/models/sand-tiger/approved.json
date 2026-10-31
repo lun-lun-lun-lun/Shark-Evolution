@@ -1,0 +1,14 @@
+{
+  "model": "sand-tiger",
+  "approved": "2026-10-31",
+  "note": "v7: scaled up to 4.50 (L, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 39.3 studs; 1.9-stud tiles, 3 variants, small faces tiled, built gill slits; crooked fangs and spots kept; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "fingerprint": {
+    "mesh": "e072b7c0c93b8bbc",
+    "weights": "f1fcd783f5c4a6db",
+    "uvs": "f000f51f02ca7be8",
+    "rig": "4d854030e657b0c2",
+    "texture": "9f4046b24d5e22b7"
+  },
+  "triangles": 4268,
+  "bones": 32
+}
