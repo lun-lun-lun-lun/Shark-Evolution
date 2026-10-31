@@ -13,6 +13,8 @@ local BakeoffConfig = require(Shared:WaitForChild("Bakeoff"):WaitForChild("Bakeo
 local Schedule = require(Shared.Bakeoff.Schedule)
 local Route = require(Shared.Bakeoff.Route)
 
+local WaterConfig = require(Shared:WaitForChild("Water"):WaitForChild("WaterConfig"))
+
 local Hud = require(script.Bakeoff.Hud)
 local Metrics = require(script.Bakeoff.Metrics)
 local StandIns = require(script.Bakeoff.StandIns)
@@ -22,8 +24,16 @@ local Ripples = require(script.Water.Ripples)
 local Splashes = require(script.Water.Splashes)
 local Surface = require(script.Water.Surface)
 local UnderwaterFx = require(script.Water.UnderwaterFx)
+local Whitecaps = require(script.Water.Whitecaps)
 
 local VARIANT_TIER: { [string]: number } = { M0 = 0, M1 = 1, M2 = 2 }
+-- Legs whose sharks swim just under the surface ride the swell, as a shark at the surface would.
+-- Cameras near the surface ride it too, so they stay on their side of the water: a crest of the
+-- bigger swell swamped the above-water camera at 9 studs (2026-10-30).
+local RIDE_SHARK: { [string]: boolean } = { skim = true, above = true, boost = true }
+local RIDE_CAMERA: { [string]: boolean } = { skim = true, boost = true, above = true, watch = true }
+
+local SEA = WaterConfig.SEA_LEVEL_Y
 
 local camera = Workspace.CurrentCamera
 camera.CameraType = Enum.CameraType.Scriptable
@@ -61,6 +71,7 @@ local assets = ReplicatedStorage:WaitForChild("BakeoffAssets", 15)
 Flipbook.init()
 Surface.init(if assets then assets:FindFirstChild("WaterPatch") else nil)
 Splashes.init()
+Whitecaps.init()
 StandIns.init()
 Look.init()
 UnderwaterFx.init()
@@ -78,6 +89,7 @@ local splashesOn = false
 local function enterVariant(variant: string)
 	Surface.stop()
 	Splashes.reset()
+	Whitecaps.reset()
 	Ripples.clear()
 	currentVariant = variant
 	tier = VARIANT_TIER[variant] or -1
@@ -115,9 +127,26 @@ local function enterSegment(segment: Schedule.Segment)
 	end
 end
 
+-- Lift `cframe` by the drawn swell under it.
+local function onSwell(cframe: CFrame, now: number, cameraPosition: Vector3): CFrame
+	local position = cframe.Position
+	local lift = Surface.drawnHeight(position.X, position.Z, now, cameraPosition) - SEA
+	return if lift == 0 then cframe else cframe + Vector3.new(0, lift, 0)
+end
+
 RunService:BindToRenderStep("BakeoffCamera", Enum.RenderPriority.Camera.Value + 1, function()
-	local segment, t = Schedule.locate(Workspace:GetServerTimeNow() - startTime)
+	local now = Workspace:GetServerTimeNow()
+	local segment, t = Schedule.locate(now - startTime)
 	Route.evaluate(segment.leg, t, segment.duration, Lighting:GetSunDirection(), pose)
+	if Surface.hasSwell() then
+		local cameraPosition = pose.camera.Position
+		if RIDE_SHARK[segment.leg] then
+			pose.hero = onSwell(pose.hero, now, cameraPosition)
+		end
+		if RIDE_CAMERA[segment.leg] then
+			pose.camera = onSwell(pose.camera, now, cameraPosition)
+		end
+	end
 	camera.CFrame = pose.camera
 	StandIns.place(pose)
 end)
@@ -134,9 +163,9 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	local cameraPosition = camera.CFrame.Position
-	local crossing =
-		Look.update(cameraPosition, Surface.drawnHeight(cameraPosition.X, cameraPosition.Z, now, cameraPosition))
-	UnderwaterFx.update(cameraPosition, Look.zone())
+	local surfaceY = Surface.drawnHeight(cameraPosition.X, cameraPosition.Z, now, cameraPosition)
+	local crossing = Look.update(cameraPosition, surfaceY)
+	UnderwaterFx.update(camera.CFrame, Look.zone(), dt, now, surfaceY)
 
 	-- Water time covers the surface, splashes and ripples: the parts that differ by variant.
 	local started = os.clock()
@@ -149,6 +178,7 @@ RunService.Heartbeat:Connect(function(dt)
 		if crossing < 0 then
 			Splashes.cameraBubbles(cameraPosition, now)
 		end
+		Whitecaps.update(dt, now, camera.CFrame)
 	end
 	Ripples.prune(now)
 	local waterMs = (os.clock() - started) * 1000

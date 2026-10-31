@@ -13,6 +13,17 @@ local SAND = Color3.fromRGB(196, 178, 128)
 local ROCK = Color3.fromRGB(96, 98, 104)
 local WOOD = Color3.fromRGB(124, 92, 62)
 local TEMPLATE_NAME = "WaterPatch"
+-- The stand-ins' breaches circle this point (Route.luau).
+local ACTION_CENTRE = Vector3.new(10, 0, -10)
+local REEF_COLOURS = {
+	Color3.fromRGB(255, 120, 60),
+	Color3.fromRGB(225, 45, 65),
+	Color3.fromRGB(250, 205, 50),
+	Color3.fromRGB(150, 80, 210),
+	Color3.fromRGB(60, 190, 95),
+	Color3.fromRGB(255, 125, 185),
+	Color3.fromRGB(245, 245, 250),
+}
 
 local World = {}
 
@@ -106,6 +117,19 @@ function World.build()
 	block(folder, "SeaStack", Vector3.new(18, 230, 18), CFrame.new(70, -50, -90), Enum.Material.Slate, ROCK)
 	block(folder, "SeaStack", Vector3.new(14, 200, 14), CFrame.new(150, -60, 50), Enum.Material.Slate, ROCK)
 	block(folder, "SeaStack", Vector3.new(22, 240, 22), CFrame.new(-40, -45, -190), Enum.Material.Slate, ROCK)
+
+	-- Brightly coloured reef blocks, to judge whether the underwater grade keeps colours vibrant:
+	-- one cluster ahead of the deep cruise, one under the breaches.
+	for index, colour in REEF_COLOURS do
+		local deep = Vector3.new(random:NextNumber(25, 60), random:NextNumber(-118, -98), random:NextNumber(-14, 14))
+		local shallow = ACTION_CENTRE
+			+ Vector3.new(random:NextNumber(-28, 28), random:NextNumber(-22, -10), random:NextNumber(-28, 28))
+		for _, position in { deep, shallow } do
+			local size = Vector3.new(random:NextNumber(3, 7), random:NextNumber(3, 9), random:NextNumber(3, 7))
+			local turn = CFrame.Angles(0, random:NextNumber(0, math.pi), random:NextNumber(-0.3, 0.3))
+			block(folder, "Reef" .. index, size, CFrame.new(position) * turn, Enum.Material.SmoothPlastic, colour)
+		end
+	end
 end
 
 -- Studio's 3D Importer puts the patch in Workspace; clients need it in ReplicatedStorage, which

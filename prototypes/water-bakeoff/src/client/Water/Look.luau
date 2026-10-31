@@ -1,8 +1,8 @@
 --!strict
 -- Spec: wiki/systems/water.md (Crossing the surface) and wiki/systems/rendering.md (Depth zones)
 -- Switches between the above-water look and three underwater depth zones. Zone changes tween over
--- a second; crossing the surface switches at once, with a short blur pulse. The values are
--- untested starting points from the water research report, to tune on a phone screenshot.
+-- a second; crossing the surface switches at once, with a short blur pulse. The underwater values
+-- were tuned on PC stills for colours that stay vibrant; tune them again on a phone screenshot.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,13 +25,15 @@ type Preset = {
 	outdoorAmbient: Color3,
 }
 
+-- Above water: the place template's own Atmosphere values, the look every bake-off round so far was
+-- judged with (the presets used to go to a second Atmosphere, which Roblox ignored).
 local ABOVE: Preset = {
 	density = 0.3,
 	offset = 0.25,
-	colour = Color3.fromRGB(199, 210, 225),
-	decay = Color3.fromRGB(106, 120, 140),
-	glare = 0.4,
-	haze = 1.2,
+	colour = Color3.fromRGB(199, 199, 199),
+	decay = Color3.fromRGB(106, 112, 125),
+	glare = 0,
+	haze = 0,
 	tint = Color3.new(1, 1, 1),
 	saturation = 0.05,
 	contrast = 0.02,
@@ -40,51 +42,55 @@ local ABOVE: Preset = {
 	outdoorAmbient = Color3.fromRGB(128, 132, 140),
 }
 
--- Fog targets step down in lightness by zone and never reach black; the tint cuts red first but
--- keeps it at 0.4 or more so blood and food fish still read.
+-- Fog targets step down in lightness by zone and never reach black. The fog takes its colour only
+-- with Haze and Offset above 0: at 0 it stayed the sky's pale grey whatever its Color, and even a red
+-- Color showed nothing (Studio, 2026-10-30). The grade stays close to neutral and adds saturation,
+-- and the ambient light is only lightly blue, so sharks, fish and the seabed keep their colours up
+-- close while the distance fades to turquoise and blue. A strong blue tint and blue ambient dyed
+-- everything blue (2026-10-30).
 local SUNLIT: Preset = {
-	density = 0.4,
-	offset = 0,
-	colour = Color3.fromHex("2C9ED8"),
-	decay = Color3.fromHex("1B5FAA"),
+	density = 0.36,
+	offset = 0.2,
+	colour = Color3.fromRGB(59, 184, 216),
+	decay = Color3.fromRGB(30, 125, 184),
 	glare = 0,
-	haze = 0,
-	tint = Color3.new(0.85, 0.97, 1),
-	saturation = 0,
-	contrast = 0.03,
-	brightness = 0.02,
-	ambient = Color3.fromRGB(40, 90, 120),
-	outdoorAmbient = Color3.fromRGB(80, 140, 175),
+	haze = 1.6,
+	tint = Color3.new(0.97, 1, 1),
+	saturation = 0.18,
+	contrast = 0.08,
+	brightness = 0.03,
+	ambient = Color3.fromRGB(95, 120, 130),
+	outdoorAmbient = Color3.fromRGB(150, 175, 185),
 }
 
 local MIDDLE: Preset = {
-	density = 0.46,
-	offset = 0,
-	colour = Color3.fromHex("1B5FAA"),
-	decay = Color3.fromHex("123A78"),
+	density = 0.4,
+	offset = 0.25,
+	colour = Color3.fromRGB(42, 155, 203),
+	decay = Color3.fromRGB(24, 106, 166),
 	glare = 0,
-	haze = 0,
-	tint = Color3.new(0.6, 0.85, 1),
-	saturation = -0.05,
-	contrast = 0.04,
+	haze = 1.8,
+	tint = Color3.new(0.93, 0.98, 1),
+	saturation = 0.12,
+	contrast = 0.08,
 	brightness = 0,
-	ambient = Color3.fromRGB(30, 65, 100),
-	outdoorAmbient = Color3.fromRGB(60, 105, 150),
+	ambient = Color3.fromRGB(70, 95, 115),
+	outdoorAmbient = Color3.fromRGB(115, 145, 165),
 }
 
 local DEEP: Preset = {
-	density = 0.52,
-	offset = 0,
-	colour = Color3.fromHex("123A78"),
-	decay = Color3.fromHex("0A1A3D"),
+	density = 0.45,
+	offset = 0.3,
+	colour = Color3.fromRGB(28, 111, 168),
+	decay = Color3.fromRGB(15, 68, 121),
 	glare = 0,
-	haze = 0,
-	tint = Color3.new(0.4, 0.65, 0.9),
-	saturation = -0.15,
-	contrast = -0.03,
+	haze = 2,
+	tint = Color3.new(0.85, 0.93, 1),
+	saturation = 0.05,
+	contrast = 0.06,
 	brightness = -0.02,
-	ambient = Color3.fromRGB(20, 40, 70),
-	outdoorAmbient = Color3.fromRGB(40, 70, 110),
+	ambient = Color3.fromRGB(45, 65, 90),
+	outdoorAmbient = Color3.fromRGB(75, 100, 130),
 }
 
 local ZONE_PRESETS: { Preset } = { SUNLIT, MIDDLE, DEEP }
@@ -148,8 +154,15 @@ local function depthZone(depth: number, current: number): number
 end
 
 function Look.init()
-	atmosphere = Instance.new("Atmosphere")
-	atmosphere.Parent = Lighting
+	-- Reuse the place's Atmosphere: Roblox renders only one, and the place template already has one,
+	-- so a second one created here was ignored and none of the presets' fog applied (2026-10-30).
+	local existing = Lighting:FindFirstChildOfClass("Atmosphere")
+	if existing then
+		atmosphere = existing
+	else
+		atmosphere = Instance.new("Atmosphere")
+		atmosphere.Parent = Lighting
+	end
 	grade = Instance.new("ColorCorrectionEffect")
 	grade.Parent = Lighting
 	blur = Instance.new("BlurEffect")

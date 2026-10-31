@@ -11,19 +11,20 @@ last_verified: n/a (no code yet)
 
 ## Summary
 
-There is no Terrain water ([D8](../decisions.md#d8-world-rendering)), so each client draws the sea surface itself: one skinned swell patch around the camera, framed by plain parts out to the haze, with one look from above and another from below, a slow swell moved by bones, and splashes made from pooled particles. The look copies Roblox Terrain water, matched against it in the bake-off. Its ripples work the way Terrain water's do, as a loop of normal-map frames, played by switching each part's material variant. The surface is half see-through, so players see fish and sharks under it. It is all client-side decoration driven by server time, so water costs the server nothing and sends nothing over the network. Water tiers scale the effects to the phone. Each ripple frame also has a colour map, so the ripples hold at the lowest graphics level, where Roblox drops normal maps; the evidence for baking is in the [water research report](../../reports/Game%20water%20visuals%20and%20techniques.md). Everything here beyond D8 is a proposal, and a bake-off on real phones decides whether D8 is revisited.
+There is no Terrain water ([D8](../decisions.md#d8-world-rendering)), so each client draws the sea surface itself: one skinned swell patch around the camera, framed by plain parts out to the haze, with one look from above and another from below, a swell of peaked, surfer-sized waves moved by bones, whitecaps on the tallest crests, and splashes, wakes and bubbles made from pooled particles and shaped after real footage. The look copies Roblox Terrain water, matched against it in the bake-off. Its ripples work the way Terrain water's do, as a loop of normal-map frames, played by switching each part's material variant. The surface is half see-through, so players see fish and sharks under it. It is all client-side decoration driven by server time, so water costs the server nothing and sends nothing over the network. Water tiers scale the effects to the phone. Each ripple frame also has a colour map, so the ripples hold at the lowest graphics level, where Roblox drops normal maps; the evidence for baking is in the [water research report](../../reports/Game%20water%20visuals%20and%20techniques.md). The developer chose this mesh water over Terrain water after the bake-off's sixth round (2026-10-31), so D8 stands. Everything here beyond D8 is still a proposal; the bake-off's phone runs will set the water tiers.
 
 ## Spec
 
 ### Ownership [proposed]
 
 - Water is client-side visuals only. The server never reads swell, ripple or splash state.
-- Gameplay (movement, server checks, splash triggers) treats the surface as the flat plane `y = SEA_LEVEL_Y`. The drawn surface stays within `SURFACE_MAX_OFFSET` of it, so what players see never visibly disagrees with gameplay.
-- `swellOffset` is a pure function in `src/shared/`, so every client draws the same swell at the same server time, and Lune can test it. The surface, splashes, ripples and water tiers live in `src/client/`.
+- Gameplay (movement, server checks) treats the surface as the flat plane `y = SEA_LEVEL_Y`. Since the swell grew to waves about 9 studs high (2026-10-30), the drawn surface visibly departs from that plane: see Open questions. Splash, wake and whitecap detection read the drawn surface instead, because they are visual only.
+- The swell is pure functions in `src/shared/` (`Swell.offset` for the height, `Swell.sample` for height, slope and sideways shift), so every client draws the same swell at the same server time, the server could compute it too, and Lune can test it. The surface, splashes, whitecaps, ripples and water tiers live in `src/client/`.
 
 ### Surface [proposed]
 
-- **Swell patch:** one skinned square, `PATCH_SIZE` across, with a 13 × 13 grid of bones `BONE_SPACING` apart, at `SEA_LEVEL_Y`. It steps with the camera in whole `FLIPBOOK_STUDS`, so its centre is never more than half a step from the camera, and it reaches past `SWELL_ZERO_RADIUS` in every direction. Studio's importer took its 170 joints (2026-10-30).
+- **Swell patch:** one skinned square, `PATCH_SIZE` (384 studs) across, with a 13 × 13 grid of bones `BONE_SPACING` (32 studs) apart, at `SEA_LEVEL_Y`, and a vertex every 8 studs. It steps with the camera in whole `FLIPBOOK_STUDS`, so its centre is never more than half a step from the camera, and it reaches past `SWELL_ZERO_RADIUS` in every direction. Studio's importer took its 170 joints (2026-10-30).
+- **Why 384 studs:** the earlier 192-stud patch, with bones 16 studs apart, faded the swell out 72 studs from the camera, so big waves would have shown as a mound around it. The same 169 bones spread 32 studs apart carry the swell more than twice as far for the same script time. The cost is resolution: bones 32 studs apart can only draw waves of 128 studs or more, and the ripple frames draw everything up to 32 studs, so waves between 32 and 128 studs long are missing.
 - **Frame:** six plain parts around the patch, at sea level, out to `WATER_EXTENT` from it: two halves west, two halves east, then south and north, none longer than Roblox's 2048-stud part limit. They step with the patch.
 - **Why one patch:** changing a skinned mesh's material is expensive, and the ripple frames change material 16 times a second. With the fourth round's 5 × 5 grid of skinned tiles, the render frame that switched them ran 3–5 ms slower in Studio, while one skinned tile or the plain parts cost nothing measurable. One patch keeps the swell and leaves one skinned mesh to switch.
 - **Ripple alignment:** a variant maps onto a part, plain or skinned, from the part's corner, not in world space: two parts of different sizes showed the same pattern starting from their own corners (Studio, 2026-10-30). So every corner sits on the `FLIPBOOK_STUDS` grid: the patch's centre steps on it, and `PATCH_SIZE / 2` and `WATER_EXTENT` are multiples of it. The ripples then stay put in the world, seamless across all the parts.
@@ -55,72 +56,97 @@ The target is Roblox Terrain water's look, compared in the bake-off stills from 
   - They set the colour seen through the surface, because the surface is half sheet.
   - Unlike Terrain water, the cut-off is hard: anything deeper than the sheet vanishes from above.
 - **Tuning at run time:** part colours come from `WaterConfig`, and the client sets each variant's `StudsPerTile`, `EmissiveStrength` and `EmissiveTint` at start, so the look can be tuned, or changed per biome, without new textures.
-- **Snell's window:** seen from below, the whole sky squeezes into a cone, so the surface shows a bright disc overhead. A Neon disc just under the deepest trough (`SEA_LEVEL_Y − SURFACE_MAX_OFFSET − 0.6`) follows the camera, radius `SNELL_WINDOW_FACTOR` × depth, capped at `SNELL_WINDOW_MAX_RADIUS`. It shows only below `SNELL_WINDOW_MIN_DEPTH`; Terrain water draws its own.
+- **Snell's window:** seen from below, the whole sky squeezes into a cone, so the surface shows a bright disc overhead. A Neon disc follows the camera three quarters of the way up to the drawn surface over it, with radius `SNELL_WINDOW_FACTOR` × its height above the camera (the same cone as at the surface), capped at `SNELL_WINDOW_MAX_RADIUS`. It shows only when the camera is more than `SNELL_WINDOW_MIN_DEPTH` under the drawn surface; Terrain water draws its own. A disc at a fixed height just under the deepest trough ended up right over a camera in a trough of the bigger swell and filled the screen white (Studio, 2026-10-30).
 - Roblox has no custom shaders, so the surface can't refract, and shallow water can't fade into the seabed. Two refraction routes failed in Studio (2026-10-30): Glass can't be a MaterialVariant's base material ("not currently supported"), and Glass on the tile mesh, with its SurfaceAppearance, showed no distortion of a checkerboard below. Roblox's Glass refraction needs high graphics levels and isn't supported on phones anyway [engine] ([Materials](https://create.roblox.com/docs/parts/materials)).
 - Decals now take normal maps and a script-settable `UVOffset` [engine] (Roblox API dump), which could scroll ripples with no frame swaps. But each such decal redraws the whole face it sits on: in one DevForum test, 40 on a part dropped a GTX 1050 Ti to 20 fps ([DevForum](https://devforum.roblox.com/t/decal-uvoffset-uvscale-causes-significant-performance-impact/4802916)). So the flipbook uses material swaps instead.
 - Transparency costs more on phones than anything opaque [engine] ([Android materials guidance](https://developer.android.com/games/optimize/materials)), and the surface can cover half the screen. The bake-off must measure the see-through surface on phones.
 
 ### Swell [proposed]
 
-`swellOffset(x, z, t) = Σ A × sin(2π / L × (D · (x, z) − C × t) + φ)`, in studs above `SEA_LEVEL_Y`, summed over the waves below, where `t` is server time. Use plain numbers rather than Vector3: Vector3 components are single-precision, too coarse for server time (about 1.7 × 10⁹ s).
+Each wave has phase `θ = 2π / L × (D · (x, z) − C × t) + φ` at the sea's point (x, z) and server time `t`, and wave number `k = 2π / L`. Summed over the waves below, in studs:
 
-| Wave | A (amplitude) | L (wavelength) | C (speed) | D (direction, x z) | φ (phase) |
-|---|---|---|---|---|---|
-| 1 | 1.2 studs | 131 studs | 12 studs/s | (1, 0) | 0 rad |
-| 2 | 0.6 studs | 89 studs | 9 studs/s | (0.6, 0.8) | 2.1 rad |
-| 3 | 0.3 studs | 67 studs | 7 studs/s | (−0.8, 0.6) | 4.2 rad |
+- Height above `SEA_LEVEL_Y`: `h = Σ A × sin θ` (`Swell.offset`).
+- Sideways shift towards the crests, as in a Gerstner wave: `Σ (S / k) × D × cos θ`, where `S` is the wave's steepness. Drawing the surface shifted gives peaked crests and wide troughs, as real waves have.
+- Slope: `Σ A × k × D × cos θ`, divided by `max(1 − Σ S × sin θ, 0.3)`, because near a crest the shift squeezes the surface together and steepens it.
 
-- Every wavelength is at least 4 × `BONE_SPACING`, so the bones can draw it. The speeds are about 2.5× slower than deep-water dispersion (c = √(gλ/2π), taking 1 stud ≈ 0.28 m) on purpose: a heavy, calm swell.
-- Bones within `SWELL_ZERO_RADIUS` of the camera, at horizontal distance `r` from it, get `Bone.Transform = CFrame.new(up × offset) · rest⁻¹ · tilt · rest`, where `offset = clamp(fade(r) × (swellOffset + ripples), −SURFACE_MAX_OFFSET, SURFACE_MAX_OFFSET)`, `up` is world up in the bone's space, and `rest` is the bone's rest rotation. `tilt` turns world up onto the swell's normal (−∂h/∂x, 1, −∂h/∂z), using the analytic slope scaled by `fade`: moving bones only up and down leaves the surface lit as if flat. `fade` is 1 up to `SWELL_FULL_RADIUS`, 0 from `SWELL_ZERO_RADIUS`, and a smoothstep between. Ripples exist only at tier 2 and don't tilt.
+Use plain numbers rather than Vector3: Vector3 components are single-precision, too coarse for server time (about 1.7 × 10⁹ s).
+
+| Wave | A (amplitude) | L (wavelength) | C (speed) | D (direction, x z) | φ (phase) | S (steepness) |
+|---|---|---|---|---|---|---|
+| 1 | 4.5 studs | 256 studs | 14 studs/s | (1, 0) | 0 rad | 0.35 |
+| 2 | 2.2 studs | 176 studs | 11 studs/s | (0.8, 0.6) | 2.1 rad | 0.25 |
+| 3 | 1.2 studs | 128 studs | 9 studs/s | (0.5, −0.866) | 4.2 rad | 0.15 |
+| 4 | 1 stud | 144 studs | 10 studs/s | (−0.3, 0.954) | 1.3 rad | 0.12 |
+
+- The developer asked for actual, surfer-like waves (2026-10-30). The first wave is about 9 studs from trough to crest, against a 12-stud shark, and the four add up to 8.9 studs at most. Real wind waves are usually under 1/20 as tall as they are long, at most about 1/7; the first wave is about 1/28.
+- Every wavelength is at least 4 × `BONE_SPACING`, so the bones can draw it. The steepnesses add up to 0.87, under 1, so the surface never folds over itself. The speeds are about 2.7× slower than deep-water dispersion (c = √(gλ/2π), taking 1 stud ≈ 0.28 m) on purpose: a heavy swell.
+- Bones within `SWELL_ZERO_RADIUS` of the camera, at horizontal distance `r` from it, get `Bone.Transform = CFrame.new(up × height + east × shiftX + south × shiftZ) · rest⁻¹ · tilt · rest`, where `height = clamp(fade(r) × (h + ripples), −SURFACE_MAX_OFFSET, SURFACE_MAX_OFFSET)`, the shift is scaled by `fade(r)` too, `up`, `east` and `south` are the world axes in the bone's space, and `rest` is the bone's rest rotation. `tilt` turns world up onto the swell's normal (−∂h/∂x, 1, −∂h/∂z), using the slope above scaled by `fade`: moving bones only up and down leaves the surface lit as if flat. `fade` is 1 up to `SWELL_FULL_RADIUS`, 0 from `SWELL_ZERO_RADIUS`, and a smoothstep between. A long fade, from 56 to 168 studs, shrinks the waves gradually with distance; fading only from 112 studs left a mound of water around the camera against the flat sea beyond (PC stills, 2026-10-30). Ripples exist only at tier 2 and don't tilt.
 - Updates go round-robin over the patch's bones: each frame writes one slice (a third of the bones at tier 1, half at tier 2), so the per-frame cost is steady. When the patch steps, every bone sits over a new point of the sea, so that frame writes all of them and the drawn swell doesn't jump.
-- Bones beyond `SWELL_ZERO_RADIUS` stay flat; a bone is only written when its height changes by more than 0.003 studs.
+- Bones beyond `SWELL_ZERO_RADIUS` stay flat. A bone is only written when its height or its shift changes by more than 0.003 studs; near a crest the height barely changes while the shift changes fastest.
 - When the camera is deeper below `SEA_LEVEL_Y` than the fog distance, the surface can't be seen: stop bone updates and hide the surface until the camera rises back within range.
+- **The drawn height at a point** (`Surface.drawnHeight`): the shift moves the sea's points sideways, so the point drawn over (x, z) is found by undoing the shift once: `h(x − shiftX(x, z), z − shiftZ(x, z))`, faded by distance from the camera. Crossing tests, splashes, foam and the stand-ins riding the swell use it.
+
+### Whitecaps (tiers 1–2) [proposed]
+
+- Real whitecaps cover a few percent of the sea at most, on short, sharp stretches of crest, and their foam fades in about 1.5–5 s ([motion brief](../../research_notes/Game%20water%20interaction%20references/real_water_motion.md), 2026-10-30).
+- `WHITECAP_HZ` times a second, the client picks a random point ahead of a camera above water, within 15 to `WHITECAP_RADIUS` studs. Where the drawn swell there is higher than `WHITECAP_THRESHOLD` × the summed amplitudes, the crest breaks: three flat patches of marbled foam along the crest (across the first wave's direction), riding the swell (see Splashes and wakes) for 2–3 s, and two puffs of spray blown along the first wave's direction.
+- Each test costs two swell samples; a break costs about ten more.
 
 ### Crossing the surface [proposed]
 
-- Each frame, compare the camera's height with the drawn surface at the camera: `SEA_LEVEL_Y + swellOffset(camera x, camera z, t)` at tiers 1–2, or `SEA_LEVEL_Y` at tier 0. Ripples are ignored.
+- Each frame, compare the camera's height with the drawn surface at the camera (`Surface.drawnHeight`) at tiers 1–2, or `SEA_LEVEL_Y` at tier 0. Ripples are ignored.
 - Switch to the underwater look when the camera is more than `CROSSING_HYSTERESIS` below that height, and back when it is more than `CROSSING_HYSTERESIS` above, so a camera skimming the surface doesn't flicker.
 - The underwater look is the depth zones on the [rendering](rendering.md#depth-zones-proposed) page. The switch across the surface is instant; changes between depth zones tween over 1 s. The above-water look isn't designed yet.
 - The same crossing switches the frame parts between the top's look and the underside's, and puts the current ripple frame on the side of the patch that has come into view.
 - Crossing either way pulses a BlurEffect from size 6 to 0 over 0.3 s. A blur held for as long as the camera is underwater would hurt readability.
-- Going under also plays a bubble burst from the splash pool in front of the camera.
+- Going under also plays a burst of 30 bubbles from the splash pool in front of the camera.
 
 ### Splashes and wakes [proposed]
 
+Shaped after real photos and footage (2026-10-30): a breaching shark throws up a tall, wide skirt of streaky spray, with droplets flung high and mist that hangs on; foam is a marbled web with holes and denser patches, not round blobs; a fin at cruising speed leaves a crisp V of light-catching ridges with no foam, and only a fast one turns the water white, with spray off the bow. The [motion brief](../../research_notes/Game%20water%20interaction%20references/real_water_motion.md) adds timings: a shark-sized splash takes about 1–2 s to rise and fall, foam fades in about 1.5–5 s, and bubbles of about 1 mm rise at 0.2–0.3 m/s.
+
+- **Textures:** drawn by `tools/make_fx_textures.py`, white with alpha so the effects colour them, and uploaded through Studio's importer: a bubble, a patch and a ring of marbled foam, a foam strip, a V of wake ridges, a fan of spray streaks, a droplet cluster, a single droplet and a soft light shaft. A Trail's or Beam's texture runs along its length in x, so the strip, V and shaft textures have their length along x.
 - **Detection:** at 30 Hz, for the client's own shark and every shark within the fog distance of the camera. It uses root positions the client already has: its own physics, and engine replication for the rest. No remote events, so network quality doesn't affect splashes.
-- **Probes:** each shark has probes along its body at `SPLASH_PROBES` (fractions of half its length: snout, middle, tail). Each probe has its own side (above or below `SEA_LEVEL_Y`), which flips only when the probe is more than `CROSSING_HYSTERESIS` past the plane, and its own cooldown. A long shark re-entering therefore throws a run of splashes along its body.
-- **Trigger:** a flip makes a splash if the probe's vertical speed (height change since the last check ÷ time) is at least `SPLASH_MIN_SPEED`, and that probe's last splash was at least `SPLASH_COOLDOWN` ago.
-- **Position:** where the probe's path crossed the plane, interpolated between its last two checks. A boosting shark moves about 5 studs between 30 Hz checks.
+- **Probes:** each shark has probes along its body at `SPLASH_PROBES` (fractions of half its length: snout, middle, tail). Each probe has its own side (above or below the drawn surface over it), which flips only when the probe is more than `CROSSING_HYSTERESIS` past the surface, and its own cooldown. A long shark re-entering therefore throws a run of splashes along its body.
+- **Trigger:** a flip makes a splash if the probe's vertical speed relative to the surface (height change since the last check ÷ time) is at least `SPLASH_MIN_SPEED`, and that probe's last splash was at least `SPLASH_COOLDOWN` ago.
+- **Position:** where the probe's path crossed the surface, interpolated between its last two checks. A boosting shark moves about 5 studs between 30 Hz checks.
 - **Strength:** `s = clamp(|vertical speed| / SPLASH_FULL_SPEED, 0, 1)`, picking one of three preallocated size and speed curves (small, medium, large), so a splash allocates nothing.
-- **Pool:** `SPLASH_POOL` rigs. Each rig is one Attachment with six ParticleEmitters, all with `Rate = 0`. A probe's splash takes a free rig (or the oldest one), moves it, and calls `Emit`. Counts are a probe's share (`share` = 1 ÷ the number of probes) of one whole splash, so a full-body re-entry adds up to one splash's budget:
+- **Pool:** `SPLASH_POOL` rigs. Each rig is three Attachments (on the surface, above it at the middle of the spray sheets, and 4 studs under it for bubbles) with seven ParticleEmitters, all with `Rate = 0`. A probe's splash takes a free rig (or the oldest one), moves it, and calls `Emit`. Counts are a probe's share (`share` = 1 ÷ the number of probes) of one whole splash, so a full-body re-entry adds up to one splash's budget:
 
   | Layer | What it is | Particles |
   |---|---|---|
-  | Core | A short bright burst at the impact, 0.35–0.5 s | 1 |
-  | Droplets | Stretched along their flight (`VelocityParallel`, `Squash` 1.5), falling under gravity | `max(1, round((2 + 8 × s) × share))` |
-  | Mist | Large, faint, slow sprites that give the splash volume | `max(1, round((1 + 2 × s) × share))` |
-  | Ring | One flat particle that grows and fades on the water over 1.5 s | 1 |
-  | Foam | Flat patches that linger `SPLASH_FOAM_LIFETIME` ± 1 s, fading by spreading and thinning | `max(1, round((1 + 3 × s) × share))` |
-  | Bubbles | Pushed down, then rising; downward crossings only | `max(1, round((1 + 5 × s) × share))` |
+  | Sheets | The skirt of streaky spray, upright and facing the camera (`FacingCameraWorldUp`), growing 4–15 studs tall by strength over 0.8–1.2 s | 2 per probe at `s ≥ 0.6`, else 1 |
+  | Droplets | Stretched along their flight (`VelocityParallel`), flung up and out, falling under gravity, 0.8–1.4 s | `max(1, round((4 + 18 × s) × share))` |
+  | Spray | Clusters of fine droplets that spread and hang a moment, 0.7–1.1 s | `max(1, round((2 + 5 × s) × share))` |
+  | Mist | Large, faint, slow puffs that give the splash volume and hang on, 1.6–2.6 s | `max(1, round((1 + 2 × s) × share))` |
+  | Ring | A ring of marbled foam that spreads on the water and thins, 2.2–2.8 s | 1 |
+  | Foam | Marbled foam patches that linger `SPLASH_FOAM_LIFETIME` ± 1 s, spreading and thinning | `max(1, round((2 + 6 × s) × share))` |
+  | Bubbles | Dragged down on entry, then rising slowly and fading before they reach the air; downward crossings only | `max(1, round((4 + 16 × s) × share))` |
 
-- **Flat particles:** the Ring and Foam layers use `Orientation = VelocityPerpendicular` [engine] ([ParticleOrientation](https://create.roblox.com/docs/reference/engine/enums/ParticleOrientation)) with a tiny upward speed, so they lie flat on the water.
-- **Particle budget:** about 25 particles per full splash. Keep particles few, large and short-lived, because overlapping transparent particles are what slows phones down. On mobile one emitter emits at most 100 particles per second [engine] ([particle emitters guide](https://create.roblox.com/docs/effects/particle-emitters)); whether that limits `Emit` bursts is undocumented.
-- **Wake:** two Trails at the drawn surface over the shark, textured with soft, ragged alpha (an untextured Trail draws as a solid strip): a wide, faint outer Trail (`WAKE_OUTER_HALF_WIDTH` each side, 1.6 s, widening to 1.8×) and a narrow, brighter inner one (`WAKE_INNER_HALF_WIDTH`, 0.7 s, narrowing to 0.5×). Flat foam particles drop every `WAKE_FOAM_SPACING` studs travelled, at most 4 a frame, so the wake's density doesn't change with speed. The wake runs while the shark is less than `WAKE_DEPTH` below `SEA_LEVEL_Y` and faster than `WAKE_MIN_SPEED`, for every shark near the camera.
+- **Near the camera:** a splash within 12 studs of the camera leaves out its sheets and mist. A camera following a shark through its own breach passed through them and the screen went white (Studio, 2026-10-30).
+- **Flat particles:** the Ring and Foam layers use `Orientation = VelocityPerpendicular` [engine] ([ParticleOrientation](https://create.roblox.com/docs/reference/engine/enums/ParticleOrientation)) with a vertical velocity, so they lie flat on the water.
+- **Riding the swell:** a particle can't follow the surface by itself, so each flat emitter is given the drawn surface's vertical speed and acceleration where it emits, read from the drawn height 0.25 s before and after (`Surface.ride`). The foam then rises and falls with the swell; with 9-stud waves it drifts off the surface by up to about 2 studs by the end of a 5-second life, when it is nearly faded. Untested whether the particles flip when their velocity passes zero.
+- **Particle budget:** about 70 particles per full splash, most of them short-lived. Keep particles few, large and short-lived, because overlapping transparent particles are what slows phones down. On mobile one emitter emits at most 100 particles per second [engine] ([particle emitters guide](https://create.roblox.com/docs/effects/particle-emitters)); whether that limits `Emit` bursts is undocumented.
+- **Wake:** for every shark near the camera whose middle is between 1 stud above and `WAKE_DEPTH` below the drawn surface:
+  - From `WAKE_MIN_SPEED`: a V of ridges, a Trail textured with the V's ridges, narrow at the fin (`WidthScale` 0.15) and opening to its full width over `WAKE_V_LIFETIME`. Its half-width is speed × lifetime × tan 19.5°, the Kelvin wake's angle, within 3 and `WAKE_V_HALF_WIDTH` studs, so a fast fin's V comes out narrower, as real ones do. `TextureMode` Static keeps the ridges where they were laid on the water.
+  - From `WAKE_FOAM_SPEED` (down to 0.8× of it once on): white water. A Trail with a churned foam strip, `WAKE_FOAM_HALF_WIDTH` each side, 0.8 s; flat marbled foam patches every `WAKE_FOAM_SPACING` studs travelled, at most 20 a second and 4 a frame, riding the swell; and spray off the snout, one puff every 2.5 studs.
+  - `WidthScale` stays within the documented 0 to 1.
+- **Bubble trail:** a shark more than 5 studs under the drawn surface and faster than `BUBBLE_TRAIL_SPEED` trails bubbles from its tail, one every 2 studs travelled, at most 6 a frame, rising and fading in 1–1.6 s.
 
 ### Ripples (tier 2) [proposed]
 
 - A splash with `s ≥ RIPPLE_MIN_STRENGTH` also starts a ripple centred on the splash. At most `MAX_RIPPLES` exist at once; a new ripple replaces the weakest.
 - At horizontal distance `r` from the centre and `τ` seconds after the splash, a ripple adds `RIPPLE_AMPLITUDE × s × exp(−τ / RIPPLE_DECAY) × sin(2π × (r − RIPPLE_SPEED × τ) / RIPPLE_WAVELENGTH)` where `r ≤ RIPPLE_SPEED × τ`, and 0 beyond its front.
 - A ripple ends when `τ ≥ RIPPLE_LIFETIME`.
-- At this bone spacing, only big splashes near the camera show; small splashes rely on the splash ring.
+- With bones 32 studs apart, a ripple must be at least 128 studs long to draw, so it reads as a heave of the water around a big splash rather than a ripple. Small splashes rely on the foam ring.
 
 ### Water tiers [proposed]
 
 | Tier | Swell | Ripples | Ripple frames | Splashes, wakes, see-through |
 |---|---|---|---|---|
 | 0 | Off, bones flat | Off | 16 Hz | On |
-| 1 | Tilted; a third of the lattice points per frame (each about 20 Hz at 60 FPS) | Off | 16 Hz | On |
-| 2 | Tilted; half of the lattice points per frame (each about 30 Hz at 60 FPS) | On | 16 Hz | On |
+| 1 | Peaked and tilted, with whitecaps; a third of the lattice points per frame (each about 20 Hz at 60 FPS) | Off | 16 Hz | On |
+| 2 | Peaked and tilted, with whitecaps; half of the lattice points per frame (each about 30 Hz at 60 FPS) | On | 16 Hz | On |
 
 The ripple frames cost three calls per step at every tier, so they don't scale down; `FLIPBOOK_HZ` is per tier in case phones show otherwise. The baked fallback slides the lattice at `DRIFT_HZ` instead: 10 Hz, 15 Hz and every frame.
 
@@ -136,10 +162,10 @@ These are proposed names, for a `WaterConfig` module.
 | Constant | Value | Meaning |
 |---|---|---|
 | `SEA_LEVEL_Y` | set with the map | Gameplay's flat surface |
-| `SURFACE_MAX_OFFSET` | 4 studs | Clamp on the drawn surface (swell plus ripples) |
-| `SWELL_MAX_AMPLITUDE` | 3 studs | Cap on the sum of the swell amplitudes |
-| `PATCH_SIZE` | 192 studs | Swell patch width; `PATCH_SIZE / 2 − FLIPBOOK_STUDS / 2` must reach past `SWELL_ZERO_RADIUS` |
-| `BONE_SPACING` | 16 studs | Bone grid spacing (13 × 13 bones on the patch) |
+| `SURFACE_MAX_OFFSET` | 10 studs | Clamp on the drawn surface (swell plus ripples) |
+| `SWELL_MAX_AMPLITUDE` | 9 studs | Cap on the sum of the swell amplitudes |
+| `PATCH_SIZE` | 384 studs | Swell patch width; `PATCH_SIZE / 2 − FLIPBOOK_STUDS / 2` must reach past `SWELL_ZERO_RADIUS` |
+| `BONE_SPACING` | 32 studs | Bone grid spacing (13 × 13 bones on the patch) |
 | `WATER_EXTENT` | 1344 studs | How far the frame and depth sheets reach from the patch's centre |
 | `FLIPBOOK_FRAMES` | 32 | Ripple frames in the loop |
 | `FLIPBOOK_HZ` | 16, 16, 16 | Frame steps per second at water tiers 0, 1 and 2: a 2-second loop |
@@ -153,8 +179,8 @@ These are proposed names, for a `WaterConfig` module.
 | `TOP_GLOW`, `TOP_GLOW_TINT` | 0, (120, 180, 230) | Variant `EmissiveStrength` and `EmissiveTint` on the tops |
 | `UNDERSIDE_COLOUR` | (60, 120, 180) | Underside colour |
 | `UNDERSIDE_GLOW`, `UNDERSIDE_GLOW_TINT` | 0.25, (120, 180, 225) | The same on the undersides |
-| `SWELL_FULL_RADIUS` | 40 studs | Full swell inside this distance from the camera |
-| `SWELL_ZERO_RADIUS` | 72 studs | No swell beyond this; about 64 lattice points lie inside |
+| `SWELL_FULL_RADIUS` | 56 studs | Full swell inside this distance from the camera |
+| `SWELL_ZERO_RADIUS` | 168 studs | No swell beyond this; about 85 lattice points lie inside |
 | `HIDE_DEPTH` | 160 studs | The fog distance; deeper than this below sea level, the surface is hidden |
 | `CROSSING_HYSTERESIS` | 0.5 studs | How far past the surface before a side flips |
 | `SPLASH_MIN_SPEED` | 8 studs/s | Slowest vertical speed that splashes |
@@ -163,19 +189,25 @@ These are proposed names, for a `WaterConfig` module.
 | `SPLASH_POOL` | 9 | Splash rigs: three sharks' worth of probes at once |
 | `SPLASH_PROBES` | 0.8, 0, −0.8 | Probe positions along the body, as fractions of half its length |
 | `SPLASH_FOAM_LIFETIME` | 4 s | How long splash foam lingers (± 1 s) |
+| `WHITECAP_THRESHOLD` | 0.62 | Share of the summed swell amplitudes a crest must pass to break |
+| `WHITECAP_HZ` | 20 | Random points tested for whitecaps per second |
+| `WHITECAP_RADIUS` | 150 studs | Farthest whitecap from the camera |
 | `WAKE_DEPTH` | 4 studs | Deepest root that leaves a wake |
-| `WAKE_MIN_SPEED` | 10 studs/s | Slowest shark that leaves a wake |
-| `WAKE_OUTER_HALF_WIDTH` | 2.6 studs | Half the width of the faint outer wake |
-| `WAKE_INNER_HALF_WIDTH` | 0.8 studs | Half the width of the bright inner wake |
-| `WAKE_FOAM_SPACING` | 3 studs | Distance travelled per wake foam particle |
+| `WAKE_MIN_SPEED` | 6 studs/s | Slowest shark that leaves a V of ridges |
+| `WAKE_V_HALF_WIDTH` | 9 studs | Widest the V opens on each side |
+| `WAKE_V_LIFETIME` | 1.6 s | How long the V's ridges last |
+| `WAKE_FOAM_SPEED` | 30 studs/s | Slowest shark that leaves white water |
+| `WAKE_FOAM_HALF_WIDTH` | 2.4 studs | Half the width of the white-water strip |
+| `WAKE_FOAM_SPACING` | 3 studs | Distance travelled per wake foam patch |
+| `BUBBLE_TRAIL_SPEED` | 25 studs/s | Slowest shark that trails bubbles underwater |
 | `SNELL_WINDOW_FACTOR` | 1.13 | Window radius per stud of depth: tan of water's 48.6° critical angle |
-| `SNELL_WINDOW_MIN_DEPTH` | 6 studs | Shallowest camera depth that shows the window |
+| `SNELL_WINDOW_MIN_DEPTH` | 12 studs | Shallowest camera depth under the drawn surface that shows the window |
 | `SNELL_WINDOW_MAX_RADIUS` | 150 studs | Largest window radius |
 | `RIPPLE_MIN_STRENGTH` | 0.5 | Weakest splash that starts a ripple |
 | `MAX_RIPPLES` | 4 | Ripples alive at once |
-| `RIPPLE_AMPLITUDE` | 1.5 studs | Ripple height at `s = 1` and `τ = 0` |
-| `RIPPLE_WAVELENGTH` | 64 studs | At least 4 × `BONE_SPACING` |
-| `RIPPLE_SPEED` | 24 studs/s | Speed of the ripple front |
+| `RIPPLE_AMPLITUDE` | 1.2 studs | Ripple height at `s = 1` and `τ = 0` |
+| `RIPPLE_WAVELENGTH` | 128 studs | At least 4 × `BONE_SPACING` |
+| `RIPPLE_SPEED` | 32 studs/s | Speed of the ripple front |
 | `RIPPLE_DECAY` | 1 s | Time for a ripple to fade to 37% |
 | `RIPPLE_LIFETIME` | 3 s | Time until a ripple is removed |
 | `TIER_WINDOW` | 300 frames | Frame-time window |
@@ -184,7 +216,7 @@ These are proposed names, for a `WaterConfig` module.
 
 ## Terrain water bake-off
 
-A side-by-side test on real phones. It replaces forum numbers with our own and decides whether [D8](../decisions.md#d8-world-rendering) stands. Forum tests put bone updates at about 0.4–1 ms per 200 bones per frame on PC ([2021 thread](https://devforum.roblox.com/t/1159345), [research notes](../../research_notes/Roblox%20shark%20game%20mobile%20tech%20stack/mobile_rendering_performance.md)). Nobody has published phone numbers for either kind of water.
+A side-by-side test on real phones. It replaces forum numbers with our own. It was also to decide whether [D8](../decisions.md#d8-world-rendering) stands; the developer settled that after the sixth round on a PC by choosing the mesh water (2026-10-31), so the phone runs now size the mesh water's tiers, and variant T stays only as a reference for the look. Forum tests put bone updates at about 0.4–1 ms per 200 bones per frame on PC ([2021 thread](https://devforum.roblox.com/t/1159345), [research notes](../../research_notes/Roblox%20shark%20game%20mobile%20tech%20stack/mobile_rendering_performance.md)). Nobody has published phone numbers for either kind of water.
 
 **Prototype:** [prototypes/water-bakeoff](../../prototypes/water-bakeoff/README.md) implements every variant, the route, the per-leg logging and a screen recorder. The first round added a variant M1s, tier 1 with the drift off, which showed the drift's cost and led to the drift running at tier 2 only; the second round dropped M1s. The fourth round replaced the drift with the ripple frames. So far it has run on a PC in Studio only (see [Measurements](testing-and-performance.md#measurements)); the phone runs below are still to do. In Studio, a playtest renders at the in-game Graphics Quality setting, not at Studio's `Rendering.QualityLevel` or `EditQualityLevel`, and scripts can't change it. Studio's 3D Importer uploads meshes and textures as assets on the account even with Upload to Roblox off, and it puts a glTF material that has only a colour texture into `MeshPart.TextureID` rather than a SurfaceAppearance. For a few minutes after each import, the new textures fail to load while they are processed and moderated; the log says "being generated" or "pending moderation" (seen 2026-10-30).
 
@@ -224,14 +256,12 @@ Repeat laps for at least 10 minutes per run, because phones slow down as they he
 - The water code's p95 is at most 0.5 ms at tier 1 on the baseline phones, and at most 1 ms at tier 2 on any phone that reaches it.
 - Frame-time p95 is at most 1 ms above Off's in every leg.
 - Water adds at most 30 MB of client memory over Off.
-- Variant T also has no missing-water readings and no misdrawn screenshots in 20 boost runs: 10 in Studio under the "Bad Connection (3G)" preset, and 10 on a phone over cellular.
 
 **Then:**
 
 - Record every run as a row in [Measurements](testing-and-performance.md#measurements).
-- If the mesh passes and Terrain water doesn't, D8 stands.
-- If Terrain water passes everything and looks clearly better in screenshots from the same route, update D8 first (status, date, reason). Then revisit [shark-movement](shark-movement.md) before switching: buoyancy changes the force model, and SwimController becomes an option.
-- If no mesh tier passes on a baseline phone, remove tiers for that class of phone (for example, tier 0 only) and measure again.
+- D8 stands whatever Terrain water scores: the developer chose the mesh water (2026-10-31).
+- If no mesh tier passes on a baseline phone, remove tiers for that class of phone (for example, tier 0 only) and measure again. If even tier 0 misses the budgets, revisit D8.
 
 ## Invariants
 
@@ -239,6 +269,7 @@ Repeat laps for at least 10 minutes per run, because phones slow down as they he
 - Splashes, wakes and ripples send no remote events.
 - The swell amplitudes sum to at most `SWELL_MAX_AMPLITUDE`, and the drawn surface never moves more than `SURFACE_MAX_OFFSET` from sea level.
 - Every swell and ripple wavelength is at least 4 × `BONE_SPACING`, so the bone grid can draw it.
+- The swell's steepnesses add up to less than 1, so the shifted surface never folds over itself.
 - The drawn swell never jumps: when the patch steps, every bone is rewritten in the same frame.
 - Every water part's corner sits on the `FLIPBOOK_STUDS` grid, so the ripples line up across parts.
 - Only one skinned mesh changes material per frame step.
@@ -251,8 +282,9 @@ Repeat laps for at least 10 minutes per run, because phones slow down as they he
 None yet. Planned:
 
 - **Lune specs:**
-  - `swellOffset` returns the same value for the same inputs, and stays within the summed amplitudes over a grid of points and times.
-  - `WaterConfig` meets the amplitude and wavelength invariants.
+  - `Swell.offset` and `Swell.sample` return the same values for the same inputs, agree on the height, and stay within the summed amplitudes over a grid of points and times.
+  - Undoing the shift once (`drawnHeight`) lands within 0.5 studs of the height drawn by the shifted bones, over a grid of points and times.
+  - `WaterConfig` meets the amplitude, wavelength and steepness invariants.
   - A ripple is 0 beyond its front and after `RIPPLE_LIFETIME`.
   - The splash trigger fires once per crossing, and never for slow crossings, inside the hysteresis or during the cooldown.
   - The tier controller drops after two bad windows, rises after six good ones, and never rises after two drops.
@@ -267,9 +299,11 @@ None yet. Planned:
 
 ## Open questions
 
+- **Gameplay against the bigger swell.** Gameplay treats the surface as flat, but the drawn swell now reaches about ±9 studs, so a shark 2 studs under sea level can show in the air in a trough. Either gameplay follows the swell (the swell is pure shared functions, so the client's physics and the server's checks can both compute it at server time; the bake-off's stand-ins already ride it), or the swell shrinks back to what can pass for flat, about ±2 studs. If gameplay follows it, tier 0 can't leave the bones flat, or the shark would bob on an invisible swell.
+- How big the swell may get before it gets in the way of play: eating fish at the surface, aiming bites, and breaching. Calm and rough sea states (the Beaufort steps in the motion brief) could be presets.
+- Breaking, curling waves like surfers ride only happen near a shore, where the water gets shallow. The open sea gets peaked swell and whitecaps; a surf break at a coast would be its own mesh and effect.
 - `SEA_LEVEL_Y`, and whether the map has shallow coasts (the map isn't designed). Fog can't fade a shallow seabed by depth, and the depth sheet only hides what is deeper than `DEPTH_SHEET_DEPTH`.
 - What the see-through surface costs on phones. The patch and frame are transparent and can cover half the screen. Riptide GP's 2011 phone port was fill-rate bound for exactly that reason, a translucent water mesh over nearly half the screen ([interaction report](../../reports/Game%20water%20interaction%20references.md)).
-- The wake's outer Trail widens to 1.8× through `WidthScale`, but Roblox documents `WidthScale` as 0 to 1. The prototype's `TextureMode` Stretch also slides the foam along with the shark, where Static would leave it where it was laid ([interaction report](../../reports/Game%20water%20interaction%20references.md)). Untested which of these Roblox honours.
 - The depth sheet's hard cut-off: from above, a shark diving past `DEPTH_SHEET_DEPTH` vanishes at once, where Terrain water fades it out. A second, half see-through sheet at about 12 studs would make a two-step fade, for one more transparent layer.
 - How splash particles sort against the see-through surface. Roblox sorts transparent objects one object at a time, so particles near the surface may pop in front of it or vanish behind it.
 - The above-water look: fog, Atmosphere, lighting and skybox above the surface. The [rendering](rendering.md) page only covers underwater.
@@ -293,12 +327,23 @@ None yet. Planned:
   - Things a few studs under the surface stay visible at low angles, where Terrain water hides them: the island's underwater slope, a shark's body under its fin. Terrain water absorbs light along the view ray, which a flat depth sheet can't. An untested fix: replace the sheet with an opaque bowl around the camera, deep beneath it and rising towards the surface with distance (depth about L × h / √(r² + h²) for camera height h, distance r and a visibility length L), shaded lighter far out. It needs one more mesh asset.
   - From below at level 10, the underside is brighter and more streaked than Terrain water's: about (54, 130, 202) against (49, 113, 181) mid-screen.
   - At level 1, a thin pale strip shows at the horizon, where the water ends 1344 studs out and the sky shows through before the horizon. The fourth round's lighter band beyond the tile grid is gone now that the frame plays the same frames as the patch. A larger `WATER_EXTENT`, up to 2048 studs within the part size limit, would push the strip further out. Untested.
-  - Skimming just under a swell crest, as in the boost leg, the camera sees the patch's underside overhead while the flat water beyond the swell lies below it, so a pale, above-water-looking band fills the lower view. It has been there since the third round. Terrain water has a real volume, so it shows dark water instead.
-- Caustics in shallow zones (two scrolled Textures on nearby seabed tiles, as the research notes suggest) aren't designed.
+  - Skimming just under the surface, as in the boost leg, a pale band filled the lower view from the third round to the fifth. It was the fog: the look's Atmosphere was a second one, which Roblox ignored, so the template's grey haze stayed. Using the template's Atmosphere, with Haze and Offset above 0, makes it blue (2026-10-30).
+- Caustics in shallow zones (two scrolled Textures on nearby seabed tiles, as the research notes suggest) aren't designed. The bake-off's seabed is 160 studs down, too deep to show them.
+- Waves between 32 and 128 studs long are missing: too long for the ripple frames and too short for the 32-stud bones. A second, finer swell patch near the camera would add them, for one more skinned mesh to switch.
+- At Graphics Quality 1, with no bloom or HDR, the added light of sun rays close to the camera clips to solid white planks (boost leg, Studio, 2026-10-31). A LocalScript can read the saved quality level, but not the level Automatic picks, so dimming the rays on low levels needs another signal, such as the measured frame time.
+- The sixth round's numbers (PC, Studio, 2026-10-31): the water code's p95 rose about 0.025 ms at tier 1 and 0.04 ms at tier 2 with the fourth wave, Gerstner shift, whitecaps and splash checks against the drawn surface, and frame p95 at Graphics Quality 10 sat at 7.0 ms instead of about 6.0 for tiers 1 and 2, with a median frame unchanged at 5.0 ms. The extra cost is probably the transparent particles and rays drawing over each other, which phones feel more: measure on phones.
+- Whether the swell's fade with distance reads as natural from a shark's-eye camera, or as calm water beyond a rough patch. Beyond 168 studs the sea is flat.
 - The reported mobile particle cap (an open question on the [rendering](rendering.md) page) limits the splash budget.
 
 ## History
 
+- 2026-10-31 — The developer chose the mesh water over Terrain water, so [D8](../decisions.md#d8-world-rendering) stands. The bake-off's phone runs now size the mesh water's tiers, and variant T stays only as a reference for the look.
+- 2026-10-30 — Made the sea rougher and the effects shaped after real water, because the developer asked for actual waves like surfer waves, bigger and foamier splashes, better wakes, more bubbles and sun rays, and pointed to real footage.
+  - The swell patch grew to 384 studs with bones 32 studs apart (same bone count), and the swell to four peaked, Gerstner-style waves about 9 studs from trough to crest, faded from 56 to 168 studs. Whitecaps break on the tallest crests.
+  - Splashes, wakes and foam use textures drawn after photos: a skirt of spray sheets, droplets and mist, marbled foam that rides the swell, a V of ridges at cruising speed and white water with bow spray when fast, and bubble trails underwater.
+  - Splash and wake detection read the drawn surface. The Snell's-window disc sits under the surface over the camera, after a fixed-height disc filled the screen white in a trough.
+  - Found that the look's Atmosphere had been a second one, which Roblox ignored, so the zones' fog never applied; the look now uses the template's Atmosphere, with Haze and Offset above 0 so the fog takes the zone's colour.
+  - The prototype's route gained a seventh leg, looking towards the sun from 16 studs down, for the sun rays; cameras near the surface ride the swell, as a 9-stud crest swamped the above-water camera.
 - 2026-10-30 — Replaced the 5 × 5 grid of skinned tiles with one 192-stud skinned swell patch that steps with the camera, framed by six plain parts, because switching the ripple frames on 25 skinned tiles made each switching frame 3–5 ms slower in Studio while plain parts and one skinned mesh cost nothing measurable.
   - Found that a variant maps from each part's corner, so the patch and frame step in whole `FLIPBOOK_STUDS` to keep the ripples put in the world.
   - Frames are set per part, only on the side of the patch the camera can see, and the frame parts swap between the top's and the underside's look when the camera crosses the surface.

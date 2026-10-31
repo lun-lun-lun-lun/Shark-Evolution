@@ -99,6 +99,16 @@ function Route.evaluate(leg: string, t: number, duration: number, sunDirection: 
 		local ahead = Vector3.new(30 * math.cos(heroAngle + 0.01), -2.5, 30 * math.sin(heroAngle + 0.01))
 		out.hero = facing(hero, ahead)
 		out.heroVisible = true
+	elseif leg == "rays" then
+		-- 16 studs down, drifting slowly and looking up towards the sun, where the sun rays meet.
+		local flat = Vector3.new(sunDirection.X, 0, sunDirection.Z)
+		flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+		local along = Vector3.new(-flat.Z, 0, flat.X)
+		local cameraPosition = Vector3.new(-60, -16, 40) + flat * (2 * t)
+		out.camera = CFrame.lookAt(cameraPosition, cameraPosition + flat + UP * 0.35)
+		local hero = cameraPosition + flat * 30 + UP * 2 + along * (-20 + 40 * t / duration)
+		out.hero = facing(hero, hero + along)
+		out.heroVisible = true
 	elseif leg == "watch" then
 		local cameraPosition = ACTION_CENTRE + Vector3.new(-55, 9, -40)
 		out.camera = CFrame.lookAt(cameraPosition, ACTION_CENTRE + UP)

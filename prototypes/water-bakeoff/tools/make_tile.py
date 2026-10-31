@@ -21,10 +21,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-PATCH = 192.0  # WaterConfig.PATCH_SIZE
-SPACING = 16.0  # WaterConfig.BONE_SPACING
+PATCH = 384.0  # WaterConfig.PATCH_SIZE
+SPACING = 32.0  # WaterConfig.BONE_SPACING
 BONES = int(PATCH / SPACING) + 1  # 13
-VERTS = 2 * (BONES - 1) + 1  # two quads per bone cell along each side
+VERTS = 4 * (BONES - 1) + 1  # four quads per bone cell along each side, 8 studs each
 UV_STUDS = 32.0  # unused by the client's materials; kept so the meshes have UVs
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "assets"

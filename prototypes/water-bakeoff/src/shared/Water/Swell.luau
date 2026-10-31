@@ -14,6 +14,9 @@ local directionX: { number } = table.create(count, 0)
 local directionZ: { number } = table.create(count, 0)
 local speed: { number } = table.create(count, 0)
 local phase: { number } = table.create(count, 0)
+local steepness: { number } = table.create(count, 0)
+-- How far a wave shifts the surface sideways at most: steepness / wave number.
+local reach: { number } = table.create(count, 0)
 local amplitudeSum = 0
 
 for i = 1, count do
@@ -23,6 +26,8 @@ for i = 1, count do
 	directionZ[i] = WaterConfig.WAVE_DIR_Z[i]
 	speed[i] = WaterConfig.WAVE_SPEED[i]
 	phase[i] = WaterConfig.WAVE_PHASE[i]
+	steepness[i] = WaterConfig.WAVE_STEEPNESS[i]
+	reach[i] = steepness[i] / waveNumber[i]
 	amplitudeSum += amplitude[i]
 end
 
@@ -40,18 +45,32 @@ function Swell.offset(x: number, z: number, t: number): number
 	return sum
 end
 
--- The swell's slope (∂h/∂x, ∂h/∂z) at world (x, z) and server time t. Tilting bones to it lets
--- the swell catch the light; moving them only up and down leaves the surface lit as if flat.
-function Swell.slope(x: number, z: number, t: number): (number, number)
+-- Everything the surface needs at the sea's point (x, z) at server time t, as a Gerstner wave:
+-- the height, the slope and the sideways shift towards the nearest crests. Drawn shifted, the
+-- surface gets peaked crests and wide troughs; near a crest the shift squeezes the surface, which
+-- steepens its slopes. Returns height, slopeX, slopeZ, shiftX, shiftZ.
+function Swell.sample(x: number, z: number, t: number): (number, number, number, number, number)
+	local height = 0
 	local slopeX = 0
 	local slopeZ = 0
+	local shiftX = 0
+	local shiftZ = 0
+	local squeeze = 0
 	for i = 1, count do
-		local k = waveNumber[i]
-		local c = amplitude[i] * k * math.cos(k * (directionX[i] * x + directionZ[i] * z - speed[i] * t) + phase[i])
-		slopeX += c * directionX[i]
-		slopeZ += c * directionZ[i]
+		local angle = waveNumber[i] * (directionX[i] * x + directionZ[i] * z - speed[i] * t) + phase[i]
+		local s = math.sin(angle)
+		local c = math.cos(angle)
+		height += amplitude[i] * s
+		local rise = amplitude[i] * waveNumber[i] * c
+		slopeX += rise * directionX[i]
+		slopeZ += rise * directionZ[i]
+		local shift = reach[i] * c
+		shiftX += shift * directionX[i]
+		shiftZ += shift * directionZ[i]
+		squeeze += steepness[i] * s
 	end
-	return slopeX, slopeZ
+	local stretch = math.max(1 - squeeze, 0.3)
+	return height, slopeX / stretch, slopeZ / stretch, shiftX, shiftZ
 end
 
 function Swell.amplitudeSum(): number

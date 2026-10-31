@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "recordings"
 VARIANTS = ["Off", "M0", "M1", "M2", "T"]
-LEGS = ["deep", "skim", "watch", "follow", "above", "boost"]
+LEGS = ["deep", "skim", "rays", "watch", "follow", "above", "boost"]
 LABELS = {
     "Off": "No water surface (baseline)",
     "M0": "Mesh tiles, tier 0: still surface, baked look, splashes",

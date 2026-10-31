@@ -21,15 +21,16 @@ local BakeoffConfig = {
 
 	VARIANT_LABELS = {
 		Off = "Off: no water surface (baseline)",
-		M0 = "M0: mesh tiles, tier 0 (still surface, baked look, splashes)",
-		M1 = "M1: mesh tiles, tier 1 (adds the tilted bone swell)",
-		M2 = "M2: mesh tiles, tier 2 (adds ripple drift and ripples)",
+		M0 = "M0: mesh water, tier 0 (ripple frames, no swell, splashes and wakes)",
+		M1 = "M1: mesh water, tier 1 (adds the peaked bone swell and whitecaps)",
+		M2 = "M2: mesh water, tier 2 (adds heaves from big splashes)",
 		T = "T: Terrain water (built-in look, same splashes)",
 	} :: { [string]: string },
 
 	LEGS = {
 		{ name = "deep", seconds = 8, label = "Deep cruise, 110 studs down" },
 		{ name = "skim", seconds = 10, label = "Surface skim from below" },
+		{ name = "rays", seconds = 8, label = "Sun rays, 16 studs down, looking towards the sun" },
 		{ name = "watch", seconds = 12, label = "Breaches watched from above" },
 		{ name = "follow", seconds = 10, label = "Following a breach through the surface" },
 		{ name = "above", seconds = 10, label = "Above water, towards the sun" },

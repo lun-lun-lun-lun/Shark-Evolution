@@ -4,8 +4,13 @@ Every change to how the game works gets one line here, newest date first. The de
 
 Format: `- [page](link) — what changed`
 
+## 2026-10-31
+
+- [decisions](decisions.md), [water](systems/water.md) — The developer chose mesh water over Terrain water: D8 stands, and the water bake-off's phone runs now size the mesh water tiers.
+
 ## 2026-10-30
 
+- [water](systems/water.md), [rendering](systems/rendering.md), [testing-and-performance](systems/testing-and-performance.md) — Rougher sea and effects shaped after real water: a 384-stud swell patch with peaked waves about 9 studs high and whitecaps, spray-sheet splashes, marbled foam that rides the swell, V wakes and white water, bubbles, textured sun rays, and underwater fog that finally applies (the look had made a second Atmosphere, which Roblox ignored) with colours that stay vibrant. The sixth bake-off round is recorded.
 - [water](systems/water.md), [testing-and-performance](systems/testing-and-performance.md) — The mesh water is now one 192-stud swell patch that steps with the camera, framed by six plain parts, with ripple frames set per part; this removed the frame switch's render spike. The fifth bake-off round is recorded.
 - [water](systems/water.md), [testing-and-performance](systems/testing-and-performance.md) — The mesh water's ripples are now a 32-frame normal-map loop like Terrain water's, played by switching material overrides, with colour-map frames for the lowest graphics level; the lattice no longer drifts. The fourth bake-off round and the frame switch's render cost are recorded.
 - [water](systems/water.md), [testing-and-performance](systems/testing-and-performance.md) — The mesh water now copies Terrain water's look and is half see-through over depth sheets, the drift steps at 10 and 15 Hz on the lower tiers, and the third bake-off round is recorded.
