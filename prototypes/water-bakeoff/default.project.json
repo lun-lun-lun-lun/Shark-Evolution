@@ -19,6 +19,11 @@
         }
       }
     },
+    "MaterialService": {
+      "WaterFlipbook": {
+        "$path": "assets/WaterFlipbook.model.json"
+      }
+    },
     "Players": {
       "$properties": {
         "CharacterAutoLoads": false

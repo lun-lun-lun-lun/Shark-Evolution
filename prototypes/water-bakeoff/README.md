@@ -5,21 +5,23 @@ A throwaway test place that runs every water variant from [wiki/systems/water.md
 | Variant | What runs |
 |---|---|
 | Off | No water surface (the baseline) |
-| M0 | Mesh tiles, tier 0: still surface with the look baked into colour and emissive, splashes and wakes |
+| M0 | Mesh water, tier 0: one swell patch that steps with the camera, framed by plain parts out to the haze; Terrain water's kind of ripples, a 32-frame normal-map loop played by switching each part's material variant; half see-through over depth sheets, with splashes and wakes |
 | M1 | Tier 1: adds the bone swell, with bones tilted to the slope |
-| M2 | Tier 2: adds the ripple drift and ripples from big splashes |
+| M2 | Tier 2: adds ripples from big splashes |
 | T | Terrain water from the seabed to sea level, with the same particle splashes |
 
-Every variant also gets the underwater depth zones, marine snow and light shafts; the mesh variants add the Snell's-window disc. The first round's recordings, which had an M1s variant (tier 1 with the drift off), are in `recordings/v1`.
+Every variant also gets the underwater depth zones, marine snow and light shafts; the mesh variants add the Snell's-window disc. Earlier rounds' recordings are kept: `recordings/v1` (with an M1s variant, tier 1 with the drift off), `recordings/v2` (a stylized, opaque surface with swirling streaks) and `recordings/v3` (Terrain water's look baked into a static texture that slid with the tiles) and `recordings/v4` (the ripple loop on a 5 × 5 grid of skinned tiles, whose frame switches cost a 3–5 ms render spike). `recordings/v4-tuning` holds the single-variant runs used to tune round 4 against round 3's Terrain stills.
 
 The route has six legs: deep cruise, surface skim from below, breaches seen from above, following a breach through the surface, above water towards the sun, and a boost run.
 
 ## Run it
 
-1. `python tools/make_tile.py` writes `assets/WaterTile.glb`: a 128-stud tile with 81 bones, as two skinned meshes (WaterTop and WaterBottom) that share one skeleton.
-2. Run `rojo serve` in this folder, then click Connect in Studio's Rojo plugin.
-3. In Studio, import `assets/WaterTile.glb` with the 3D Importer. Turn Upload to Roblox off for local testing. Leave the resulting model, named `WaterTile`, in Workspace; the server moves it to ReplicatedStorage when play starts. Without it, the mesh variants fall back to flat parts with no swell.
-4. Press Play. The HUD names each variant and leg, and every leg prints a `BAKEOFF|...` line with frame time, water code time and memory.
+1. `python tools/make_tile.py` writes `assets/WaterPatch.glb`: a 192-stud swell patch with 169 bones, as two skinned meshes (WaterTop and WaterBottom) that share one skeleton, with no textures.
+2. `python tools/make_flipbook.py` writes the ripple loop: `assets/WaterFlipbook.glb` (32 normal-map frames, three roughness maps and a glow mask) and `assets/WaterFlipbookColour.glb` (the same 32 frames baked into colour maps, for the lowest graphics level). It prints the frames' statistics next to the numbers measured from Terrain water's own frames. A fixed seed means rerunning writes the same frames.
+3. Run `rojo serve` in this folder, then click Connect in Studio's Rojo plugin.
+4. In Studio, import `assets/WaterPatch.glb`, `assets/WaterFlipbook.glb` and `assets/WaterFlipbookColour.glb` with the 3D Importer, with Upload to Roblox off. The importer still uploads every mesh and texture as an asset on your account, and new textures don't load for a few minutes while Roblox processes and moderates them. Leave the `WaterPatch` model in Workspace; the server moves it to ReplicatedStorage when play starts. Without it, the mesh variants fall back to a flat patch with no swell.
+5. Print the uploaded texture ids with the command-bar line at the top of `tools/flipbook_variants.py`, then run `python tools/flipbook_variants.py`. It reads the ids from Studio's log and writes `assets/WaterFlipbook.model.json`: 64 MaterialVariants (tops and undersides, 32 frames each), which Rojo puts in `MaterialService.WaterFlipbook`. The ids belong to the account that imported the textures, so anyone else must re-import and rerun this step. Without the variants, the surface shows plain colour with no ripples.
+6. Press Play. The HUD names each variant and leg, and every leg prints a `BAKEOFF|...` line with frame time, water code time and memory.
 
 Set `ONLY` in `src/shared/Bakeoff/BakeoffConfig.luau` to run a single variant. The server removes a default `Baseplate` and `SpawnLocation` during play, because the baseplate sits exactly at sea level; the saved place keeps them.
 

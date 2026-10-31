@@ -6,6 +6,9 @@ Format: `- [page](link) — what changed`
 
 ## 2026-10-30
 
+- [water](systems/water.md), [testing-and-performance](systems/testing-and-performance.md) — The mesh water is now one 192-stud swell patch that steps with the camera, framed by six plain parts, with ripple frames set per part; this removed the frame switch's render spike. The fifth bake-off round is recorded.
+- [water](systems/water.md), [testing-and-performance](systems/testing-and-performance.md) — The mesh water's ripples are now a 32-frame normal-map loop like Terrain water's, played by switching material overrides, with colour-map frames for the lowest graphics level; the lattice no longer drifts. The fourth bake-off round and the frame switch's render cost are recorded.
+- [water](systems/water.md), [testing-and-performance](systems/testing-and-performance.md) — The mesh water now copies Terrain water's look and is half see-through over depth sheets, the drift steps at 10 and 15 Hz on the lower tiers, and the third bake-off round is recorded.
 - [water](systems/water.md), [rendering](systems/rendering.md) — Folded in the water research report: a baked look that survives graphics level 1, an opaque surface, drift at tier 2 only, tilted bones and irregular swell wavelengths, six-layer splashes with body probes, a two-Trail wake, a Snell's-window disc, and underwater depth zones with marine snow and light shafts.
 - [water](systems/water.md), [testing-and-performance](systems/testing-and-performance.md) — First bake-off runs on a PC: two meshes per tile, a light-web underside, the far frame, variant M1s, and the measurements.
 - [water](systems/water.md) — Created as a proposal: surface tiles, swell, splashes, water tiers and the Terrain water bake-off.

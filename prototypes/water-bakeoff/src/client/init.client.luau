@@ -16,13 +16,13 @@ local Route = require(Shared.Bakeoff.Route)
 local Hud = require(script.Bakeoff.Hud)
 local Metrics = require(script.Bakeoff.Metrics)
 local StandIns = require(script.Bakeoff.StandIns)
+local Flipbook = require(script.Water.Flipbook)
 local Look = require(script.Water.Look)
 local Ripples = require(script.Water.Ripples)
 local Splashes = require(script.Water.Splashes)
-local SurfaceTiles = require(script.Water.SurfaceTiles)
+local Surface = require(script.Water.Surface)
 local UnderwaterFx = require(script.Water.UnderwaterFx)
 
--- The ripple drift runs at tier 2 only: in the first bake-off it was most of the water's script time.
 local VARIANT_TIER: { [string]: number } = { M0 = 0, M1 = 1, M2 = 2 }
 
 local camera = Workspace.CurrentCamera
@@ -58,7 +58,8 @@ task.spawn(function()
 end)
 
 local assets = ReplicatedStorage:WaitForChild("BakeoffAssets", 15)
-SurfaceTiles.init(if assets then assets:FindFirstChild("WaterTile") else nil)
+Flipbook.init()
+Surface.init(if assets then assets:FindFirstChild("WaterPatch") else nil)
 Splashes.init()
 StandIns.init()
 Look.init()
@@ -66,7 +67,7 @@ UnderwaterFx.init()
 Hud.init()
 
 local startTime = waitForStart()
-print(("BAKEOFF_START|tiles=%s|quality=%s"):format(SurfaceTiles.describe(), qualityText()))
+print(("BAKEOFF_START|surface=%s|quality=%s"):format(Surface.describe(), qualityText()))
 
 local pose = Route.newPose()
 local currentSegment: Schedule.Segment? = nil
@@ -75,14 +76,14 @@ local tier = -1
 local splashesOn = false
 
 local function enterVariant(variant: string)
-	SurfaceTiles.stop()
+	Surface.stop()
 	Splashes.reset()
 	Ripples.clear()
 	currentVariant = variant
 	tier = VARIANT_TIER[variant] or -1
 	splashesOn = variant ~= "Off" and variant ~= ""
 	if tier >= 0 then
-		SurfaceTiles.start(tier, tier >= 2)
+		Surface.start(tier)
 	end
 	Splashes.setRipples(tier >= 2)
 	Look.setMode(if variant == "T" then "terrain" else "fake")
@@ -96,7 +97,7 @@ local function enterSegment(segment: Schedule.Segment)
 	if segment.kind == "intro" then
 		Hud.showCard(
 			"Water bake-off",
-			"Variants: " .. table.concat(BakeoffConfig.VARIANTS, ", ") .. ". Tiles: " .. SurfaceTiles.describe(),
+			"Variants: " .. table.concat(BakeoffConfig.VARIANTS, ", ") .. ". Surface: " .. Surface.describe(),
 			true
 		)
 		Hud.setStatus("intro")
@@ -134,13 +135,13 @@ RunService.Heartbeat:Connect(function(dt)
 
 	local cameraPosition = camera.CFrame.Position
 	local crossing =
-		Look.update(cameraPosition, SurfaceTiles.drawnHeight(cameraPosition.X, cameraPosition.Z, now, cameraPosition))
+		Look.update(cameraPosition, Surface.drawnHeight(cameraPosition.X, cameraPosition.Z, now, cameraPosition))
 	UnderwaterFx.update(cameraPosition, Look.zone())
 
 	-- Water time covers the surface, splashes and ripples: the parts that differ by variant.
 	local started = os.clock()
 	if tier >= 0 then
-		SurfaceTiles.update(now, cameraPosition)
+		Surface.update(now, cameraPosition)
 	end
 	if splashesOn then
 		local sharks, count = StandIns.tracked()

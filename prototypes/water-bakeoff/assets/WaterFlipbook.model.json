@@ -1,0 +1,869 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "WaterTop01",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://74913143403909",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://140485531245754"
+      }
+    },
+    {
+      "name": "WaterUnder01",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://74913143403909",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop02",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://77315490578955",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://139238318894135"
+      }
+    },
+    {
+      "name": "WaterUnder02",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://77315490578955",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop03",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://98427309278362",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://134614112449379"
+      }
+    },
+    {
+      "name": "WaterUnder03",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://98427309278362",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop04",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://100275326894756",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://104085411536282"
+      }
+    },
+    {
+      "name": "WaterUnder04",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://100275326894756",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop05",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://96627858384071",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://97054123072385"
+      }
+    },
+    {
+      "name": "WaterUnder05",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://96627858384071",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop06",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://94171081409547",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://107356751678925"
+      }
+    },
+    {
+      "name": "WaterUnder06",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://94171081409547",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop07",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://114151176909077",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://136161831536671"
+      }
+    },
+    {
+      "name": "WaterUnder07",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://114151176909077",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop08",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://95073833323903",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://72617573096907"
+      }
+    },
+    {
+      "name": "WaterUnder08",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://95073833323903",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop09",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://123008916450842",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://108364425222757"
+      }
+    },
+    {
+      "name": "WaterUnder09",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://123008916450842",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop10",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://90484044796573",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://105389720793083"
+      }
+    },
+    {
+      "name": "WaterUnder10",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://90484044796573",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop11",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://116707710313163",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://139947590524735"
+      }
+    },
+    {
+      "name": "WaterUnder11",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://116707710313163",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop12",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://95811882191309",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://112513104097354"
+      }
+    },
+    {
+      "name": "WaterUnder12",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://95811882191309",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop13",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://140169500396646",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://93622114785809"
+      }
+    },
+    {
+      "name": "WaterUnder13",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://140169500396646",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop14",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://124933211844454",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://105301235530398"
+      }
+    },
+    {
+      "name": "WaterUnder14",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://124933211844454",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop15",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://134025149513836",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://101737753288718"
+      }
+    },
+    {
+      "name": "WaterUnder15",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://134025149513836",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop16",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://91108234610674",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://114591286287669"
+      }
+    },
+    {
+      "name": "WaterUnder16",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://91108234610674",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop17",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://134472346874796",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://97029543953824"
+      }
+    },
+    {
+      "name": "WaterUnder17",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://134472346874796",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop18",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://126511050982485",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://133597640412108"
+      }
+    },
+    {
+      "name": "WaterUnder18",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://126511050982485",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop19",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://88013382637985",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://92315067744777"
+      }
+    },
+    {
+      "name": "WaterUnder19",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://88013382637985",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop20",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://127589549087258",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://104558550673448"
+      }
+    },
+    {
+      "name": "WaterUnder20",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://127589549087258",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop21",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://136432649129607",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://70385937737646"
+      }
+    },
+    {
+      "name": "WaterUnder21",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://136432649129607",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop22",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://138401712187605",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://125347074260290"
+      }
+    },
+    {
+      "name": "WaterUnder22",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://138401712187605",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop23",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://85256627444200",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://132527550635747"
+      }
+    },
+    {
+      "name": "WaterUnder23",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://85256627444200",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop24",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://129519251661722",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://121012070975221"
+      }
+    },
+    {
+      "name": "WaterUnder24",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://129519251661722",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop25",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://73546926005861",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://116657173824503"
+      }
+    },
+    {
+      "name": "WaterUnder25",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://73546926005861",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop26",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://80785023012883",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://134482842339530"
+      }
+    },
+    {
+      "name": "WaterUnder26",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://80785023012883",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop27",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://138109068639529",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://95547632158491"
+      }
+    },
+    {
+      "name": "WaterUnder27",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://138109068639529",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop28",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://133260223022921",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://98757899317031"
+      }
+    },
+    {
+      "name": "WaterUnder28",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://133260223022921",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop29",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://83534473947189",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://100039804363414"
+      }
+    },
+    {
+      "name": "WaterUnder29",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://83534473947189",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop30",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://120223365247890",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://71122863614870"
+      }
+    },
+    {
+      "name": "WaterUnder30",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://120223365247890",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop31",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://101215991433437",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://136807065031826"
+      }
+    },
+    {
+      "name": "WaterUnder31",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://101215991433437",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    },
+    {
+      "name": "WaterTop32",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Salt",
+        "NormalMap": "rbxassetid://130106474156710",
+        "RoughnessMap": "rbxassetid://88688077844577",
+        "MetalnessMap": "rbxassetid://96802193152663",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32,
+        "ColorMap": "rbxassetid://109871133327376"
+      }
+    },
+    {
+      "name": "WaterUnder32",
+      "className": "MaterialVariant",
+      "properties": {
+        "BaseMaterial": "Pebble",
+        "NormalMap": "rbxassetid://130106474156710",
+        "RoughnessMap": "rbxassetid://105464862260400",
+        "MetalnessMap": "rbxassetid://131429920772589",
+        "EmissiveMaskContent": "rbxassetid://121238817631136",
+        "EmissiveStrength": 0,
+        "StudsPerTile": 32
+      }
+    }
+  ]
+}

@@ -7,22 +7,49 @@ local WaterConfig = {
 	SURFACE_MAX_OFFSET = 4,
 	SWELL_MAX_AMPLITUDE = 3,
 
-	TILE_SIZE = 128,
-	TILE_GRID = 5,
-	TILE_STUDS = 32,
+	-- The surface: one skinned PATCH_SIZE patch with bones BONE_SPACING apart, stepping with the
+	-- camera in whole FLIPBOOK_STUDS, framed by plain parts out to WATER_EXTENT from it. The patch
+	-- must reach past SWELL_ZERO_RADIUS from a camera up to half a step off its centre.
+	PATCH_SIZE = 192,
 	BONE_SPACING = 16,
-	BONES_PER_SIDE = 9,
-	DRIFT_X = 1.5,
-	DRIFT_Z = 0.7,
+	WATER_EXTENT = 1344,
+	-- The ripples are a loop of FLIPBOOK_FRAMES normal-map frames that repeat every FLIPBOOK_STUDS,
+	-- played at FLIPBOOK_HZ per water tier (0, 1, 2), so the loop takes 2 seconds as Terrain
+	-- water's does. Tops and undersides use the two FLIPBOOK_*_MATERIAL materials; nothing else in
+	-- the game may use them.
+	FLIPBOOK_FRAMES = 32,
+	FLIPBOOK_HZ = { 16, 16, 16 },
+	FLIPBOOK_STUDS = 32,
+	FLIPBOOK_TOP_MATERIAL = Enum.Material.Salt,
+	FLIPBOOK_UNDER_MATERIAL = Enum.Material.Pebble,
+	FLIPBOOK_TOP_PREFIX = "WaterTop",
+	FLIPBOOK_UNDER_PREFIX = "WaterUnder",
+
+	-- See-through like Terrain water. Opaque sheets DEPTH_SHEET_DEPTH studs down stand in for
+	-- Terrain water's fade with depth, and show only while the camera is above water. From
+	-- below, the sky is so much brighter than the water that the underside lets less through.
+	SURFACE_TRANSPARENCY = 0.5,
+	UNDERSIDE_TRANSPARENCY = 0.15,
+	DEPTH_SHEET_DEPTH = 28,
+	DEPTH_SHEET_COLOUR = Color3.fromRGB(50, 92, 128),
+	-- The top's colour map darkens the part colour by 0.8–1 (0.83 on average) to draw the ripples
+	-- where the lowest graphics level drops the normal map, so TOP_COLOUR is that much brighter
+	-- than the water should look. A downward face gets only ambient light, so the underside's
+	-- brightness comes mostly from glow.
+	TOP_COLOUR = Color3.fromRGB(67, 154, 248),
+	TOP_GLOW = 0,
+	TOP_GLOW_TINT = Color3.fromRGB(120, 180, 230),
+	UNDERSIDE_COLOUR = Color3.fromRGB(60, 120, 180),
+	UNDERSIDE_GLOW = 0.25,
+	UNDERSIDE_GLOW_TINT = Color3.fromRGB(120, 180, 225),
 
 	SWELL_FULL_RADIUS = 40,
 	SWELL_ZERO_RADIUS = 72,
 	-- The fog distance: deeper than this below sea level, nobody can see the surface.
 	HIDE_DEPTH = 160,
 
-	-- Swell waves, one entry per wave. Wavelengths don't divide the 128-stud tile, so the swell
-	-- never lines up with the tile lattice; all stay at least 4 × BONE_SPACING. The speeds are
-	-- slower than deep-water physics on purpose: a heavy, calm swell.
+	-- Swell waves, one entry per wave, all at least 4 × BONE_SPACING long so the bones can draw
+	-- them. The speeds are slower than deep-water physics on purpose: a heavy, calm swell.
 	WAVE_AMPLITUDE = { 1.2, 0.6, 0.3 },
 	WAVE_LENGTH = { 131, 89, 67 },
 	WAVE_SPEED = { 12, 9, 7 },

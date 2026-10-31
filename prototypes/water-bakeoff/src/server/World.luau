@@ -12,7 +12,7 @@ local BakeoffConfig = require(Shared:WaitForChild("Bakeoff"):WaitForChild("Bakeo
 local SAND = Color3.fromRGB(196, 178, 128)
 local ROCK = Color3.fromRGB(96, 98, 104)
 local WOOD = Color3.fromRGB(124, 92, 62)
-local TEMPLATE_NAME = "WaterTile"
+local TEMPLATE_NAME = "WaterPatch"
 
 local World = {}
 
@@ -108,7 +108,7 @@ function World.build()
 	block(folder, "SeaStack", Vector3.new(22, 240, 22), CFrame.new(-40, -45, -190), Enum.Material.Slate, ROCK)
 end
 
--- Studio's 3D Importer puts the tile in Workspace; clients need it in ReplicatedStorage, which
+-- Studio's 3D Importer puts the patch in Workspace; clients need it in ReplicatedStorage, which
 -- isn't streamed.
 function World.adoptTileTemplate(): string
 	local assets = ReplicatedStorage:FindFirstChild("BakeoffAssets")

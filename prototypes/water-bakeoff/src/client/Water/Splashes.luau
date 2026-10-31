@@ -10,7 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local WaterConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Water"):WaitForChild("WaterConfig"))
 local Ripples = require(script.Parent.Ripples)
-local SurfaceTiles = require(script.Parent.SurfaceTiles)
+local Surface = require(script.Parent.Surface)
 
 local SEA = WaterConfig.SEA_LEVEL_Y
 local CHECK_INTERVAL = 1 / WaterConfig.SPLASH_CHECK_HZ
@@ -300,7 +300,7 @@ end
 function Splashes.splash(position: Vector3, strength: number, downward: boolean, now: number, cameraPosition: Vector3)
 	local rig = takeRig(now)
 	local bucket = if strength < 0.34 then 1 elseif strength < 0.67 then 2 else 3
-	local surface = SurfaceTiles.drawnHeight(position.X, position.Z, now, cameraPosition)
+	local surface = Surface.drawnHeight(position.X, position.Z, now, cameraPosition)
 	rig.attachment.WorldPosition = Vector3.new(position.X, surface + 0.15, position.Z)
 	rig.core.Size = coreSizes[bucket]
 	rig.droplets.Speed = dropletSpeeds[bucket]
@@ -340,7 +340,7 @@ local function updateWake(tracker: Tracker, position: Vector3, dt: number, now: 
 	end
 	local sideX = -dz / moved
 	local sideZ = dx / moved
-	local surface = SurfaceTiles.drawnHeight(position.X, position.Z, now, cameraPosition) + 0.12
+	local surface = Surface.drawnHeight(position.X, position.Z, now, cameraPosition) + 0.12
 	local outer = WaterConfig.WAKE_OUTER_HALF_WIDTH
 	local inner = WaterConfig.WAKE_INNER_HALF_WIDTH
 	tracker.outer0.WorldPosition = Vector3.new(position.X + sideX * outer, surface, position.Z + sideZ * outer)
