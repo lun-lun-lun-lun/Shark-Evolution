@@ -32,6 +32,11 @@ local sprayAt: Attachment
 local spray: ParticleEmitter
 local timer = 0
 local random = Random.new(11)
+-- Spray waiting for a frame of its own: an emitter emits where its attachment is at its next
+-- particle update, so two crests breaking in one frame would both throw spray from the second.
+local WAITING_MOST = 4
+local waiting: { Vector3 } = table.create(WAITING_MOST)
+local sprayedAt = -math.huge
 
 local Whitecaps = {}
 
@@ -86,13 +91,29 @@ function Whitecaps.init()
 	spray.Parent = sprayAt
 end
 
+local function throwSpray(at: Vector3, now: number)
+	sprayAt.WorldPosition = at
+	spray:Emit(2)
+	sprayedAt = now
+end
+
 local function breakCrest(x: number, z: number, surface: number, crest: number, now: number)
 	Foam.spawn(x, z, "crest", crest, now)
-	sprayAt.WorldPosition = Vector3.new(x, surface + 0.6, z)
-	spray:Emit(2)
+	local at = Vector3.new(x, surface + 0.6, z)
+	if now > sprayedAt then
+		throwSpray(at, now)
+	elseif #waiting < WAITING_MOST then
+		table.insert(waiting, at)
+	end
 end
 
 function Whitecaps.update(dt: number, now: number, cameraCFrame: CFrame)
+	if #waiting > 0 and now > sprayedAt then
+		local at = table.remove(waiting, 1)
+		if at then
+			throwSpray(at, now)
+		end
+	end
 	local position = cameraCFrame.Position
 	if not Surface.hasSwell() or Surface.currentTier() < 1 or position.Y < SEA then
 		timer = 0
@@ -118,6 +139,7 @@ end
 
 function Whitecaps.reset()
 	timer = 0
+	table.clear(waiting)
 	spray:Clear()
 end
 
