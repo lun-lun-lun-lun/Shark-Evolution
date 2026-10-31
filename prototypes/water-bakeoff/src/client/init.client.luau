@@ -19,8 +19,10 @@ local Hud = require(script.Bakeoff.Hud)
 local Metrics = require(script.Bakeoff.Metrics)
 local StandIns = require(script.Bakeoff.StandIns)
 local Flipbook = require(script.Water.Flipbook)
+local Foam = require(script.Water.Foam)
 local Look = require(script.Water.Look)
 local Ripples = require(script.Water.Ripples)
+local Shore = require(script.Water.Shore)
 local Splashes = require(script.Water.Splashes)
 local Surface = require(script.Water.Surface)
 local UnderwaterFx = require(script.Water.UnderwaterFx)
@@ -30,7 +32,7 @@ local VARIANT_TIER: { [string]: number } = { M0 = 0, M1 = 1, M2 = 2 }
 -- Legs whose sharks swim just under the surface ride the swell, as a shark at the surface would.
 -- Cameras near the surface ride it too, so they stay on their side of the water: a crest of the
 -- bigger swell swamped the above-water camera at 9 studs (2026-10-30).
-local RIDE_SHARK: { [string]: boolean } = { skim = true, above = true, boost = true }
+local RIDE_SHARK: { [string]: boolean } = { skim = true, above = true, boost = true, foam = true }
 local RIDE_CAMERA: { [string]: boolean } = { skim = true, boost = true, above = true, watch = true }
 
 local camera = Workspace.CurrentCamera
@@ -69,6 +71,8 @@ local assets = ReplicatedStorage:WaitForChild("BakeoffAssets", 15)
 Flipbook.init()
 Surface.init(if assets then assets:FindFirstChild("WaterPatch") else nil)
 Splashes.init()
+Foam.init()
+Shore.init()
 Whitecaps.init()
 StandIns.init()
 Look.init()
@@ -87,6 +91,7 @@ local splashesOn = false
 local function enterVariant(variant: string)
 	Surface.stop()
 	Splashes.reset()
+	Foam.reset()
 	Whitecaps.reset()
 	Ripples.clear()
 	currentVariant = variant
@@ -98,6 +103,10 @@ local function enterVariant(variant: string)
 	Splashes.setRipples(tier >= 2)
 	Look.setMode(if variant == "T" then "terrain" else "fake")
 	UnderwaterFx.setWindow(tier >= 0)
+	-- Terrain water has no tier; its splashes get tier 1's foam.
+	Foam.setTier(if tier >= 0 then tier else 1)
+	-- Shore foam costs a draw call per segment, so it starts at tier 1, as whitecaps do.
+	Shore.setEnabled(tier >= 1)
 end
 
 local function enterSegment(segment: Schedule.Segment)
@@ -112,7 +121,7 @@ local function enterSegment(segment: Schedule.Segment)
 		)
 		Hud.setStatus("intro")
 	elseif segment.kind == "gap" then
-		Hud.showCard(segment.label, "Next: the same six-leg route as every other variant.", false)
+		Hud.showCard(segment.label, "Next: the same route as every other variant.", false)
 		Hud.setStatus(segment.variant .. " · getting ready")
 	elseif segment.kind == "leg" then
 		Hud.hideCard()
@@ -177,6 +186,8 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 		Whitecaps.update(dt, now, camera.CFrame)
 	end
+	Foam.update(dt, now, cameraPosition)
+	Shore.update(now, cameraPosition, surfaceY)
 	Ripples.prune(now)
 	local waterMs = (os.clock() - started) * 1000
 

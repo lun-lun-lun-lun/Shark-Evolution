@@ -10,9 +10,9 @@ patches, not round bubbles; a fin cutting the surface leaves a crisp V of light-
 ridges; a breach throws up a skirt of streaky spray with droplets at the tips.
 
   FxBubble     a bubble: thin bright rim, faint body and a highlight
-  FxFoam       a patch of marbled foam with a ragged edge
-  FxFoamRing   a ring of marbled foam, for the ring a splash leaves
-  FxFoamStrip  white water across a strip, densest in the middle, for a fast wake
+  FxFoamAge    a 4 × 4 flipbook of a foam patch ageing from dense churn to lace to islands
+  FxFoamRing   a ring of lacy foam, for the ring a splash leaves
+  FxFoamStrip  white water across a strip, dense in the middle and lacy at the edges
   FxWakeV      the V of ridges behind a fin: bright lines along both edges
   FxSheet      a fan of spray streaks rising from a white base, for the skirt of a breach
   FxSpray      a cluster of droplets with a little mist
@@ -20,16 +20,20 @@ ridges; a breach throws up a skirt of streaky spray with droplets at the tips.
   FxRay        a curtain of thin shafts of light, for Beams
   FxWindow     Snell's window: a bright disc with a wavy edge, for a Beam laid flat
   FxGlow       the sun from under water: a bright core in a soft halo
+  FxSoft       a soft round blob, for the turquoise glow under fresh foam
+  FxShore      the swash on a beach: a bubbly front edge, dense foam, then lace
 
 Every texture is white; the effects colour them. A Trail's or Beam's texture runs along its
 length down the image (y) and across its width along x (Studio, 2026-10-31), so the strip, V
 and ray textures have their length down the image and tile along it. They were drawn with their
 length along x until then, which turned them sideways: the rays showed as hard-edged planks.
-A fixed seed means rerunning writes the same images.
+Each texture draws from its own seed, taken from its name, so rerunning writes the same images
+and changing one texture leaves the others alone.
 
 Usage: python tools/make_fx_textures.py
 """
 
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -39,6 +43,7 @@ from make_flipbook import pack, sample
 from make_tile import GlbBuilder
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "assets"
+# Reseeded for each texture by make_all().
 RNG = np.random.default_rng(2027)
 
 
@@ -89,14 +94,6 @@ def marble(size: int) -> np.ndarray:
     return np.clip(np.maximum(0.95 * veins, 0.9 * dense), 0, 1)
 
 
-def ragged_disc(size: int, radius: float, softness: float) -> np.ndarray:
-    """A soft round mask whose edge wanders, as a foam patch's does."""
-    x, y = grid(size, size)
-    wobble = (noise(size, 3) - 0.5) * 0.5
-    r = np.hypot(x, y) / (radius * (1 + wobble))
-    return smoothstep(1.0, 1.0 - softness, r)
-
-
 def bubble(size: int = 128) -> Image.Image:
     x, y = grid(size, size)
     r = np.hypot(x, y) / 0.9
@@ -109,24 +106,26 @@ def bubble(size: int = 128) -> Image.Image:
     return white(alpha, shade)
 
 
-def foam(size: int = 256) -> Image.Image:
-    return white(marble(size) * ragged_disc(size, 0.8, 0.45))
-
-
 def foam_ring(size: int = 256) -> Image.Image:
+    """The ring of foam a splash leaves: a band of lace, densest where the crown fell, with a
+    wandering edge."""
+    layers = foam_layers(size, 22, 22)
     x, y = grid(size, size)
-    r = np.hypot(x, y) * (1 + (noise(size, 4) - 0.5) * 0.25)
-    band = np.exp(-(((r - 0.7) / 0.14) ** 2))
-    return white(marble(size) * band)
+    r = np.hypot(x, y) * (1 + (layers["patches"] - 0.5) * 0.25)
+    band = np.exp(-(((r - 0.68) / 0.15) ** 2))
+    alpha, shade = foam_at(layers, 0.35, np.clip(band * (0.5 + 0.6 * layers["patches"]), 0, 1))
+    return white(alpha * smoothstep(0.08, 0.3, band), shade)
 
 
 def foam_strip(size: int = 256) -> Image.Image:
-    """Across the strip (x) the white water is densest in the middle, where the wake churns,
-    and thins to lace towards the edges. Along it (y) it tiles."""
+    """White water behind a fast shark, for a Trail: across the strip (x) a dense churn in the
+    middle that opens to lace and islands towards the edges, as in a ship's wake, with holes drawn
+    out along it. Tiles along it (y)."""
+    layers = foam_layers(size, 26, 14)
     x, _ = grid(size, size)
-    across = np.exp(-((x / 0.5) ** 2)) * smoothstep(1.0, 0.8, np.abs(x))
-    density = marble(size)
-    return white(np.clip(density * (0.35 + 0.9 * across), 0, 1) * smoothstep(1.0, 0.85, np.abs(x)))
+    density = np.clip(smoothstep(1.0, 0.1, np.abs(x)) * (0.5 + 0.6 * layers["patches"]), 0, 1)
+    alpha, shade = foam_at(layers, 0.2, density)
+    return white(alpha * smoothstep(1.0, 0.8, np.abs(x)), shade)
 
 
 def wake_v(width: int = 128, length: int = 256) -> Image.Image:
@@ -244,9 +243,117 @@ def glow(size: int = 128) -> Image.Image:
     return white(np.clip(core + halo, 0, 1) * smoothstep(1.0, 0.8, r))
 
 
+def cells(size: int, across: int, down: int, warp_u: np.ndarray, warp_v: np.ndarray, warp: float) -> tuple:
+    """For each pixel, the distance (in cells) to the nearest of one jittered point per cell, and a
+    random 0..1 value belonging to that point. The grid is bent by the warp fields, so cells come out
+    irregular rather than round. Tiles in both directions, as long as the warp fields do."""
+    jitter_x = RNG.uniform(0.1, 0.9, (down, across))
+    jitter_y = RNG.uniform(0.1, 0.9, (down, across))
+    value = RNG.random((down, across))
+    u, v = np.meshgrid((np.arange(size) + 0.5) / size * across, (np.arange(size) + 0.5) / size * down)
+    u = u + warp * (warp_u - 0.5) * across / 6
+    v = v + warp * (warp_v - 0.5) * down / 6
+    cu = np.floor(u).astype(int)
+    cv = np.floor(v).astype(int)
+    nearest = np.full(u.shape, np.inf)
+    owner = np.zeros(u.shape)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            nx, ny = cu + dx, cv + dy
+            wx, wy = nx % across, ny % down
+            d = np.hypot(u - (nx + jitter_x[wy, wx]), v - (ny + jitter_y[wy, wx]))
+            closer = d < nearest
+            nearest = np.where(closer, d, nearest)
+            owner = np.where(closer, value[wy, wx], owner)
+    return nearest, owner
+
+
+def foam_layers(size: int, across: int = 12, down: int = 22) -> dict:
+    """What a foam texture is built from, all tiling: irregular holes (`across` × `down` of them,
+    so fewer across draws them out along x, as wind draws foam into streaks), fine specks, a little
+    grain for bubbly edges, cloudy shading and broad patchiness."""
+    warp_u = noise(size, 5)
+    warp_v = noise(size, 5)
+    return {
+        "holes": cells(size, across, down, warp_u, warp_v, 1.8),
+        "specks": cells(size, 40, 40, warp_v, warp_u, 0.5)[0],
+        "grain": noise(size, 48),
+        "cloud": 0.5 * noise(size, 6) + 0.3 * noise(size, 14) + 0.2 * noise(size, 30),
+        "patches": 0.6 * noise(size, 5) + 0.4 * noise(size, 11),
+    }
+
+
+def foam_at(layers: dict, age: float, density: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Foam `age` of the way through its life (0 fresh, 1 gone) where `density` (0..1) says how thick
+    it was laid. Fresh foam is a cloudy white churn with a few small holes; the holes grow, so it
+    opens to streaky lace and breaks into islands, thin parts first, as real foam does over
+    1.5–5 s (drone footage and the motion brief, 2026-10-31)."""
+    nearest, owner = layers["holes"]
+    grain = layers["grain"] - 0.5
+    radius = (0.24 + 0.36 * age) * (1.6 - density) * (0.6 + 0.8 * owner)
+    # Fresh churn is cloudy, its holes soft veils where the water shows through; the edges sharpen
+    # as it ages into crisp lace and islands (photos of wakes and breaking waves, 2026-10-31). Up
+    # close in Studio, fresher foam that was nearly solid read as a flat white blanket.
+    soft = 0.1 - 0.06 * age
+    lace = smoothstep(radius - soft, radius + soft, nearest + 0.1 * grain)
+    specks = smoothstep(0.16 + 0.12 * age, 0.24 + 0.12 * age, layers["specks"] + 0.08 * grain)
+    lace = lace * (1 - (1 - specks) * smoothstep(0.75, 0.3, density))
+    # Thin fresh foam is a translucent veil over the water, and all of it has a fine grain.
+    veil = 1 - 0.45 * (1 - age) * smoothstep(0.7, 0.2, density)
+    keep = smoothstep(0.12 + 0.5 * age, 0.2 + 0.5 * age, density + 0.12 * grain)
+    alpha = lace * veil * (0.86 + 0.28 * grain) * keep
+    return np.clip(alpha, 0, 1), 0.68 + 0.32 * layers["cloud"]
+
+
+def foam_age(frame: int = 256, grid_size: int = 4) -> Image.Image:
+    """A 4 × 4 flipbook of one foam patch ageing, for a ParticleEmitter playing it once over each
+    particle's life (FlipbookMode OneShot): a dense patch with a firm leading edge (+x) and a
+    ragged tail, opening to lace and islands and fading. Frames run left to right, top to bottom."""
+    layers = foam_layers(frame)
+    x, y = grid(frame, frame)
+    angle = np.arctan2(y, x)
+    wobble = 1 + 0.16 * np.sin(3 * angle + 0.7) + 0.08 * np.sin(5 * angle + 2.3) + 0.05 * np.sin(9 * angle + 1.1)
+    r = np.hypot(x / 0.72, y / 0.5) / wobble
+    lead = smoothstep(0.0, 0.5, x)
+    envelope = smoothstep(0.95, 0.95 - (0.1 - 0.06 * lead) - 0.35 * (1 - lead), r)
+    density = np.clip(envelope * (0.35 + 0.65 * layers["patches"]), 0, 1)
+    count = grid_size * grid_size
+    alpha = np.zeros((frame * grid_size, frame * grid_size))
+    shade = np.ones_like(alpha)
+    for index in range(count):
+        age = index / (count - 1)
+        a, s = foam_at(layers, age, density)
+        row, column = divmod(index, grid_size)
+        rows = slice(row * frame, (row + 1) * frame)
+        columns = slice(column * frame, (column + 1) * frame)
+        alpha[rows, columns] = a * smoothstep(1.0, 0.75, age)
+        shade[rows, columns] = s
+    return white(alpha, shade)
+
+
+def soft(size: int = 128) -> Image.Image:
+    """A soft round blob: the turquoise glow of bubbles pushed under fresh foam."""
+    x, y = grid(size, size)
+    r = np.hypot(x, y)
+    return white(np.exp(-((r / 0.5) ** 2)) * smoothstep(1.0, 0.85, r))
+
+
+def shore(width: int = 128, length: int = 256) -> Image.Image:
+    """The swash on a beach, for a Beam laid flat along the waterline: across the band (x) a bright,
+    bubbly front edge where the water runs up the sand (+x), dense foam behind it, thinning to lace
+    and nothing out to sea (-x). Tiles along the band (y), with its holes drawn out along it."""
+    layers = foam_layers(length, 24, 12)
+    x, _ = grid(length, length)
+    density = np.clip(smoothstep(-0.85, 0.55, x) * (0.55 + 0.5 * layers["patches"]), 0, 1)
+    alpha, shade = foam_at(layers, 0.3, density)
+    rim = np.exp(-(((x - 0.8) / 0.05) ** 2)) * (0.7 + 0.3 * layers["cloud"])
+    alpha = np.maximum(alpha * smoothstep(-0.95, -0.4, x), rim) * smoothstep(1.0, 0.9, x)
+    return white(alpha, np.maximum(shade, rim)).resize((width, length), Image.LANCZOS)
+
+
 TEXTURES = {
     "FxBubble": bubble,
-    "FxFoam": foam,
+    "FxFoamAge": foam_age,
     "FxFoamRing": foam_ring,
     "FxFoamStrip": foam_strip,
     "FxWakeV": wake_v,
@@ -256,7 +363,19 @@ TEXTURES = {
     "FxRay": ray,
     "FxWindow": window,
     "FxGlow": glow,
+    "FxSoft": soft,
+    "FxShore": shore,
 }
+
+
+def make_all() -> dict[str, Image.Image]:
+    """Every texture, each from its own random numbers, so changing one leaves the rest alone."""
+    global RNG
+    images = {}
+    for name, make in TEXTURES.items():
+        RNG = np.random.default_rng(zlib.crc32(name.encode()))
+        images[name] = make()
+    return images
 
 
 def preview(images: dict[str, Image.Image]) -> Image.Image:
@@ -271,7 +390,7 @@ def preview(images: dict[str, Image.Image]) -> Image.Image:
 
 if __name__ == "__main__":
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    images = {name: make() for name, make in TEXTURES.items()}
+    images = make_all()
     glb = GlbBuilder()
     entries = []
     for name, image in images.items():

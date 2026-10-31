@@ -430,18 +430,24 @@ end
 -- as the spec says for the camera-crossing test. The bones are drawn shifted towards the crests,
 -- so the sea's point that ends up over (x, z) is found by undoing the shift once.
 function Surface.drawnHeight(x: number, z: number, now: number, cameraPosition: Vector3): number
+	return (Surface.drawnSurface(x, z, now, cameraPosition))
+end
+
+-- The drawn surface at (x, z): its height, as drawnHeight gives it, and its slope along x and z,
+-- for things laid flat on it such as foam.
+function Surface.drawnSurface(x: number, z: number, now: number, cameraPosition: Vector3): (number, number, number)
 	if not running or boneCount == 0 then
-		return SEA
+		return SEA, 0, 0
 	end
 	local dx = x - cameraPosition.X
 	local dz = z - cameraPosition.Z
 	local f = fade(math.sqrt(dx * dx + dz * dz))
 	if f <= 0 then
-		return SEA
+		return SEA, 0, 0
 	end
 	local _, _, _, shiftX, shiftZ = Swell.sample(x, z, now)
-	local height = Swell.sample(x - f * shiftX, z - f * shiftZ, now)
-	return SEA + math.clamp(f * height, -MAX_OFFSET, MAX_OFFSET)
+	local height, slopeX, slopeZ = Swell.sample(x - f * shiftX, z - f * shiftZ, now)
+	return SEA + math.clamp(f * height, -MAX_OFFSET, MAX_OFFSET), f * slopeX, f * slopeZ
 end
 
 -- Whether the surface is drawn with a swell: at every tier, given the patch template.

@@ -34,6 +34,7 @@ local BakeoffConfig = {
 		{ name = "watch", seconds = 12, label = "Breaches watched from above" },
 		{ name = "follow", seconds = 10, label = "Following a breach through the surface" },
 		{ name = "above", seconds = 10, label = "Above water, towards the sun" },
+		{ name = "foam", seconds = 12, label = "Foam: whitecaps, the island's shore and a fast wake" },
 		{ name = "boost", seconds = 16, label = "Boost run near the surface" },
 	} :: { Leg },
 

@@ -62,12 +62,37 @@ local WaterConfig = {
 	WAVE_DIR_Z = { 0, 0.6, -0.866, 0.954 },
 	WAVE_PHASE = { 0, 2.1, 4.2, 1.3 },
 	WAVE_STEEPNESS = { 0.35, 0.25, 0.15, 0.12 },
-	-- Whitecaps: where the waves add up past this share of their summed amplitude, a crest breaks
-	-- into foam and spray blown along the first wave's direction. WHITECAP_HZ random points a
-	-- second are tested, out to WHITECAP_RADIUS ahead of a camera above water.
-	WHITECAP_THRESHOLD = 0.62,
-	WHITECAP_HZ = 20,
+	-- Whitecaps: WHITECAP_HZ random points a second, out to WHITECAP_RADIUS ahead of a camera above
+	-- water, each break with a chance of WHITECAP_CHANCE × c², where c runs from 0 in a deep trough
+	-- to 1 on a crest 0.6 of the summed amplitudes high (the sea's own height, Swell.height). That
+	-- gives about 1.9 whitecaps a second in view, 60% of them on crests.
+	WHITECAP_CHANCE = 0.18,
+	WHITECAP_HZ = 40,
 	WHITECAP_RADIUS = 150,
+
+	-- Foam that rides the swell (whitecaps and splashes): FOAM_ANCHORS anchors at water tiers 0, 1
+	-- and 2, each laying a few patches FOAM_LIFT over the drawn surface that drift downwind at
+	-- FOAM_DRIFT studs a second, at tier 2 over a turquoise glow FOAM_GLOW_DEPTH under the surface.
+	-- FOAM_ZOFFSET draws the patches in front of the half see-through surface they lie on.
+	FOAM_ANCHORS = { 8, 24, 36 },
+	FOAM_LIFT = 0.3,
+	FOAM_DRIFT = 0.6,
+	FOAM_GLOW_DEPTH = 1.2,
+	FOAM_ZOFFSET = 2,
+	-- A little under white, so sunlit foam keeps its shading instead of clipping to flat white.
+	FOAM_COLOUR = Color3.fromRGB(236, 244, 247),
+	FOAM_GLOW_COLOUR = Color3.fromRGB(95, 215, 205),
+	-- Foam where the water meets something: a swash line SHORE_WIDTH studs wide around an island's
+	-- waterline in SHORE_SEGMENTS flat Beams, its lace repeating every SHORE_TILE studs, and a ring
+	-- around each sea stack and post. Drawn while the camera is above water within SHORE_RANGE.
+	-- A crest more than SURF_HEIGHT over sea level reaching the shore breaks into surf, at most
+	-- SURF_RATE foam patches a second per island.
+	SHORE_SEGMENTS = 24,
+	SHORE_WIDTH = 16,
+	SHORE_TILE = 24,
+	SHORE_RANGE = 320,
+	SURF_HEIGHT = 2,
+	SURF_RATE = 1.2,
 
 	CROSSING_HYSTERESIS = 0.5,
 	SPLASH_MIN_SPEED = 8,
@@ -78,7 +103,6 @@ local WaterConfig = {
 	-- Probes along the body (snout, middle, tail), as fractions of half the body length. A long
 	-- shark re-entering throws a run of splashes; the probes share one splash's particle budget.
 	SPLASH_PROBES = { 0.8, 0, -0.8 },
-	SPLASH_FOAM_LIFETIME = 4,
 	-- Wakes, for a shark within WAKE_DEPTH of the surface. From WAKE_MIN_SPEED a fin leaves a V of
 	-- ridges that opens to WAKE_V_HALF_WIDTH; from WAKE_FOAM_SPEED the wake turns white, with a
 	-- foam strip, foam patches every WAKE_FOAM_SPACING studs and spray off the bow.

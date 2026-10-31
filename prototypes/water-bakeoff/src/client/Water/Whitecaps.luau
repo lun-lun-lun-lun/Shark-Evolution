@@ -1,8 +1,12 @@
 --!strict
 -- Spec: wiki/systems/water.md (Whitecaps)
--- Where the swell's waves add up to a tall crest, the crest breaks: a line of foam along it and
--- spray blown off downwind. Water tiers 1 and 2 only. A few random points a second are tested ahead of a camera above water,
--- so whitecaps come and go on the crests in view. Costs a few swell samples a frame.
+-- Whitecaps: a breaking crest leaves a patch of foam that rides the swell and ages to lace
+-- behind it (Foam), and throws spray off downwind. Water tiers 1 and 2 only. WHITECAP_HZ random
+-- points a second ahead of a camera above water may break, with a chance that rises steeply from
+-- the troughs to the crests: whitecaps come from short wind waves breaking all over a rough sea,
+-- most often where the swell lifts and steepens them. Breaking only where the swell's four waves
+-- added up past a height left long stretches with none, as such tall crests come in groups
+-- (Studio, 2026-10-31). Costs a few swell samples a frame.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -10,24 +14,21 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WaterConfig = require(Shared:WaitForChild("Water"):WaitForChild("WaterConfig"))
 local Swell = require(Shared.Water.Swell)
+local Foam = require(script.Parent.Foam)
 local FxTextures = require(script.Parent.FxTextures)
 local Surface = require(script.Parent.Surface)
 
 local SEA = WaterConfig.SEA_LEVEL_Y
-local THRESHOLD = WaterConfig.WHITECAP_THRESHOLD * Swell.amplitudeSum()
+local SUM = Swell.amplitudeSum()
+local CHANCE = WaterConfig.WHITECAP_CHANCE
 local INTERVAL = 1 / WaterConfig.WHITECAP_HZ
 local RADIUS = WaterConfig.WHITECAP_RADIUS
 local NEAR = 15
--- The wind blows along the first wave, so crests run across it.
+-- The wind blows along the first wave, which carries the spray.
 local WIND = Vector3.new(WaterConfig.WAVE_DIR_X[1], 0, WaterConfig.WAVE_DIR_Z[1]).Unit
-local ALONG_CREST = Vector3.new(-WIND.Z, 0, WIND.X)
-local FOAM_PER_CREST = 3
-local CREST_SPREAD = 8
 
 local holder: Part
-local foamAt: Attachment
 local sprayAt: Attachment
-local foam: ParticleEmitter
 local spray: ParticleEmitter
 local timer = 0
 local random = Random.new(11)
@@ -62,24 +63,6 @@ function Whitecaps.init()
 	holder.CFrame = CFrame.identity
 	holder.Parent = Workspace
 
-	foamAt = newAttachment("WhitecapFoam")
-	foam = Instance.new("ParticleEmitter")
-	foam.Texture = FxTextures.FxFoam
-	foam.Rate = 0
-	foam.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-	foam.SpreadAngle = Vector2.zero
-	foam.Lifetime = NumberRange.new(2, 3)
-	foam.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 4, 1),
-		NumberSequenceKeypoint.new(1, 10, 2),
-	})
-	foam.Transparency = fadeSequence(0.15, 0.45)
-	foam.Rotation = NumberRange.new(0, 360)
-	foam.RotSpeed = NumberRange.new(-5, 5)
-	foam.LightInfluence = 1
-	foam.LockedToPart = false
-	foam.Parent = foamAt
-
 	-- Spray torn off the crest and blown downwind.
 	sprayAt = newAttachment("WhitecapSpray")
 	spray = Instance.new("ParticleEmitter")
@@ -103,18 +86,9 @@ function Whitecaps.init()
 	spray.Parent = sprayAt
 end
 
-local function breakCrest(x: number, z: number, surface: number, now: number, cameraPosition: Vector3)
-	local crest = Vector3.new(x, surface, z)
-	for _ = 1, FOAM_PER_CREST do
-		local at = crest
-			+ ALONG_CREST * random:NextNumber(-CREST_SPREAD, CREST_SPREAD)
-			+ WIND * random:NextNumber(-2, 2)
-		local height = Surface.drawnHeight(at.X, at.Z, now, cameraPosition)
-		foamAt.WorldPosition = Vector3.new(at.X, height + 0.2, at.Z)
-		Surface.ride(foam, at.X, at.Z, now, cameraPosition)
-		foam:Emit(1)
-	end
-	sprayAt.WorldPosition = crest + Vector3.new(0, 0.6, 0)
+local function breakCrest(x: number, z: number, surface: number, crest: number, now: number)
+	Foam.spawn(x, z, "crest", crest, now)
+	sprayAt.WorldPosition = Vector3.new(x, surface + 0.6, z)
 	spray:Emit(2)
 end
 
@@ -133,16 +107,17 @@ function Whitecaps.update(dt: number, now: number, cameraCFrame: CFrame)
 		local radius = random:NextNumber(NEAR, RADIUS)
 		local x = position.X + radius * math.cos(angle)
 		local z = position.Z + radius * math.sin(angle)
-		local surface = Surface.drawnHeight(x, z, now, position)
-		if surface - SEA >= THRESHOLD then
-			breakCrest(x, z, surface, now, position)
+		-- How high on the swell the point is, from 0 in a deep trough to 1 on a tall crest, by the
+		-- sea's own height: the drawn one flattens the swell with distance.
+		local crest = math.clamp((Swell.height(x, z, now) / SUM + 0.6) / 1.2, 0, 1)
+		if random:NextNumber() < CHANCE * crest * crest then
+			breakCrest(x, z, Surface.drawnHeight(x, z, now, position), crest, now)
 		end
 	end
 end
 
 function Whitecaps.reset()
 	timer = 0
-	foam:Clear()
 	spray:Clear()
 end
 

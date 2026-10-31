@@ -11,7 +11,7 @@ last_verified: n/a (no code yet)
 
 ## Summary
 
-There is no Terrain water ([D8](../decisions.md#d8-world-rendering)), so each client draws the sea surface itself: one skinned swell patch around the camera, framed by plain parts out to the haze, with one look from above and another from below, a swell of peaked, surfer-sized waves moved by bones, whitecaps on the tallest crests, and splashes, wakes and bubbles made from pooled particles and shaped after real footage. The look copies Roblox Terrain water, matched against it in the bake-off. Its ripples work the way Terrain water's do, as a loop of normal-map frames, played by switching each part's material variant. The surface is half see-through from above, so players see fish and sharks under it, and opaque from below, where sun rays, Snell's window and a glow for the sun are drawn under it. Gameplay follows the swell ([D15](../decisions.md#d15-gameplay-follows-the-swell)): the sea surface is the swell's height, from one pure function that every client and the server compute from server time. Everything else is client-side decoration, so water sends nothing over the network. Water tiers scale the effects to the phone. Each ripple frame also has a colour map, so the ripples hold at the lowest graphics level, where Roblox drops normal maps; the evidence for baking is in the [water research report](../../reports/Game%20water%20visuals%20and%20techniques.md). The developer chose this mesh water over Terrain water after the bake-off's sixth round (2026-10-31), so D8 stands. Everything here beyond D8 is still a proposal; the bake-off's phone runs will set the water tiers.
+There is no Terrain water ([D8](../decisions.md#d8-world-rendering)), so each client draws the sea surface itself: one skinned swell patch around the camera, framed by plain parts out to the haze, with one look from above and another from below, a swell of peaked, surfer-sized waves moved by bones, whitecaps breaking on the crests, foam that rides the swell and ages from dense churn to lace and islands, foam along shores, and splashes, wakes and bubbles made from pooled particles and shaped after real footage. The look copies Roblox Terrain water, matched against it in the bake-off. Its ripples work the way Terrain water's do, as a loop of normal-map frames, played by switching each part's material variant. The surface is half see-through from above, so players see fish and sharks under it, and opaque from below, where sun rays, Snell's window and a glow for the sun are drawn under it. Gameplay follows the swell ([D15](../decisions.md#d15-gameplay-follows-the-swell)): the sea surface is the swell's height, from one pure function that every client and the server compute from server time. Everything else is client-side decoration, so water sends nothing over the network. Water tiers scale the effects to the phone. Each ripple frame also has a colour map, so the ripples hold at the lowest graphics level, where Roblox drops normal maps; the evidence for baking is in the [water research report](../../reports/Game%20water%20visuals%20and%20techniques.md). The developer chose this mesh water over Terrain water after the bake-off's sixth round (2026-10-31), so D8 stands. Everything here beyond D8 is still a proposal; the bake-off's phone runs will set the water tiers.
 
 ## Spec
 
@@ -90,8 +90,46 @@ Use plain numbers rather than Vector3: Vector3 components are single-precision, 
 ### Whitecaps (tiers 1–2) [proposed]
 
 - Real whitecaps cover a few percent of the sea at most, on short, sharp stretches of crest, and their foam fades in about 1.5–5 s ([motion brief](../../research_notes/Game%20water%20interaction%20references/real_water_motion.md), 2026-10-30).
-- `WHITECAP_HZ` times a second, the client picks a random point ahead of a camera above water, within 15 to `WHITECAP_RADIUS` studs. Where the drawn swell there is higher than `WHITECAP_THRESHOLD` × the summed amplitudes, the crest breaks: three flat patches of marbled foam along the crest (across the first wave's direction), riding the swell (see Splashes and wakes) for 2–3 s, and two puffs of spray blown along the first wave's direction.
-- Each test costs two swell samples; a break costs about ten more.
+- `WHITECAP_HZ` times a second, the client picks a random point ahead of a camera above water, within ±52° of its heading and 15 to `WHITECAP_RADIUS` studs away. The point breaks with a chance of `WHITECAP_CHANCE` × c², where c runs from 0 in a deep trough to 1 on a crest 0.6 of the summed amplitudes high, by the sea's own height (`Swell.height`), not the drawn one, which flattens the swell with distance. In a simulation over 300 camera spots that gives about 1.9 whitecaps a second in view, 60% of them on crests; at a chance of 0.12 (1.3 a second), a 5-second window with none came up 1% of the time.
+- A break lays a crest patch of foam ([Foam](#foam-proposed)) and throws two puffs of spray blown along the first wave's direction.
+- Whitecaps come from short wind waves breaking all over a rough sea, most often where the swell lifts and steepens them. Until 2026-10-31 a point broke only where the swell's four waves added up past 0.62 of their summed amplitudes. That is 4% of the sea on average, but such tall crests come in groups, so a camera saw none at all for long stretches: no whitecaps showed in any recording, and in one 5-second count none of 164 tests broke.
+- Each test costs two swell samples.
+
+### Foam [proposed]
+
+Shaped after the developer's photos (a ship's wake, a breaking wave, a storm seen from above, a beach) and drone footage of beaches and a stormy sea (2026-10-31):
+
+- Fresh foam is a dense, cloudy white churn with soft, veil-like gaps where the water shows through. As it ages the gaps grow and sharpen, so it opens into streaky lace, thins to threads and breaks into islands, thin parts first. Real whitecap foam does this over about 1.5–5 s ([motion brief](../../research_notes/Game%20water%20interaction%20references/real_water_motion.md)).
+- Whitecap foam forms along the breaking crest and is left behind as the crest moves on, drawn out into streaks along the wind.
+- On a beach the swash runs up as a bright, bubbly front edge with dense foam behind it, then drains back as lace; breaking waves just offshore leave bands of white water.
+
+**Textures** (`tools/make_fx_textures.py`): every foam texture is built from the same layers: irregular, warped cells for the holes (fewer across than along, so holes are drawn out along the wind), fine specks, a little grain, cloudy shading and broad patchiness, and one function that turns an age and a density into foam.
+  - `FxFoamAge`: a 4 × 4 flipbook of one patch ageing from churn to lace to islands and fading, 256² per frame, played once over each particle's life (`FlipbookMode` OneShot). Its leading edge (+x) is firmer than its ragged tail.
+  - `FxFoamRing`, `FxFoamStrip`, `FxShore`: a lacy ring for splashes, white water for a fast wake (a dense middle opening to lace at the edges), and the swash along a waterline.
+  - Earlier foam was marbled veins from warped noise, which read as marble rather than foam. A version with small round bubble cells read as a leopard print, and one with nearly solid fresh foam showed as a flat white blanket up close (Studio, 2026-10-31).
+
+**Foam on the swell** (`Foam.luau`): free particles riding the swell drift off it after about 2 s, so whitecap and splash foam sits on anchors that ride it instead.
+  - A pool of `FOAM_ANCHORS` anchor parts per tier. A patch takes a free anchor, or the one whose foam ends soonest. It sits `FOAM_LIFT` over the drawn surface, tilted with it, with its x axis along the wind, so the patches' firm edges face downwind.
+  - Its patches are locked to the anchor (`LockedToPart`), so they ride the swell for their whole life. Each frame a third of the anchors move to the drawn surface under them, drifting downwind at `FOAM_DRIFT`, in one `BulkMoveTo`. Anchors past `SWELL_ZERO_RADIUS`, where the swell is drawn flat, don't move.
+  - Crest foam: 5 patches spread up to 10 studs along the crest and up to 6 behind it, each 11 × (0.6–1.2) studs across, lasting 4–7 s. Splash foam: 2 patches, 8 × (0.6–1.2) studs, 4–6 s. A patch fades in over its first 6% of life and the flipbook thins it away.
+  - At tier 2, a faint turquoise glow `FOAM_GLOW_DEPTH` under the surface, where fresh foam pushed bubbles under, shows through the see-through top. A stronger one read as a flat cyan disc.
+  - The patches are `FOAM_COLOUR`, a little under white, so sunlit foam keeps its shading instead of clipping to flat white, with `ZOffset` `FOAM_ZOFFSET` so they draw in front of the surface they lie on.
+
+**Foam where the water meets something** (`Shore.luau`, tiers 1–2, above water within `SHORE_RANGE` of an island):
+  - A swash line round an island's waterline: `SHORE_SEGMENTS` flat Beams, `SHORE_WIDTH` studs wide, their lace repeating every `SHORE_TILE` studs. The band's bright front edge sits where the drawn surface meets the sand, so the line runs up and down the beach with the swell: dense on the way up, lacier on the way back.
+  - Surf: where a crest more than `SURF_HEIGHT` over sea level reaches the shore, a crest patch of foam 3–9 studs out, at most `SURF_RATE` a second per island.
+  - A ring of lace round every sea stack and post that cuts the surface.
+  - The prototype's island is a ball, so this finds the waterline from its radius. Real coastlines need their waterline stored with the map.
+  - Each frame a quarter of the swash points and rings move to the drawn surface; out where the swell is drawn flat, a waterline is placed once and left.
+
+**Splash and wake foam:** a splash's lingering foam is 2 crest-style patches on an anchor ([Splashes and wakes](#splashes-and-wakes-proposed)). A fast wake leaves the ageing flipbook as free particles, 1.6–2.4 s, short enough that they stay on the swell, beside its white-water strip.
+
+**Findings (Studio, 2026-10-31):**
+  - The scenery streams in from the server a part at a time, so the shore foam takes what has arrived and each part that arrives later. Looking once took the island and missed every post and stack.
+  - A dock post is a cylinder lying along its x axis turned upright, so whether a part cuts the surface goes by its rotated extent, not `Size.Y`.
+  - On a flat Beam the texture's +x side lies against the attachments' secondary axis, not along it: the swash's bright edge faced out to sea until it was flipped.
+  - A ModuleScript required from the command bar is a separate copy from the running game's, so live foam can't be poked from there.
+
 
 ### Crossing the surface [proposed]
 
@@ -105,15 +143,15 @@ Use plain numbers rather than Vector3: Vector3 components are single-precision, 
 
 ### Splashes and wakes [proposed]
 
-Shaped after real photos and footage (2026-10-30): a breaching shark throws up a tall, wide skirt of streaky spray, with droplets flung high and mist that hangs on; foam is a marbled web with holes and denser patches, not round blobs; a fin at cruising speed leaves a crisp V of light-catching ridges with no foam, and only a fast one turns the water white, with spray off the bow. The [motion brief](../../research_notes/Game%20water%20interaction%20references/real_water_motion.md) adds timings: a shark-sized splash takes about 1–2 s to rise and fall, foam fades in about 1.5–5 s, and bubbles of about 1 mm rise at 0.2–0.3 m/s.
+Shaped after real photos and footage (2026-10-30): a breaching shark throws up a tall, wide skirt of streaky spray, with droplets flung high and mist that hangs on; foam is a lacy web with holes and denser patches, not round blobs ([Foam](#foam-proposed)); a fin at cruising speed leaves a crisp V of light-catching ridges with no foam, and only a fast one turns the water white, with spray off the bow. The [motion brief](../../research_notes/Game%20water%20interaction%20references/real_water_motion.md) adds timings: a shark-sized splash takes about 1–2 s to rise and fall, foam fades in about 1.5–5 s, and bubbles of about 1 mm rise at 0.2–0.3 m/s.
 
-- **Textures:** drawn by `tools/make_fx_textures.py`, white with alpha so the effects colour them, and uploaded through Studio's importer: a bubble, a patch and a ring of marbled foam, a foam strip, a V of wake ridges, a fan of spray streaks, a droplet cluster, a single droplet, a curtain of light shafts, Snell's window and the sun's glow. A Trail's or Beam's texture runs along its length down the image (y) and across it along x (Studio, 2026-10-31), so the strip, V and shaft textures have their length down the image. Until then they were drawn along x, which turned them sideways: the foam strip's dense middle and the V's bright edges ran across the wakes.
+- **Textures:** drawn by `tools/make_fx_textures.py`, white with alpha so the effects colour them, and uploaded through Studio's importer: a bubble, foam ageing from churn to lace, a ring of lacy foam, a foam strip, a shore's swash, a V of wake ridges, a fan of spray streaks, a droplet cluster, a single droplet, a curtain of light shafts, Snell's window, the sun's glow and a soft blob for the glow under fresh foam. Each texture draws from its own seed, taken from its name, so changing one leaves the others alone. A Trail's or Beam's texture runs along its length down the image (y) and across it along x (Studio, 2026-10-31), so the strip, V and shaft textures have their length down the image. Until then they were drawn along x, which turned them sideways: the foam strip's dense middle and the V's bright edges ran across the wakes.
 - **Detection:** at 30 Hz, for the client's own shark and every shark within the fog distance of the camera. It uses root positions the client already has: its own physics, and engine replication for the rest. No remote events, so network quality doesn't affect splashes.
 - **Probes:** each shark has probes along its body at `SPLASH_PROBES` (fractions of half its length: snout, middle, tail). Each probe has its own side (above or below the drawn surface over it), which flips only when the probe is more than `CROSSING_HYSTERESIS` past the surface, and its own cooldown. A long shark re-entering therefore throws a run of splashes along its body.
 - **Trigger:** a flip makes a splash if the probe's vertical speed relative to the surface (height change since the last check ÷ time) is at least `SPLASH_MIN_SPEED`, and that probe's last splash was at least `SPLASH_COOLDOWN` ago.
 - **Position:** where the probe's path crossed the surface, interpolated between its last two checks. A boosting shark moves about 5 studs between 30 Hz checks.
 - **Strength:** `s = clamp(|vertical speed| / SPLASH_FULL_SPEED, 0, 1)`, picking one of three preallocated size and speed curves (small, medium, large), so a splash allocates nothing.
-- **Pool:** `SPLASH_POOL` rigs. Each rig is three Attachments (on the surface, above it at the middle of the spray sheets, and 4 studs under it for bubbles) with seven ParticleEmitters, all with `Rate = 0`. A probe's splash takes a free rig (or the oldest one), moves it, and calls `Emit`. Counts are a probe's share (`share` = 1 ÷ the number of probes) of one whole splash, so a full-body re-entry adds up to one splash's budget:
+- **Pool:** `SPLASH_POOL` rigs. Each rig is three Attachments (on the surface, above it at the middle of the spray sheets, and 4 studs under it for bubbles) with six ParticleEmitters, all with `Rate = 0`. A probe's splash takes a free rig (or the oldest one), moves it, and calls `Emit`. Counts are a probe's share (`share` = 1 ÷ the number of probes) of one whole splash, so a full-body re-entry adds up to one splash's budget:
 
   | Layer | What it is | Particles |
   |---|---|---|
@@ -121,17 +159,17 @@ Shaped after real photos and footage (2026-10-30): a breaching shark throws up a
   | Droplets | Stretched along their flight (`VelocityParallel`), flung up and out, falling under gravity, 0.8–1.4 s | `max(1, round((4 + 18 × s) × share))` |
   | Spray | Clusters of fine droplets that spread and hang a moment, 0.7–1.1 s | `max(1, round((2 + 5 × s) × share))` |
   | Mist | Large, faint, slow puffs that give the splash volume and hang on, 1.6–2.6 s | `max(1, round((1 + 2 × s) × share))` |
-  | Ring | A ring of marbled foam that spreads on the water and thins, 2.2–2.8 s | 1 |
-  | Foam | Marbled foam patches that linger `SPLASH_FOAM_LIFETIME` ± 1 s, spreading and thinning | `max(1, round((2 + 6 × s) × share))` |
+  | Ring | A ring of lacy foam that spreads on the water and thins, 2.2–2.8 s | 1 |
+  | Foam | Two patches ageing from churn to lace on an anchor that rides the swell ([Foam](#foam-proposed)), 4–6 s | One anchor per probe |
   | Bubbles | Dragged down on entry, then rising slowly and fading before they reach the air; downward crossings only | `max(1, round((4 + 16 × s) × share))` |
 
 - **Near the camera:** a splash within 12 studs of the camera leaves out its sheets and mist. A camera following a shark through its own breach passed through them and the screen went white (Studio, 2026-10-30).
-- **Flat particles:** the Ring and Foam layers use `Orientation = VelocityPerpendicular` [engine] ([ParticleOrientation](https://create.roblox.com/docs/reference/engine/enums/ParticleOrientation)) with a vertical velocity, so they lie flat on the water.
-- **Riding the swell:** a particle can't follow the surface by itself, so each flat emitter is given the drawn surface's vertical speed and acceleration where it emits, read from the drawn height 0.25 s before and after (`Surface.ride`). The foam then rises and falls with the swell; with 9-stud waves it drifts off the surface by up to about 2 studs by the end of a 5-second life, when it is nearly faded. Untested whether the particles flip when their velocity passes zero.
+- **Flat particles:** the Ring layer and all foam use `Orientation = VelocityPerpendicular` [engine] ([ParticleOrientation](https://create.roblox.com/docs/reference/engine/enums/ParticleOrientation)) with a vertical velocity, so they lie flat on the water.
+- **Riding the swell:** a particle can't follow the surface by itself. Lingering foam sits on anchors that do ([Foam](#foam-proposed)); the splash's ring and a wake's foam, which are short-lived, are given the drawn surface's vertical speed and acceleration where it emits, read from the drawn height 0.25 s before and after (`Surface.ride`). The foam then rises and falls with the swell; with 9-stud waves it drifts off the surface by up to about 2 studs by the end of a 5-second life, when it is nearly faded. Untested whether the particles flip when their velocity passes zero.
 - **Particle budget:** about 70 particles per full splash, most of them short-lived. Keep particles few, large and short-lived, because overlapping transparent particles are what slows phones down. On mobile one emitter emits at most 100 particles per second [engine] ([particle emitters guide](https://create.roblox.com/docs/effects/particle-emitters)); whether that limits `Emit` bursts is undocumented.
 - **Wake:** for every shark near the camera whose middle is between 1 stud above and `WAKE_DEPTH` below the drawn surface:
   - From `WAKE_MIN_SPEED`: a V of ridges, a Trail textured with the V's ridges, narrow at the fin (`WidthScale` 0.15) and opening to its full width over `WAKE_V_LIFETIME`. Its half-width is speed × lifetime × tan 19.5°, the Kelvin wake's angle, within 3 and `WAKE_V_HALF_WIDTH` studs, so a fast fin's V comes out narrower, as real ones do. `TextureMode` Static keeps the ridges where they were laid on the water.
-  - From `WAKE_FOAM_SPEED` (down to 0.8× of it once on): white water. A Trail with a churned foam strip, `WAKE_FOAM_HALF_WIDTH` each side, 0.8 s; flat marbled foam patches every `WAKE_FOAM_SPACING` studs travelled, at most 20 a second and 4 a frame, riding the swell; and spray off the snout, one puff every 2.5 studs.
+  - From `WAKE_FOAM_SPEED` (down to 0.8× of it once on): white water. A Trail with a churned foam strip, `WAKE_FOAM_HALF_WIDTH` each side, 0.8 s; flat foam patches ageing from churn to lace every `WAKE_FOAM_SPACING` studs travelled, 1.6–2.4 s, at most 20 a second and 4 a frame, riding the swell; and spray off the snout, one puff every 2.5 studs.
   - `WidthScale` stays within the documented 0 to 1.
 - **Bubble trail:** a shark more than 5 studs under the drawn surface and faster than `BUBBLE_TRAIL_SPEED` trails bubbles from its tail, one every 2 studs travelled, at most 6 a frame, rising and fading in 1–1.6 s.
 
@@ -144,11 +182,11 @@ Shaped after real photos and footage (2026-10-30): a breaching shark throws up a
 
 ### Water tiers [proposed]
 
-| Tier | Swell | Ripples | Ripple frames | Splashes, wakes, see-through |
-|---|---|---|---|---|
-| 0 | Untilted, no whitecaps; a quarter of the lattice points per frame (each about 15 Hz at 60 FPS) | Off | 16 Hz | On |
-| 1 | Peaked and tilted, with whitecaps; a third of the lattice points per frame (each about 20 Hz at 60 FPS) | Off | 16 Hz | On |
-| 2 | Peaked and tilted, with whitecaps; half of the lattice points per frame (each about 30 Hz at 60 FPS) | On | 16 Hz | On |
+| Tier | Swell | Ripples | Ripple frames | Splashes, wakes, see-through | Foam |
+|---|---|---|---|---|---|
+| 0 | Untilted, no whitecaps; a quarter of the lattice points per frame (each about 15 Hz at 60 FPS) | Off | 16 Hz | On | 8 anchors, for splashes; no shore foam |
+| 1 | Peaked and tilted, with whitecaps; a third of the lattice points per frame (each about 20 Hz at 60 FPS) | Off | 16 Hz | On | 24 anchors; shore foam |
+| 2 | Peaked and tilted, with whitecaps; half of the lattice points per frame (each about 30 Hz at 60 FPS) | On | 16 Hz | On | 36 anchors; shore foam; the glow under fresh foam |
 
 The ripple frames cost three calls per step at every tier, so they don't scale down; `FLIPBOOK_HZ` is per tier in case phones show otherwise. The baked fallback slides the lattice at `DRIFT_HZ` instead: 10 Hz, 15 Hz and every frame.
 
@@ -190,10 +228,19 @@ These are proposed names, for a `WaterConfig` module.
 | `SPLASH_COOLDOWN` | 0.3 s | Shortest time between one shark's splashes |
 | `SPLASH_POOL` | 9 | Splash rigs: three sharks' worth of probes at once |
 | `SPLASH_PROBES` | 0.8, 0, −0.8 | Probe positions along the body, as fractions of half its length |
-| `SPLASH_FOAM_LIFETIME` | 4 s | How long splash foam lingers (± 1 s) |
-| `WHITECAP_THRESHOLD` | 0.62 | Share of the summed swell amplitudes a crest must pass to break |
-| `WHITECAP_HZ` | 20 | Random points tested for whitecaps per second |
+| `WHITECAP_CHANCE` | 0.18 | Chance a point on a tall crest breaks; it falls with the square of how high on the swell the point is |
+| `WHITECAP_HZ` | 40 | Random points tested for whitecaps per second |
 | `WHITECAP_RADIUS` | 150 studs | Farthest whitecap from the camera |
+| `FOAM_ANCHORS` | 8, 24, 36 | Foam anchors at water tiers 0, 1 and 2 |
+| `FOAM_LIFT` | 0.3 studs | Height of foam over the drawn surface |
+| `FOAM_DRIFT` | 0.6 studs/s | Foam's drift downwind |
+| `FOAM_GLOW_DEPTH` | 1.2 studs | Depth of the glow under fresh foam (tier 2) |
+| `FOAM_ZOFFSET` | 2 | Draws foam in front of the surface it lies on |
+| `FOAM_COLOUR`, `FOAM_GLOW_COLOUR` | (236, 244, 247), (95, 215, 205) | Foam, a little under white; the glow |
+| `SHORE_SEGMENTS` | 24 | Flat Beams in an island's swash line |
+| `SHORE_WIDTH`, `SHORE_TILE` | 16 studs, 24 studs | The swash band's width, and how often its lace repeats along it |
+| `SHORE_RANGE` | 320 studs | Farthest an island's centre can be from the camera for its shore foam to draw |
+| `SURF_HEIGHT`, `SURF_RATE` | 2 studs, 1.2 a second | How high over sea level a crest must be to break as surf at the shore, and how often per island |
 | `WAKE_DEPTH` | 4 studs | Deepest root that leaves a wake |
 | `WAKE_MIN_SPEED` | 6 studs/s | Slowest shark that leaves a V of ridges |
 | `WAKE_V_HALF_WIDTH` | 9 studs | Widest the V opens on each side |
@@ -334,6 +381,9 @@ None yet. Planned:
 - Caustics in shallow zones (two scrolled Textures on nearby seabed tiles, as the research notes suggest) aren't designed. The bake-off's seabed is 160 studs down, too deep to show them.
 - Waves between 32 and 128 studs long are missing: too long for the ripple frames and too short for the 32-stud bones. A second, finer swell patch near the camera would add them, for one more skinned mesh to switch.
 - At Graphics Quality 1, with no bloom or HDR, the sun rays near the camera come out white, as shafts rather than the planks of before (Studio, 2026-10-31). A LocalScript can read the saved quality level, but not the level Automatic picks, so dimming the rays on low levels needs another signal, such as the measured frame time.
+- Foam's cost on phones. On a PC the foam added about 0.1 ms of water script time at p95 in the above-water legs (0.07 ms in the median of all legs) and up to about 80 draw calls in view at tier 1, 108 at tier 2; overlapping transparent foam patches near the camera are the overdraw risk. Measure on phones before raising `FOAM_ANCHORS` or `WHITECAP_CHANCE`.
+- How much foam the game's sea state wants. At `WHITECAP_CHANCE` 0.18 foam covers about 1–4% of the sea in view, a moderately rough sea; the developer's storm photo is far whiter. A sea-state setting could scale the chance, the foam's lifetime and the swell together.
+- Foam up close is soft, since each flipbook frame is 256² over up to 13 studs. A 2 × 2 flipbook of 512² frames would be sharper but would step visibly between ages.
 - The rays' cost on phones: 25 wide additive beams can cover much of the screen when the camera looks along the surface, and phones feel overdraw more than a PC. The lowest tiers may need fewer of them.
 - The sixth round's numbers (PC, Studio, 2026-10-31): the water code's p95 rose about 0.025 ms at tier 1 and 0.04 ms at tier 2 with the fourth wave, Gerstner shift, whitecaps and splash checks against the drawn surface, and frame p95 at Graphics Quality 10 sat at 7.0 ms instead of about 6.0 for tiers 1 and 2, with a median frame unchanged at 5.0 ms. The extra cost is probably the transparent particles and rays drawing over each other, which phones feel more: measure on phones.
 - Whether the swell's fade with distance reads as natural from a shark's-eye camera, or as calm water beyond a rough patch. Beyond 168 studs the sea is flat.
@@ -341,6 +391,7 @@ None yet. Planned:
 
 ## History
 
+- 2026-10-31 — Rebuilt the foam after the developer's photos and drone footage of beaches and a stormy sea, because the developer asked whether realistic ocean foam could be replicated: foam that ages from dense churn to lace to islands on a flipbook, rides the swell on anchors, forms on crests all over a rough sea rather than only where the swell's waves pile up, and lines the island's shore with a swash band, surf and rings round stacks and posts. Splash and wake foam use the same textures. The bake-off route gained a foam leg.
 - 2026-10-31 — The underside is opaque, so the rebuilt sun rays draw up to the surface: a see-through underside was drawn over them ([rendering](rendering.md)). Snell's window is a soft disc of added light instead of a Neon disc, a glow stands in for the sun under the surface, and the sun moves to its refracted direction while the camera is under water. The effects' strip and V textures now run down the image, as Trails and Beams map them. The bake-off's rays leg turns to look away from the sun in its second half.
 - 2026-10-31 — Gameplay follows the swell ([D15](../decisions.md#d15-gameplay-follows-the-swell)), as the developer chose over shrinking the waves: the sea surface is `Swell.height`, one shared function for client physics, the server's checks and the stand-ins, and tier 0 now draws the swell too, untilted and with a quarter of the bones a frame. On a PC, tier 0's water code p95 went from 0.058 to 0.099 ms.
 - 2026-10-31 — The developer chose the mesh water over Terrain water, so [D8](../decisions.md#d8-world-rendering) stands. The bake-off's phone runs now size the mesh water's tiers, and variant T stays only as a reference for the look.

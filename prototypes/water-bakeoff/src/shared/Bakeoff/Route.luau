@@ -130,6 +130,15 @@ function Route.evaluate(leg: string, t: number, duration: number, sunDirection: 
 		out.heroVisible = true
 		local cameraPosition = followPath(math.max(t - 0.7, 0)) + Vector3.new(0, 3, 0)
 		out.camera = CFrame.lookAt(cameraPosition, hero + UP)
+	elseif leg == "foam" then
+		-- 18 studs up near the island, looking down across its shore and the dock posts, with
+		-- whitecaps breaking around; a shark at 34 studs/s passes, leaving white water behind it.
+		local drift = Vector3.new(-1.2 * t, 0, 0.6 * t)
+		local cameraPosition = Vector3.new(-80, 15, 62) + drift
+		out.camera = CFrame.lookAt(cameraPosition, Vector3.new(-112, 0, 102) + drift)
+		local hero = Vector3.new(40 - 34 * t, -0.5, 66)
+		out.hero = facing(hero, hero - Vector3.xAxis)
+		out.heroVisible = true
 	elseif leg == "above" then
 		local flat = Vector3.new(sunDirection.X, 0, sunDirection.Z)
 		flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)

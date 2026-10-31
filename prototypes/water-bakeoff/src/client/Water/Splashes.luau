@@ -2,17 +2,19 @@
 -- Spec: wiki/systems/water.md (Splashes and wakes)
 -- Detects sharks crossing the drawn surface at probes along each body, from positions the client
 -- already has, and plays pooled particle bursts shaped after real footage: a skirt of streaky spray
--- sheets with droplets and mist thrown up, a ring and patches of marbled foam left on the water,
--- and bubbles dragged under. Wakes follow footage too: at cruising speed a fin leaves a V of
--- light-catching ridges with no foam; fast, the wake turns white, with a foam strip, foam patches
--- and spray off the bow. Underwater, fast sharks trail bubbles. No remote events.
--- Foam set on a swelling surface is given the surface's vertical speed and acceleration where it
--- lands, so it rides the swell for the few seconds it lasts.
+-- sheets with droplets and mist thrown up, a ring of lace and lingering foam left on the water
+-- (Foam, which rides the swell), and bubbles dragged under. Wakes follow footage too: at cruising
+-- speed a fin leaves a V of light-catching ridges with no foam; fast, the wake turns white, with a
+-- foam strip, foam patches that age from churn to lace, and spray off the bow. Underwater, fast
+-- sharks trail bubbles. No remote events.
+-- The ring and the wake's foam patches, which are short-lived, are given the surface's vertical
+-- speed and acceleration where they land, so they ride the swell for the few seconds they last.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local WaterConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Water"):WaitForChild("WaterConfig"))
+local Foam = require(script.Parent.Foam)
 local FxTextures = require(script.Parent.FxTextures)
 local Ripples = require(script.Parent.Ripples)
 local Surface = require(script.Parent.Surface)
@@ -20,7 +22,6 @@ local Surface = require(script.Parent.Surface)
 local CHECK_INTERVAL = 1 / WaterConfig.SPLASH_CHECK_HZ
 local PROBES = WaterConfig.SPLASH_PROBES
 local PROBE_SHARE = 1 / #PROBES
-local FOAM_LIFETIME = WaterConfig.SPLASH_FOAM_LIFETIME
 local FOAM_SPACING = WaterConfig.WAKE_FOAM_SPACING
 local FOAM_SPEED = WaterConfig.WAKE_FOAM_SPEED
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
@@ -45,7 +46,6 @@ type Rig = {
 	spray: ParticleEmitter,
 	mist: ParticleEmitter,
 	ring: ParticleEmitter,
-	foam: ParticleEmitter,
 	bubbles: ParticleEmitter,
 	usedAt: number,
 }
@@ -90,7 +90,6 @@ local sheetHeights = { 4, 7, 10 }
 local dropletSpeeds: { NumberRange } = {}
 local spraySpeeds: { NumberRange } = {}
 local ringSizes: { NumberSequence } = {}
-local foamSizes: { NumberSequence } = {}
 local checkTimer = 0
 local frame = 0
 local ripplesOn = false
@@ -202,15 +201,6 @@ local function newRig(index: number): Rig
 	ring.Transparency = fadeSequence(0.1, 0.5)
 	ring.Rotation = NumberRange.new(0, 360)
 
-	-- Foam: patches of marbled foam that linger, spreading and thinning, never popping.
-	local foam = emitter(attachment, FxTextures.FxFoam)
-	flat(foam)
-	foam.Lifetime = NumberRange.new(FOAM_LIFETIME - 1, FOAM_LIFETIME + 1)
-	foam.Size = foamSizes[2]
-	foam.Transparency = fadeSequence(0.1, 0.55)
-	foam.Rotation = NumberRange.new(0, 360)
-	foam.RotSpeed = NumberRange.new(-6, 6)
-
 	-- Bubbles: dragged down on entry, then rising slowly and fading before they reach the air.
 	local bubbles = emitter(under, FxTextures.FxBubble)
 	bubbles.EmissionDirection = Enum.NormalId.Bottom
@@ -236,7 +226,6 @@ local function newRig(index: number): Rig
 		spray = spray,
 		mist = mist,
 		ring = ring,
-		foam = foam,
 		bubbles = bubbles,
 		usedAt = -math.huge,
 	}
@@ -284,9 +273,13 @@ local function newTracker(shark: BasePart): Tracker
 	foamTrail.WidthScale = sequence(0.6, 1)
 	foamTrail.Transparency = fadeSequence(0.2, 0.25)
 
-	local wakeFoam = emitter(centre, FxTextures.FxFoam)
+	-- White water left in the wake: foam ageing from churn to lace. Free particles riding the swell
+	-- drift off it after about 2 s, so these are short-lived; whitecaps and splashes use Foam.
+	local wakeFoam = emitter(centre, FxTextures.FxFoamAge)
 	flat(wakeFoam)
-	wakeFoam.Lifetime = NumberRange.new(2, 3)
+	wakeFoam.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+	wakeFoam.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+	wakeFoam.Lifetime = NumberRange.new(1.6, 2.4)
 	wakeFoam.Size = sequence(3, 8)
 	wakeFoam.Transparency = fadeSequence(0.2, 0.45)
 	wakeFoam.Rotation = NumberRange.new(0, 360)
@@ -370,7 +363,6 @@ function Splashes.init()
 	dropletSpeeds = { NumberRange.new(12, 20), NumberRange.new(18, 30), NumberRange.new(26, 42) }
 	spraySpeeds = { NumberRange.new(5, 9), NumberRange.new(8, 13), NumberRange.new(11, 18) }
 	ringSizes = { sequence(2, 10), sequence(3, 16), sequence(4, 24) }
-	foamSizes = { sequence(3, 7), sequence(4, 10), sequence(5, 13) }
 	for index = 1, WaterConfig.SPLASH_POOL do
 		rigs[index] = newRig(index)
 	end
@@ -428,9 +420,7 @@ function Splashes.splash(position: Vector3, strength: number, downward: boolean,
 	rig.droplets.Speed = dropletSpeeds[bucket]
 	rig.spray.Speed = spraySpeeds[bucket]
 	rig.ring.Size = ringSizes[bucket]
-	rig.foam.Size = foamSizes[bucket]
 	Surface.ride(rig.ring, position.X, position.Z, now, cameraPosition)
-	Surface.ride(rig.foam, position.X, position.Z, now, cameraPosition)
 	-- Right by the camera, the sheets and mist would fill the screen white, so they're left out.
 	local close = (position - cameraPosition).Magnitude < CLOSE_TO_CAMERA
 	if not close then
@@ -440,7 +430,8 @@ function Splashes.splash(position: Vector3, strength: number, downward: boolean,
 	rig.droplets:Emit(share(4 + 18 * strength))
 	rig.spray:Emit(share(2 + 5 * strength))
 	rig.ring:Emit(1)
-	rig.foam:Emit(share(2 + 6 * strength))
+	-- Lingering foam rides the swell on its own anchor, ageing from churn to lace.
+	Foam.spawn(position.X, position.Z, "splash", strength, now)
 	if downward then
 		rig.bubbles:Emit(share(4 + 16 * strength))
 	end

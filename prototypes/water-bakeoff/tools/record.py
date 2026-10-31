@@ -29,7 +29,7 @@ OUT = ROOT / "recordings"
 LOG_DIR = Path(os.environ["LOCALAPPDATA"]) / "Roblox" / "logs"
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 VARIANTS = ["Off", "M0", "M1", "M2", "T"]
-LEGS = ["deep", "skim", "rays", "watch", "follow", "above", "boost"]
+LEGS = ["deep", "skim", "rays", "watch", "follow", "above", "foam", "boost"]
 # ffmpeg starts grabbing a moment after the process launches.
 CAPTURE_LATENCY = 0.35
 
@@ -200,7 +200,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run")
     run.add_argument("--label", required=True)
-    run.add_argument("--seconds", type=float, default=450)
+    run.add_argument("--seconds", type=float, default=510)
     run.add_argument("--fps", type=int, default=30)
     run.add_argument("--wait", type=float, default=120)
     run.set_defaults(func=cmd_run)

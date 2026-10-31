@@ -4,14 +4,16 @@
 
 return {
 	FxBubble = "rbxassetid://125472469990684",
-	FxFoam = "rbxassetid://70922747987404",
-	FxFoamRing = "rbxassetid://133887675611388",
-	FxFoamStrip = "rbxassetid://135836163974927",
+	FxFoamAge = "rbxassetid://86966784830400",
+	FxFoamRing = "rbxassetid://129590645285933",
+	FxFoamStrip = "rbxassetid://137802517058525",
 	FxWakeV = "rbxassetid://139487991700421",
-	FxSheet = "rbxassetid://134782372278538",
-	FxSpray = "rbxassetid://102627903859441",
+	FxSheet = "rbxassetid://140094926733582",
+	FxSpray = "rbxassetid://140713281548533",
 	FxDroplet = "rbxassetid://81291951520913",
-	FxRay = "rbxassetid://108883986349788",
+	FxRay = "rbxassetid://123905494680428",
 	FxWindow = "rbxassetid://87554752268888",
 	FxGlow = "rbxassetid://77492723370891",
+	FxSoft = "rbxassetid://119772777042135",
+	FxShore = "rbxassetid://100728403790992",
 }
