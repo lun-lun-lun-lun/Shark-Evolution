@@ -9,6 +9,7 @@
 -- towards the sun, as water scatters light mostly forwards. They stay put in the world, wrapping
 -- round the camera only where they're faded out, so none pops in when the camera turns. Each frame
 -- updates a third of the rays, with a top position and a brightness each, and moves the sun's glow.
+-- The parts that follow the camera move together in one BulkMoveTo.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -86,9 +87,17 @@ local RAY_COLOURS = ColorSequence.new(Color3.fromRGB(225, 248, 255), Color3.from
 -- that stays at least BUBBLE_CEILING under the surface, so they fade out before they could reach the air.
 local BUBBLE_BOX = Vector3.new(70, 24, 70)
 local BUBBLE_CEILING = 14
+-- The snow and bubble boxes follow the camera in steps of BOX_STEP studs rather than every frame:
+-- their flakes and bubbles spawn anywhere in a box 60–70 studs across, so a step shifts where they
+-- spawn by at most 3% of it, and moving a part costs about 5 µs (Studio, 2026-10-31).
+local BOX_STEP = 4
 
 local snowPart: Part
 local snow: ParticleEmitter
+local snowAt = Vector3.new(math.huge, 0, 0)
+local bubbleAt = Vector3.new(math.huge, 0, 0)
+local moveParts: { BasePart } = table.create(4)
+local moveCFrames: { CFrame } = table.create(4)
 local bubblePart: Part
 local bubbles: ParticleEmitter
 local rayHolder: Part
@@ -436,10 +445,25 @@ function UnderwaterFx.update(cameraCFrame: CFrame, zone: number, dt: number, now
 			bubbles:Clear()
 		end
 	end
+	table.clear(moveParts)
+	table.clear(moveCFrames)
 	if below then
-		snowPart.CFrame = CFrame.new(cameraPosition)
-		local top = math.min(cameraPosition.Y + 8, SEA - BUBBLE_CEILING)
-		bubblePart.CFrame = CFrame.new(cameraPosition.X, top - BUBBLE_BOX.Y * 0.5, cameraPosition.Z)
+		local boxX = math.round(cameraPosition.X / BOX_STEP) * BOX_STEP
+		local boxY = math.round(cameraPosition.Y / BOX_STEP) * BOX_STEP
+		local boxZ = math.round(cameraPosition.Z / BOX_STEP) * BOX_STEP
+		local snowPosition = Vector3.new(boxX, boxY, boxZ)
+		if snowPosition ~= snowAt then
+			snowAt = snowPosition
+			table.insert(moveParts, snowPart)
+			table.insert(moveCFrames, CFrame.new(snowPosition))
+		end
+		local top = math.min(boxY + 8, SEA - BUBBLE_CEILING)
+		local bubblePosition = Vector3.new(boxX, top - BUBBLE_BOX.Y * 0.5, boxZ)
+		if bubblePosition ~= bubbleAt then
+			bubbleAt = bubblePosition
+			table.insert(moveParts, bubblePart)
+			table.insert(moveCFrames, CFrame.new(bubblePosition))
+		end
 	end
 
 	if now - raySunChecked >= RAY_SUN_CHECK then
@@ -496,7 +520,8 @@ function UnderwaterFx.update(cameraCFrame: CFrame, zone: number, dt: number, now
 			disc.Width0 = radius * 2
 			disc.Width1 = radius * 2
 		end
-		discPart.CFrame = CFrame.new(cameraPosition.X, cameraPosition.Y + rise, cameraPosition.Z)
+		table.insert(moveParts, discPart)
+		table.insert(moveCFrames, CFrame.new(cameraPosition.X, cameraPosition.Y + rise, cameraPosition.Z))
 	end
 
 	-- The sun, along the sunlight's way back up from the camera, under the surface over that point.
@@ -514,7 +539,8 @@ function UnderwaterFx.update(cameraCFrame: CFrame, zone: number, dt: number, now
 		if reach > 1 then
 			-- The ends sit either side of the centre along the camera's right, so the beam is square.
 			local centre = cameraPosition + Vector3.new(upX, upY, upZ) * reach
-			sunPart.CFrame = CFrame.fromMatrix(centre, cameraCFrame.RightVector, cameraCFrame.UpVector)
+			table.insert(moveParts, sunPart)
+			table.insert(moveCFrames, CFrame.fromMatrix(centre, cameraCFrame.RightVector, cameraCFrame.UpVector))
 			local width = 2 * reach * math.tan(SUN_ANGLE / 2)
 			if math.abs(width - sunWidth) > 0.05 * sunWidth then
 				sunWidth = width
@@ -532,6 +558,9 @@ function UnderwaterFx.update(cameraCFrame: CFrame, zone: number, dt: number, now
 		end
 		sunShown = sunBrightness
 		sunGlow.Brightness = sunBrightness
+	end
+	if #moveParts > 0 then
+		Workspace:BulkMoveTo(moveParts, moveCFrames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 end
 

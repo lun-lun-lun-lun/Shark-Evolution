@@ -29,6 +29,8 @@ local UnderwaterFx = require(script.Water.UnderwaterFx)
 local Whitecaps = require(script.Water.Whitecaps)
 
 local VARIANT_TIER: { [string]: number } = { M0 = 0, M1 = 1, M2 = 2 }
+-- Each part's milliseconds this frame, in Metrics.PARTS order.
+local partMs: { number } = table.create(#Metrics.PARTS, 0)
 -- Legs whose sharks swim just under the surface ride the swell, as a shark at the surface would.
 -- Cameras near the surface ride it too, so they stay on their side of the water: a crest of the
 -- bigger swell swamped the above-water camera at 9 studs (2026-10-30).
@@ -141,9 +143,17 @@ local function onSwell(cframe: CFrame, now: number): CFrame
 	return cframe + Vector3.new(0, Swell.height(position.X, position.Z, now), 0)
 end
 
+-- Water time counts from the run's start, which every client shares (BakeoffStart), so every run
+-- shows the same swell at the same moment and recordings compare frame by frame. It also keeps the
+-- swell's angles small: at server time they pass 1e8 radians, whose sines cost more to take, and a
+-- swell sample took 170 ns there against 108 ns counted from the start (Studio, 2026-10-31).
+local function waterTime(): number
+	return Workspace:GetServerTimeNow() - startTime
+end
+
 RunService:BindToRenderStep("BakeoffCamera", Enum.RenderPriority.Camera.Value + 1, function()
-	local now = Workspace:GetServerTimeNow()
-	local segment, t = Schedule.locate(now - startTime)
+	local now = waterTime()
+	local segment, t = Schedule.locate(now)
 	Route.evaluate(segment.leg, t, segment.duration, Lighting:GetSunDirection(), pose)
 	if Surface.hasSwell() then
 		if RIDE_SHARK[segment.leg] then
@@ -158,8 +168,8 @@ RunService:BindToRenderStep("BakeoffCamera", Enum.RenderPriority.Camera.Value + 
 end)
 
 RunService.Heartbeat:Connect(function(dt)
-	local now = Workspace:GetServerTimeNow()
-	local segment = Schedule.locate(now - startTime)
+	local now = waterTime()
+	local segment = Schedule.locate(now)
 	if segment.variant ~= currentVariant and segment.variant ~= "" then
 		enterVariant(segment.variant)
 	end
@@ -168,30 +178,44 @@ RunService.Heartbeat:Connect(function(dt)
 		enterSegment(segment)
 	end
 
-	local cameraPosition = camera.CFrame.Position
+	local cameraCFrame = camera.CFrame
+	local cameraPosition = cameraCFrame.Position
+	local fxStarted = os.clock()
 	local surfaceY = Surface.drawnHeight(cameraPosition.X, cameraPosition.Z, now, cameraPosition)
 	local crossing = Look.update(cameraPosition, surfaceY)
-	UnderwaterFx.update(camera.CFrame, Look.zone(), dt, now, surfaceY)
+	UnderwaterFx.update(cameraCFrame, Look.zone(), dt, now, surfaceY)
 
 	-- Water time covers the surface, splashes and ripples: the parts that differ by variant.
 	local started = os.clock()
 	if tier >= 0 then
-		Surface.update(now, cameraPosition)
+		Surface.update(now, cameraPosition, surfaceY)
 	end
+	local surfaceDone = os.clock()
+	local splashesDone = surfaceDone
 	if splashesOn then
 		local sharks, count = StandIns.tracked()
 		Splashes.update(dt, now, cameraPosition, sharks, count)
 		if crossing < 0 then
 			Splashes.cameraBubbles(cameraPosition, now)
 		end
-		Whitecaps.update(dt, now, camera.CFrame)
+		splashesDone = os.clock()
+		Whitecaps.update(dt, now, cameraCFrame)
 	end
+	local whitecapsDone = os.clock()
 	Foam.update(dt, now, cameraPosition)
+	local foamDone = os.clock()
 	Shore.update(now, cameraPosition, surfaceY)
 	Ripples.prune(now)
-	local waterMs = (os.clock() - started) * 1000
+	local finished = os.clock()
+	local waterMs = (finished - started) * 1000
 
-	Metrics.frame(dt, waterMs)
+	partMs[1] = (started - fxStarted) * 1000
+	partMs[2] = (surfaceDone - started) * 1000
+	partMs[3] = (splashesDone - surfaceDone) * 1000
+	partMs[4] = (whitecapsDone - splashesDone) * 1000
+	partMs[5] = (foamDone - whitecapsDone) * 1000
+	partMs[6] = (finished - foamDone) * 1000
+	Metrics.frame(dt, waterMs, partMs)
 	local frameMs, runningWaterMs = Metrics.running()
 	Hud.update(dt, frameMs, runningWaterMs)
 end)

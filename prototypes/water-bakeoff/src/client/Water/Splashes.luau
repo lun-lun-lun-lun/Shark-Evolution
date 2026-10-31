@@ -446,10 +446,12 @@ function Splashes.cameraBubbles(cameraPosition: Vector3, now: number)
 	rig.bubbles:Emit(30)
 end
 
+-- look and half: the shark's facing and half its length, for the points along its body.
 local function updateWake(
 	tracker: Tracker,
-	shark: BasePart,
 	position: Vector3,
+	look: Vector3,
+	half: number,
 	dt: number,
 	now: number,
 	cameraPosition: Vector3
@@ -469,7 +471,7 @@ local function updateWake(
 	-- Bubbles behind a fast shark well under the surface.
 	local swimSpeed = travelled / math.max(dt, 1e-3)
 	if depth > TRAIL_BUBBLE_DEPTH and swimSpeed >= WaterConfig.BUBBLE_TRAIL_SPEED and swimSpeed < 400 then
-		tracker.tail.WorldPosition = (shark.CFrame * CFrame.new(0, 0, shark.Size.Z * 0.45)).Position
+		tracker.tail.WorldPosition = position - look * (half * 0.9)
 		tracker.bubbleDistance += travelled
 		local count = math.min(math.floor(tracker.bubbleDistance / TRAIL_BUBBLE_SPACING), 6)
 		if count > 0 then
@@ -514,7 +516,7 @@ local function updateWake(
 		Surface.ride(tracker.wakeFoam, position.X, position.Z, now, cameraPosition)
 		tracker.wakeFoam:Emit(count)
 	end
-	local snout = (shark.CFrame * CFrame.new(0, 0, -shark.Size.Z * 0.45)).Position
+	local snout = position + look * (half * 0.9)
 	tracker.bow.WorldPosition = Vector3.new(snout.X, y, snout.Z)
 	tracker.bowDistance += moved
 	local sprays = math.min(math.floor(tracker.bowDistance / BOW_SPACING), 4)
@@ -524,8 +526,9 @@ local function updateWake(
 	end
 end
 
-local function probePosition(shark: BasePart, fraction: number): Vector3
-	return (shark.CFrame * CFrame.new(0, 0, -fraction * shark.Size.Z * 0.5)).Position
+-- A point `fraction` of the way from the middle to the snout, along the body.
+local function probePosition(position: Vector3, look: Vector3, half: number, fraction: number): Vector3
+	return position + look * (fraction * half)
 end
 
 -- Probes cross the drawn surface, swell included, so splashes match what the camera sees.
@@ -571,11 +574,14 @@ function Splashes.update(dt: number, now: number, cameraPosition: Vector3, shark
 	for index = 1, count do
 		local shark = sharks[index]
 		local tracker = trackers[shark] or newTracker(shark)
-		local position = shark.Position
+		local cframe = shark.CFrame
+		local position = cframe.Position
+		local look = cframe.LookVector
+		local half = shark.Size.Z * 0.5
 		if tracker.lastSeen ~= frame - 1 then
 			-- New, or back from hiding: start fresh so a teleport isn't read as a crossing.
 			for probeIndex, probe in tracker.probes do
-				local probeAt = probePosition(shark, PROBES[probeIndex])
+				local probeAt = probePosition(position, look, half, PROBES[probeIndex])
 				probe.lastY = probeAt.Y - Surface.drawnHeight(probeAt.X, probeAt.Z, now, cameraPosition)
 				probe.side = if probe.lastY >= 0 then 1 else -1
 				probe.lastPosition = probeAt
@@ -590,10 +596,11 @@ function Splashes.update(dt: number, now: number, cameraPosition: Vector3, shark
 			tracker.vTrail:Clear()
 			tracker.foamTrail:Clear()
 		else
-			updateWake(tracker, shark, position, dt, now, cameraPosition)
+			updateWake(tracker, position, look, half, dt, now, cameraPosition)
 			if check then
 				for probeIndex, probe in tracker.probes do
-					checkProbe(probe, probePosition(shark, PROBES[probeIndex]), interval, now, cameraPosition)
+					local probeAt = probePosition(position, look, half, PROBES[probeIndex])
+					checkProbe(probe, probeAt, interval, now, cameraPosition)
 				end
 			end
 		end

@@ -1,7 +1,7 @@
 --!strict
 --!native
 -- Spec: wiki/systems/water.md (Surface, Swell, Look)
--- The sea surface: one skinned swell patch around the camera and six plain parts that frame it out
+-- The sea surface: one skinned swell patch around the camera and four plain parts that frame it out
 -- to the haze. A part's ripple frames map from its corner, so the patch and the frame step with the
 -- camera in whole FLIPBOOK_STUDS and the ripples stay put in the world. The swell is written
 -- round-robin to the patch's bones, which it lifts, tilts and shifts sideways towards the crests.
@@ -11,6 +11,8 @@
 -- Changing a skinned mesh's material costs a render spike, so a frame step changes only the side of
 -- the patch the camera can see; the plain parts cost nothing and switch between the top's and the
 -- underside's look when the camera crosses the surface.
+-- Each frame samples the swell a row of bones at a time (Swell.sampleRow) and writes each bone one
+-- CFrame built from a quaternion, with no trigonometry for the tilt.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -45,17 +47,20 @@ local STILL_SPEED = NumberRange.new(0.05)
 local FRAME_Y = SEA - 0.1
 local SHEET_Y = SEA - WaterConfig.DEPTH_SHEET_DEPTH - 0.5
 
--- The frame's six parts around the patch, as (x offset, z offset, x size, z size) from the patch
--- centre: two halves west, two halves east, then south and north. No part passes 2048 studs.
+-- The frame's four parts around the patch, as (x offset, z offset, x size, z size) from the patch
+-- centre: a pinwheel of west, north, east and south, each reaching past one corner of the patch, so
+-- no part passes 2048 studs. Studio counted the same draw calls for six parts as for four
+-- (2026-10-31), but six took two more material changes a ripple frame. Every edge sits on the
+-- FLIPBOOK_STUDS grid, so the ripples line up across the seams.
 local WIDE = EXTENT - HALF
-local MIDDLE = (EXTENT + HALF) * 0.5
+local LONG = EXTENT + HALF
+local MIDDLE = LONG * 0.5
+local SHIFT = WIDE * 0.5
 local FRAME_LAYOUT = {
-	{ -MIDDLE, -EXTENT * 0.5, WIDE, EXTENT },
-	{ -MIDDLE, EXTENT * 0.5, WIDE, EXTENT },
-	{ MIDDLE, -EXTENT * 0.5, WIDE, EXTENT },
-	{ MIDDLE, EXTENT * 0.5, WIDE, EXTENT },
-	{ 0, -MIDDLE, PATCH, WIDE },
-	{ 0, MIDDLE, PATCH, WIDE },
+	{ -MIDDLE, -SHIFT, WIDE, LONG },
+	{ -SHIFT, MIDDLE, LONG, WIDE },
+	{ MIDDLE, SHIFT, WIDE, LONG },
+	{ SHIFT, -MIDDLE, LONG, WIDE },
 }
 local SHEET_LAYOUT = {
 	{ -EXTENT * 0.5, -EXTENT * 0.5 },
@@ -78,11 +83,15 @@ local pointBones: { { Bone } } = {}
 local pointUps: { { Vector3 } } = {}
 local pointEasts: { { Vector3 } } = {}
 local pointSouths: { { Vector3 } } = {}
-local pointRests: { { CFrame } } = {}
-local pointRestInverses: { { CFrame } } = {}
 local lastHeight: { number } = table.create(BONES * BONES, 0)
 local lastShiftX: { number } = table.create(BONES * BONES, 0)
 local lastShiftZ: { number } = table.create(BONES * BONES, 0)
+-- One row's swell samples, for the row's points in this frame's slice.
+local rowHeight: { number } = table.create(BONES, 0)
+local rowSlopeX: { number } = table.create(BONES, 0)
+local rowSlopeZ: { number } = table.create(BONES, 0)
+local rowShiftX: { number } = table.create(BONES, 0)
+local rowShiftZ: { number } = table.create(BONES, 0)
 local anchorRotation = CFrame.identity
 local boneCount = 0
 local usingTemplate = false
@@ -186,8 +195,6 @@ local function buildPatch(template: Model?, parent: Instance)
 		pointUps[index] = {}
 		pointEasts[index] = {}
 		pointSouths[index] = {}
-		pointRests[index] = {}
-		pointRestInverses[index] = {}
 	end
 	for _, descendant in model:GetDescendants() do
 		if
@@ -205,8 +212,6 @@ local function buildPatch(template: Model?, parent: Instance)
 				table.insert(pointUps[index], rest:VectorToObjectSpace(Vector3.yAxis))
 				table.insert(pointEasts[index], rest:VectorToObjectSpace(Vector3.xAxis))
 				table.insert(pointSouths[index], rest:VectorToObjectSpace(Vector3.zAxis))
-				table.insert(pointRests[index], rest)
-				table.insert(pointRestInverses[index], rest:Inverse())
 				boneCount += 1
 			end
 		end
@@ -264,13 +269,19 @@ local function movePatch(x: number, z: number)
 	Workspace:BulkMoveTo(sheetParts, sheetCFrames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
--- The rotation that turns world up into the surface normal for a slope (∂h/∂x, ∂h/∂z).
-local function slopeTilt(slopeX: number, slopeZ: number): CFrame
+-- The rotation that turns world up into the surface normal for a slope (∂h/∂x, ∂h/∂z): atan of
+-- the steepness about a level axis, as a quaternion's x, z and w (its y is 0). The half angle's
+-- cosine and sine come from the angle's cosine, 1 / √(1 + steepness²), without trigonometry.
+local function slopeTilt(slopeX: number, slopeZ: number): (number, number, number)
 	local steepness = math.sqrt(slopeX * slopeX + slopeZ * slopeZ)
 	if steepness < 1e-4 then
-		return CFrame.identity
+		return 0, 0, 1
 	end
-	return CFrame.fromAxisAngle(Vector3.new(-slopeZ / steepness, 0, slopeX / steepness), math.atan(steepness))
+	local cosine = 1 / math.sqrt(1 + steepness * steepness)
+	local w = math.sqrt(0.5 + 0.5 * cosine)
+	-- sin(angle / 2) / steepness, as sin(angle) = steepness × cosine.
+	local scale = cosine / (2 * w)
+	return -slopeZ * scale, slopeX * scale, w
 end
 
 -- A third (tier 1) or half (tier 2) of the bones a frame, or all of them right after the patch
@@ -284,53 +295,62 @@ local function updateBones(now: number, cameraPosition: Vector3)
 	local withRipples = tier >= 2
 	local originX = patchX - HALF
 	local originZ = patchZ - HALF
+	local step = slices * SPACING
 	for j = 0, BONES - 1 do
 		local worldZ = originZ + j * SPACING
 		local dz = worldZ - cameraPosition.Z
-		for i = 0, BONES - 1 do
-			if (i + j) % slices == slice then
-				local worldX = originX + i * SPACING
-				local dx = worldX - cameraPosition.X
-				local f = fade(math.sqrt(dx * dx + dz * dz))
-				local height = 0
-				local shiftX = 0
-				local shiftZ = 0
-				local tilt = CFrame.identity
-				if f > 0 then
-					local offset, slopeX, slopeZ, sampleShiftX, sampleShiftZ = Swell.sample(worldX, worldZ, now)
-					if withRipples then
-						offset += Ripples.sample(worldX, worldZ, now)
-					end
-					height = math.clamp(f * offset, -MAX_OFFSET, MAX_OFFSET)
-					shiftX = f * sampleShiftX
-					shiftZ = f * sampleShiftZ
-					if tilted then
-						tilt = slopeTilt(f * slopeX, f * slopeZ)
-					end
+		-- The row's points in this slice, (i + j) % slices == slice: n of them from i = first.
+		local first = (slice - j) % slices
+		local n = (BONES - 1 - first) // slices + 1
+		local x0 = originX + first * SPACING
+		local reached = math.abs(dz) < ZERO
+		if reached then
+			Swell.sampleRow(x0, worldZ, now, step, n, rowHeight, rowSlopeX, rowSlopeZ, rowShiftX, rowShiftZ)
+		end
+		for k = 1, n do
+			local worldX = x0 + (k - 1) * step
+			local dx = worldX - cameraPosition.X
+			local f = if reached then fade(math.sqrt(dx * dx + dz * dz)) else 0
+			local height = 0
+			local shiftX = 0
+			local shiftZ = 0
+			local tiltX = 0
+			local tiltZ = 0
+			local tiltW = 1
+			if f > 0 then
+				local offset = rowHeight[k]
+				if withRipples then
+					offset += Ripples.sample(worldX, worldZ, now)
 				end
-				local index = i + j * BONES + 1
-				local last = lastHeight[index]
-				-- Near a crest the height barely changes while the shift changes fastest, so test both.
-				if
-					math.abs(height - last) >= EPSILON
-					or math.abs(shiftX - lastShiftX[index]) >= EPSILON
-					or math.abs(shiftZ - lastShiftZ[index]) >= EPSILON
-					or (height == 0 and last ~= 0)
-				then
-					lastHeight[index] = height
-					lastShiftX[index] = shiftX
-					lastShiftZ[index] = shiftZ
-					local bones = pointBones[index]
-					local ups = pointUps[index]
-					local easts = pointEasts[index]
-					local souths = pointSouths[index]
-					local rests = pointRests[index]
-					local restInverses = pointRestInverses[index]
-					for b = 1, #bones do
-						-- Move in world axes, then tilt to the slope in world space: rest⁻¹ · tilt · rest.
-						local move = ups[b] * height + easts[b] * shiftX + souths[b] * shiftZ
-						bones[b].Transform = CFrame.new(move) * restInverses[b] * tilt * rests[b]
-					end
+				height = math.clamp(f * offset, -MAX_OFFSET, MAX_OFFSET)
+				shiftX = f * rowShiftX[k]
+				shiftZ = f * rowShiftZ[k]
+				if tilted then
+					tiltX, tiltZ, tiltW = slopeTilt(f * rowSlopeX[k], f * rowSlopeZ[k])
+				end
+			end
+			local index = first + (k - 1) * slices + j * BONES + 1
+			local last = lastHeight[index]
+			-- Near a crest the height barely changes while the shift changes fastest, so test both.
+			if
+				math.abs(height - last) >= EPSILON
+				or math.abs(shiftX - lastShiftX[index]) >= EPSILON
+				or math.abs(shiftZ - lastShiftZ[index]) >= EPSILON
+				or (height == 0 and last ~= 0)
+			then
+				lastHeight[index] = height
+				lastShiftX[index] = shiftX
+				lastShiftZ[index] = shiftZ
+				local bones = pointBones[index]
+				local ups = pointUps[index]
+				local easts = pointEasts[index]
+				local souths = pointSouths[index]
+				for b = 1, #bones do
+					-- Move in world axes, then tilt to the slope in world space: rest⁻¹ · tilt · rest,
+					-- which is the tilt about its axis turned into the bone's rest frame.
+					local move = ups[b] * height + easts[b] * shiftX + souths[b] * shiftZ
+					local axis = easts[b] * tiltX + souths[b] * tiltZ
+					bones[b].Transform = CFrame.new(move.X, move.Y, move.Z, axis.X, axis.Y, axis.Z, tiltW)
 				end
 			end
 		end
@@ -430,7 +450,17 @@ end
 -- as the spec says for the camera-crossing test. The bones are drawn shifted towards the crests,
 -- so the sea's point that ends up over (x, z) is found by undoing the shift once.
 function Surface.drawnHeight(x: number, z: number, now: number, cameraPosition: Vector3): number
-	return (Surface.drawnSurface(x, z, now, cameraPosition))
+	if not running or boneCount == 0 then
+		return SEA
+	end
+	local dx = x - cameraPosition.X
+	local dz = z - cameraPosition.Z
+	local f = fade(math.sqrt(dx * dx + dz * dz))
+	if f <= 0 then
+		return SEA
+	end
+	local shiftX, shiftZ = Swell.shift(x, z, now)
+	return SEA + math.clamp(f * Swell.offset(x - f * shiftX, z - f * shiftZ, now), -MAX_OFFSET, MAX_OFFSET)
 end
 
 -- The drawn surface at (x, z): its height, as drawnHeight gives it, and its slope along x and z,
@@ -445,7 +475,7 @@ function Surface.drawnSurface(x: number, z: number, now: number, cameraPosition:
 	if f <= 0 then
 		return SEA, 0, 0
 	end
-	local _, _, _, shiftX, shiftZ = Swell.sample(x, z, now)
+	local shiftX, shiftZ = Swell.shift(x, z, now)
 	local height, slopeX, slopeZ = Swell.sample(x - f * shiftX, z - f * shiftZ, now)
 	return SEA + math.clamp(f * height, -MAX_OFFSET, MAX_OFFSET), f * slopeX, f * slopeZ
 end
@@ -480,7 +510,8 @@ function Surface.ride(particles: ParticleEmitter, x: number, z: number, now: num
 	particles.Acceleration = Vector3.new(0, (after - 2 * here + before) / (RIDE_DT * RIDE_DT), 0)
 end
 
-function Surface.update(now: number, cameraPosition: Vector3)
+-- surfaceY is the drawn surface's height under the camera, Surface.drawnHeight there.
+function Surface.update(now: number, cameraPosition: Vector3, surfaceY: number)
 	if not running then
 		return
 	end
@@ -493,7 +524,6 @@ function Surface.update(now: number, cameraPosition: Vector3)
 	end
 
 	-- Which side the camera sees, with hysteresis so skimming the surface doesn't flicker.
-	local surfaceY = Surface.drawnHeight(cameraPosition.X, cameraPosition.Z, now, cameraPosition)
 	local sideChanged = false
 	if above and cameraPosition.Y < surfaceY - HYSTERESIS then
 		setSide(false)

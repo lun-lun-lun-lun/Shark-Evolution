@@ -1,6 +1,7 @@
 --!strict
 -- Per-leg frame time, water code time and memory for the water bake-off. Each leg prints one
--- BAKEOFF| line, which Studio also writes to its log file for tools/record.py to collect.
+-- BAKEOFF| line, which Studio also writes to its log file for tools/record.py to collect. The
+-- water code's time is also split by part (Metrics.PARTS), each printed as a mean and a p95.
 
 local Stats = game:GetService("Stats")
 
@@ -10,6 +11,12 @@ local RENDER_STATS = { "SceneDrawcallCount", "RenderCPUFrameTime", "RenderGPUFra
 
 local frameMs: { number } = table.create(CAPACITY, 0)
 local waterMs: { number } = table.create(CAPACITY, 0)
+-- fx: the camera's surface height, the look and the underwater dressing, timed apart from water.
+local PARTS = { "fx", "surface", "splashes", "whitecaps", "foam", "shore" }
+local partMs: { { number } } = {}
+for index = 1, #PARTS do
+	partMs[index] = table.create(CAPACITY, 0)
+end
 local renderSums: { number } = table.create(#RENDER_STATS, 0)
 local renderReadable: { boolean } = table.create(#RENDER_STATS, true)
 local count = 0
@@ -21,6 +28,8 @@ local runningFrame = 16.7
 local runningWater = 0
 
 local Metrics = {}
+
+Metrics.PARTS = PARTS
 
 local function readStat(name: string): number?
 	local ok, value = pcall(function()
@@ -64,7 +73,16 @@ function Metrics.begin(variantName: string, legName: string, isLeg: boolean)
 	end
 end
 
-function Metrics.frame(dt: number, waterMilliseconds: number)
+local function mean(values: { number }, n: number): number
+	local sum = 0
+	for index = 1, n do
+		sum += values[index]
+	end
+	return sum / n
+end
+
+-- parts: each part's milliseconds this frame, in Metrics.PARTS order.
+function Metrics.frame(dt: number, waterMilliseconds: number, parts: { number })
 	local ms = dt * 1000
 	runningFrame += (ms - runningFrame) * 0.05
 	runningWater += (waterMilliseconds - runningWater) * 0.05
@@ -74,6 +92,9 @@ function Metrics.frame(dt: number, waterMilliseconds: number)
 	count += 1
 	frameMs[count] = ms
 	waterMs[count] = waterMilliseconds
+	for index = 1, #PARTS do
+		partMs[index][count] = parts[index]
+	end
 	if count % 10 == 0 then
 		renderSamples += 1
 		for index, name in RENDER_STATS do
@@ -113,8 +134,13 @@ function Metrics.finish()
 		("water_p50=%.3f"):format(percentile(waterMs, count, 0.5)),
 		("water_p95=%.3f"):format(percentile(waterMs, count, 0.95)),
 		("water_max=%.3f"):format(percentile(waterMs, count, 1)),
+		("water_mean=%.4f"):format(mean(waterMs, count)),
 		("mem=%.0f"):format(totalMemory()),
 	}
+	for index, name in PARTS do
+		table.insert(fields, ("%s_mean=%.4f"):format(name, mean(partMs[index], count)))
+		table.insert(fields, ("%s_p95=%.4f"):format(name, percentile(partMs[index], count, 0.95)))
+	end
 	for _, name in MEMORY_TAGS do
 		table.insert(fields, ("%s=%.1f"):format(name, memoryForTag(name)))
 	end

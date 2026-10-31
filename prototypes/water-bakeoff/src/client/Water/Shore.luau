@@ -7,7 +7,7 @@
 -- back, dense and fresh on the way up and thinning to lace on the way back, and a crest that
 -- reaches the shore breaks into surf just off it, as drone footage of beaches shows (2026-10-31).
 -- Drawn while the camera is above water within SHORE_RANGE. Each frame moves a quarter of the
--- points and rings near enough to the camera to ride a drawn swell.
+-- points and rings near enough to the camera to ride a drawn swell, the rings in one BulkMoveTo.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -49,6 +49,13 @@ type Island = {
 	radius: number,
 	points: { Attachment },
 	beams: { Beam },
+	-- Each point's way out from the centre, level; its way along the shore; the attachment's
+	-- secondary axis; and where the way out meets the island at sea level.
+	radials: { Vector3 },
+	tangents: { Vector3 },
+	sides: { Vector3 },
+	seaX: { number },
+	seaZ: { number },
 	heights: { number },
 	rising: { boolean },
 	nextSurf: number,
@@ -67,6 +74,8 @@ type Ring = {
 local holder: Part
 local islands: { Island } = {}
 local rings: { Ring } = {}
+local ringParts: { BasePart } = {}
+local ringCFrames: { CFrame } = {}
 local random = Random.new(31)
 local watching = false
 local nextLook = 0
@@ -93,21 +102,40 @@ local function flatBeam(a0: Attachment, a1: Attachment, texture: string): Beam
 	return beam
 end
 
+-- How far from a ball-shaped island's centre, across, the water meets it at `height`.
+local function acrossBall(centreY: number, radius: number, height: number): number
+	local below = height - centreY
+	return math.sqrt(math.max(radius * radius - below * below, 0))
+end
+
 local function addIsland(ball: BasePart)
 	local island: Island = {
 		centre = ball.Position,
 		radius = ball.Size.X / 2,
 		points = {},
 		beams = {},
+		radials = {},
+		tangents = {},
+		sides = {},
+		seaX = {},
+		seaZ = {},
 		heights = {},
 		rising = {},
 		nextSurf = 0,
 		flat = false,
 	}
+	local atSea = acrossBall(island.centre.Y, island.radius, SEA)
 	for index = 1, SEGMENTS do
 		local point = Instance.new("Attachment")
 		point.Parent = holder
 		island.points[index] = point
+		local angle = (index - 1) / SEGMENTS * 2 * math.pi
+		local radial = Vector3.new(math.cos(angle), 0, math.sin(angle))
+		island.radials[index] = radial
+		island.tangents[index] = Vector3.new(-radial.Z, 0, radial.X)
+		island.sides[index] = -radial * INLAND
+		island.seaX[index] = island.centre.X + atSea * radial.X
+		island.seaZ[index] = island.centre.Z + atSea * radial.Z
 		island.heights[index] = SEA
 		island.rising[index] = true
 	end
@@ -226,22 +254,18 @@ local function show(on: boolean)
 	end
 end
 
--- How far from a ball-shaped island's centre, across, the water meets it at `height`.
 local function across(island: Island, height: number): number
-	local below = height - island.centre.Y
-	return math.sqrt(math.max(island.radius * island.radius - below * below, 0))
+	return acrossBall(island.centre.Y, island.radius, height)
 end
 
--- Where the drawn surface meets the island at `angle`: the band's middle, out to sea from the
+-- Where the drawn surface meets the island at point `index`: the band's middle, out to sea from the
 -- waterline by EDGE of its half width, and the surface's height there.
-local function waterline(island: Island, angle: number, now: number, cameraPosition: Vector3): (Vector3, number)
+local function waterline(island: Island, index: number, now: number, cameraPosition: Vector3): (Vector3, number)
 	local centre = island.centre
-	local cos = math.cos(angle)
-	local sin = math.sin(angle)
-	local guess = across(island, SEA)
-	local height = Surface.drawnHeight(centre.X + guess * cos, centre.Z + guess * sin, now, cameraPosition)
+	local radial = island.radials[index]
+	local height = Surface.drawnHeight(island.seaX[index], island.seaZ[index], now, cameraPosition)
 	local out = across(island, height) + EDGE * WIDTH / 2
-	return Vector3.new(centre.X + out * cos, height + LIFT, centre.Z + out * sin), height
+	return Vector3.new(centre.X + out * radial.X, height + LIFT, centre.Z + out * radial.Z), height
 end
 
 -- Shore foam goes with the mesh surface; Terrain water draws its own.
@@ -286,11 +310,9 @@ function Shore.update(now: number, cameraPosition: Vector3, surfaceY: number)
 		local first = if flat then 1 else slice
 		local step = if flat then 1 else SLICES
 		for index = first, SEGMENTS, step do
-			local angle = (index - 1) / SEGMENTS * 2 * math.pi
-			local point, height = waterline(island, angle, now, cameraPosition)
-			local radial = Vector3.new(math.cos(angle), 0, math.sin(angle))
-			local tangent = Vector3.new(-radial.Z, 0, radial.X)
-			island.points[index].WorldCFrame = CFrame.fromMatrix(point, tangent, -radial * INLAND)
+			local point, height = waterline(island, index, now, cameraPosition)
+			local radial = island.radials[index]
+			island.points[index].WorldCFrame = CFrame.fromMatrix(point, island.tangents[index], island.sides[index])
 			local rising = height >= island.heights[index]
 			island.heights[index] = height
 			if rising ~= island.rising[index] then
@@ -310,6 +332,8 @@ function Shore.update(now: number, cameraPosition: Vector3, surfaceY: number)
 			end
 		end
 	end
+	table.clear(ringParts)
+	table.clear(ringCFrames)
 	for index = slice, #rings, SLICES do
 		local ring = rings[index]
 		local dx = ring.x - cameraPosition.X
@@ -318,8 +342,12 @@ function Shore.update(now: number, cameraPosition: Vector3, surfaceY: number)
 		if not (flat and ring.flat) then
 			ring.flat = flat
 			local height = Surface.drawnHeight(ring.x, ring.z, now, cameraPosition)
-			ring.part.CFrame = CFrame.new(ring.x, height + LIFT, ring.z)
+			table.insert(ringParts, ring.part)
+			table.insert(ringCFrames, CFrame.new(ring.x, height + LIFT, ring.z))
 		end
+	end
+	if #ringParts > 0 then
+		Workspace:BulkMoveTo(ringParts, ringCFrames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 end
 
