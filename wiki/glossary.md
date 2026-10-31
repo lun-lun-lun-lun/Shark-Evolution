@@ -29,8 +29,8 @@ Use these terms exactly, in code names and in docs. Add new terms here when you 
 | Data ping | Latency including queueing. It rises above network ping when a link is saturated. |
 | p95, p99 | The 95th and 99th percentile of a measurement, such as frame time. Budgets are set on p95. |
 | Dry ocean | The world has no Terrain water; the underwater look and swimming are our own. |
-| Sea level | The flat plane `y = SEA_LEVEL_Y` that gameplay treats as the sea surface. The drawn surface moves around it. |
-| Swell | The visual waves: sine waves of position and server time, drawn by surface bones near the camera. Gameplay never uses it. |
+| Sea level | `SEA_LEVEL_Y`, the sea's mean height. The swell moves the surface around it. |
+| Swell | The sea's big waves: a function of position and server time that gameplay treats as the sea surface ([D15](decisions.md#d15-gameplay-follows-the-swell)), drawn by surface bones near the camera. |
 | Splash ring | A flat particle that grows and fades where something crosses the surface. |
 | Ripple | A ring wave that a big splash adds to the swell bones at water tier 2. |
 | Water tier | A client's water quality level, 0–2, picked from its measured frame time. |

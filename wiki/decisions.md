@@ -24,6 +24,7 @@ The evidence for D1–D14 is in the [2026-10-30 tech stack report](../reports/Ro
 | [D12](#d12-testing-and-delivery) | Testing and delivery | active |
 | [D13](#d13-performance-budgets-and-first-milestone) | Performance budgets and first milestone | active |
 | [D14](#d14-name-and-originality) | Name and originality | active |
+| [D15](#d15-gameplay-follows-the-swell) | Gameplay follows the swell | active |
 
 ## D1. Toolchain
 
@@ -203,3 +204,15 @@ The evidence for D1–D14 is in the [2026-10-30 tech stack report](../reports/Ro
 - **Decision:** "Shark Evolution" is a working title; publish under a distinct name. Sharks, characters, UI, maps, logo and audio are original. Keep a record of where each asset came from (an asset provenance page, once assets exist).
 - **Why:** "Hungry Shark" is a Ubisoft trademark, the franchise is still supported, and rights holders can have whole games removed from Roblox. Genre ideas (eating to grow, real species, boosting, PvP biting) aren't protected. This is a reading of Roblox's policy, not legal advice; no trademark registry was checked.
 - **Revisit when:** a title is chosen; then check that it isn't confusingly close to an existing game.
+
+## D15. Gameplay follows the swell
+
+- **Status:** active, 2026-10-31
+- **Decision:**
+  - Gameplay's sea surface is the swell: `SEA_LEVEL_Y + Swell.height(x, z, t)` at server time `t`, one pure function in `src/shared/` that every client and the server compute the same way, and that the drawn surface matches near the camera. It replaces the flat plane `y = SEA_LEVEL_Y`.
+  - Whether a shark is in the water or out of it (swimming, leaving the water, re-entry) uses that height, and so do the server's position checks near the surface. Splashes and wakes, which are visual, read the drawn surface.
+  - Every water tier draws the swell, so what players see matches gameplay. Tier 0 updates fewer bones a frame and doesn't tilt them.
+
+  Details: [water](systems/water.md), [shark-movement](systems/shark-movement.md).
+- **Why:** the developer chose surfer-sized waves, about 9 studs from trough to crest, and chose for gameplay to follow them (2026-10-31). Under a flat gameplay plane, a shark 2 studs under sea level would show in the air in a trough. The swell is a deterministic function of position and server time, so both sides compute it without sending anything.
+- **Revisit when:** computing the swell for every client's physics or the server's checks breaks the frame budgets, or playtests find the moving surface gets in the way of eating and biting near it.

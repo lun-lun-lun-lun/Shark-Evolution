@@ -13,7 +13,7 @@ local BakeoffConfig = require(Shared:WaitForChild("Bakeoff"):WaitForChild("Bakeo
 local Schedule = require(Shared.Bakeoff.Schedule)
 local Route = require(Shared.Bakeoff.Route)
 
-local WaterConfig = require(Shared:WaitForChild("Water"):WaitForChild("WaterConfig"))
+local Swell = require(Shared:WaitForChild("Water"):WaitForChild("Swell"))
 
 local Hud = require(script.Bakeoff.Hud)
 local Metrics = require(script.Bakeoff.Metrics)
@@ -32,8 +32,6 @@ local VARIANT_TIER: { [string]: number } = { M0 = 0, M1 = 1, M2 = 2 }
 -- bigger swell swamped the above-water camera at 9 studs (2026-10-30).
 local RIDE_SHARK: { [string]: boolean } = { skim = true, above = true, boost = true }
 local RIDE_CAMERA: { [string]: boolean } = { skim = true, boost = true, above = true, watch = true }
-
-local SEA = WaterConfig.SEA_LEVEL_Y
 
 local camera = Workspace.CurrentCamera
 camera.CameraType = Enum.CameraType.Scriptable
@@ -127,11 +125,11 @@ local function enterSegment(segment: Schedule.Segment)
 	end
 end
 
--- Lift `cframe` by the drawn swell under it.
-local function onSwell(cframe: CFrame, now: number, cameraPosition: Vector3): CFrame
+-- Lift `cframe` by gameplay's swell height under it (decision D15), which the drawn surface
+-- matches near the camera.
+local function onSwell(cframe: CFrame, now: number): CFrame
 	local position = cframe.Position
-	local lift = Surface.drawnHeight(position.X, position.Z, now, cameraPosition) - SEA
-	return if lift == 0 then cframe else cframe + Vector3.new(0, lift, 0)
+	return cframe + Vector3.new(0, Swell.height(position.X, position.Z, now), 0)
 end
 
 RunService:BindToRenderStep("BakeoffCamera", Enum.RenderPriority.Camera.Value + 1, function()
@@ -139,12 +137,11 @@ RunService:BindToRenderStep("BakeoffCamera", Enum.RenderPriority.Camera.Value + 
 	local segment, t = Schedule.locate(now - startTime)
 	Route.evaluate(segment.leg, t, segment.duration, Lighting:GetSunDirection(), pose)
 	if Surface.hasSwell() then
-		local cameraPosition = pose.camera.Position
 		if RIDE_SHARK[segment.leg] then
-			pose.hero = onSwell(pose.hero, now, cameraPosition)
+			pose.hero = onSwell(pose.hero, now)
 		end
 		if RIDE_CAMERA[segment.leg] then
-			pose.camera = onSwell(pose.camera, now, cameraPosition)
+			pose.camera = onSwell(pose.camera, now)
 		end
 	end
 	camera.CFrame = pose.camera

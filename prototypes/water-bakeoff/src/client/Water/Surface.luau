@@ -5,7 +5,8 @@
 -- to the haze. A part's ripple frames map from its corner, so the patch and the frame step with the
 -- camera in whole FLIPBOOK_STUDS and the ripples stay put in the world. The swell is written
 -- round-robin to the patch's bones, which it lifts, tilts and shifts sideways towards the crests.
--- Everything is half see-through over opaque depth sheets.
+-- Gameplay follows the swell (decision D15), so every tier draws it; tier 0 updates fewer bones a
+-- frame and doesn't tilt them. Everything is half see-through over opaque depth sheets.
 -- Changing a skinned mesh's material costs a render spike, so a frame step changes only the side of
 -- the patch the camera can see; the plain parts cost nothing and switch between the top's and the
 -- underside's look when the camera crosses the surface.
@@ -275,7 +276,8 @@ end
 -- stepped, since every bone then sits over a new point of the sea.
 local function updateBones(now: number, cameraPosition: Vector3)
 	frameIndex += 1
-	local slices = if refreshAll then 1 elseif tier >= 2 then 2 else 3
+	local slices = if refreshAll then 1 elseif tier >= 2 then 2 elseif tier == 1 then 3 else 4
+	local tilted = tier >= 1
 	local slice = frameIndex % slices
 	refreshAll = false
 	local withRipples = tier >= 2
@@ -301,7 +303,9 @@ local function updateBones(now: number, cameraPosition: Vector3)
 					height = math.clamp(f * offset, -MAX_OFFSET, MAX_OFFSET)
 					shiftX = f * sampleShiftX
 					shiftZ = f * sampleShiftZ
-					tilt = slopeTilt(f * slopeX, f * slopeZ)
+					if tilted then
+						tilt = slopeTilt(f * slopeX, f * slopeZ)
+					end
 				end
 				local index = i + j * BONES + 1
 				local last = lastHeight[index]
@@ -425,7 +429,7 @@ end
 -- as the spec says for the camera-crossing test. The bones are drawn shifted towards the crests,
 -- so the sea's point that ends up over (x, z) is found by undoing the shift once.
 function Surface.drawnHeight(x: number, z: number, now: number, cameraPosition: Vector3): number
-	if not running or tier < 1 or boneCount == 0 then
+	if not running or boneCount == 0 then
 		return SEA
 	end
 	local dx = x - cameraPosition.X
@@ -439,9 +443,14 @@ function Surface.drawnHeight(x: number, z: number, now: number, cameraPosition: 
 	return SEA + math.clamp(f * height, -MAX_OFFSET, MAX_OFFSET)
 end
 
--- Whether the surface is drawn with a swell: tier 1 and up, with the patch template.
+-- Whether the surface is drawn with a swell: at every tier, given the patch template.
 function Surface.hasSwell(): boolean
-	return running and tier >= 1 and boneCount > 0
+	return running and boneCount > 0
+end
+
+-- The water tier the surface runs at, or -1 when it isn't running.
+function Surface.currentTier(): number
+	return if running then tier else -1
 end
 
 -- Make the next particles from a flat emitter (one facing along its vertical velocity) move up and
@@ -501,7 +510,7 @@ function Surface.update(now: number, cameraPosition: Vector3)
 			showFrame(index)
 		end
 	end
-	if tier >= 1 and boneCount > 0 then
+	if boneCount > 0 then
 		updateBones(now, cameraPosition)
 	end
 end

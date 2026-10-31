@@ -1,7 +1,7 @@
 --!strict
 -- Spec: wiki/systems/water.md (Whitecaps)
 -- Where the swell's waves add up to a tall crest, the crest breaks: a line of foam along it and
--- spray blown off downwind. A few random points a second are tested ahead of a camera above water,
+-- spray blown off downwind. Water tiers 1 and 2 only. A few random points a second are tested ahead of a camera above water,
 -- so whitecaps come and go on the crests in view. Costs a few swell samples a frame.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -120,7 +120,7 @@ end
 
 function Whitecaps.update(dt: number, now: number, cameraCFrame: CFrame)
 	local position = cameraCFrame.Position
-	if not Surface.hasSwell() or position.Y < SEA then
+	if not Surface.hasSwell() or Surface.currentTier() < 1 or position.Y < SEA then
 		timer = 0
 		return
 	end

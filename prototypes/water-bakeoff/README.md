@@ -5,8 +5,8 @@ A throwaway test place that runs every water variant from [wiki/systems/water.md
 | Variant | What runs |
 |---|---|
 | Off | No water surface (the baseline) |
-| M0 | Mesh water, tier 0: one 384-stud swell patch that steps with the camera, framed by plain parts out to the haze; Terrain water's kind of ripples, a 32-frame normal-map loop played by switching each part's material variant; half see-through over depth sheets, with splashes and wakes |
-| M1 | Tier 1: adds the swell, peaked waves up to about 9 studs high drawn by bones that are lifted, tilted to the slope and shifted towards the crests, with whitecaps on the tallest crests |
+| M0 | Mesh water, tier 0: one 384-stud swell patch that steps with the camera, framed by plain parts out to the haze; Terrain water's kind of ripples, a 32-frame normal-map loop played by switching each part's material variant; half see-through over depth sheets, with splashes and wakes. Gameplay follows the swell, so tier 0 draws it too, with untilted bones at a lower rate |
+| M1 | Tier 1: the swell's full form, peaked waves up to about 9 studs high drawn by bones that are lifted, tilted to the slope and shifted towards the crests, with whitecaps on the tallest crests |
 | M2 | Tier 2: adds heaves of the water from big splashes |
 | T | Terrain water from the seabed to sea level, with the same particle splashes |
 

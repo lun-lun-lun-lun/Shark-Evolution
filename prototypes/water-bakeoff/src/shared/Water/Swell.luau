@@ -73,6 +73,15 @@ function Swell.sample(x: number, z: number, t: number): (number, number, number,
 	return height, slopeX / stretch, slopeZ / stretch, shiftX, shiftZ
 end
 
+-- Gameplay's sea surface (decision D15): the swell's height above sea level at world (x, z) and
+-- server time t, as the shifted surface draws it. The shift moves the sea's points sideways, so
+-- the point that ends up over (x, z) is found by undoing the shift once. Client physics, the
+-- server's position checks and the drawn surface all use this, so they agree.
+function Swell.height(x: number, z: number, t: number): number
+	local _, _, _, shiftX, shiftZ = Swell.sample(x, z, t)
+	return (Swell.sample(x - shiftX, z - shiftZ, t))
+end
+
 function Swell.amplitudeSum(): number
 	return amplitudeSum
 end

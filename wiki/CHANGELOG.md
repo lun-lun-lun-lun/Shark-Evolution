@@ -6,6 +6,7 @@ Format: `- [page](link) — what changed`
 
 ## 2026-10-31
 
+- [decisions](decisions.md), [water](systems/water.md), [glossary](glossary.md), [testing-and-performance](systems/testing-and-performance.md) — Gameplay follows the swell (D15): the sea surface is the swell's height from one shared function, and every water tier draws the swell.
 - [decisions](decisions.md), [water](systems/water.md) — The developer chose mesh water over Terrain water: D8 stands, and the water bake-off's phone runs now size the mesh water tiers.
 
 ## 2026-10-30

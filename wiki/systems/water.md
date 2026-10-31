@@ -2,7 +2,7 @@
 title: Water
 status: planned
 code: []
-decisions: [D8]
+decisions: [D8, D15]
 related: [rendering, shark-movement, animation, architecture, testing-and-performance]
 last_verified: n/a (no code yet)
 ---
@@ -11,15 +11,16 @@ last_verified: n/a (no code yet)
 
 ## Summary
 
-There is no Terrain water ([D8](../decisions.md#d8-world-rendering)), so each client draws the sea surface itself: one skinned swell patch around the camera, framed by plain parts out to the haze, with one look from above and another from below, a swell of peaked, surfer-sized waves moved by bones, whitecaps on the tallest crests, and splashes, wakes and bubbles made from pooled particles and shaped after real footage. The look copies Roblox Terrain water, matched against it in the bake-off. Its ripples work the way Terrain water's do, as a loop of normal-map frames, played by switching each part's material variant. The surface is half see-through, so players see fish and sharks under it. It is all client-side decoration driven by server time, so water costs the server nothing and sends nothing over the network. Water tiers scale the effects to the phone. Each ripple frame also has a colour map, so the ripples hold at the lowest graphics level, where Roblox drops normal maps; the evidence for baking is in the [water research report](../../reports/Game%20water%20visuals%20and%20techniques.md). The developer chose this mesh water over Terrain water after the bake-off's sixth round (2026-10-31), so D8 stands. Everything here beyond D8 is still a proposal; the bake-off's phone runs will set the water tiers.
+There is no Terrain water ([D8](../decisions.md#d8-world-rendering)), so each client draws the sea surface itself: one skinned swell patch around the camera, framed by plain parts out to the haze, with one look from above and another from below, a swell of peaked, surfer-sized waves moved by bones, whitecaps on the tallest crests, and splashes, wakes and bubbles made from pooled particles and shaped after real footage. The look copies Roblox Terrain water, matched against it in the bake-off. Its ripples work the way Terrain water's do, as a loop of normal-map frames, played by switching each part's material variant. The surface is half see-through, so players see fish and sharks under it. Gameplay follows the swell ([D15](../decisions.md#d15-gameplay-follows-the-swell)): the sea surface is the swell's height, from one pure function that every client and the server compute from server time. Everything else is client-side decoration, so water sends nothing over the network. Water tiers scale the effects to the phone. Each ripple frame also has a colour map, so the ripples hold at the lowest graphics level, where Roblox drops normal maps; the evidence for baking is in the [water research report](../../reports/Game%20water%20visuals%20and%20techniques.md). The developer chose this mesh water over Terrain water after the bake-off's sixth round (2026-10-31), so D8 stands. Everything here beyond D8 is still a proposal; the bake-off's phone runs will set the water tiers.
 
 ## Spec
 
 ### Ownership [proposed]
 
-- Water is client-side visuals only. The server never reads swell, ripple or splash state.
-- Gameplay (movement, server checks) treats the surface as the flat plane `y = SEA_LEVEL_Y`. Since the swell grew to waves about 9 studs high (2026-10-30), the drawn surface visibly departs from that plane: see Open questions. Splash, wake and whitecap detection read the drawn surface instead, because they are visual only.
-- The swell is pure functions in `src/shared/` (`Swell.offset` for the height, `Swell.sample` for height, slope and sideways shift), so every client draws the same swell at the same server time, the server could compute it too, and Lune can test it. The surface, splashes, whitecaps, ripples and water tiers live in `src/client/`.
+- Gameplay's sea surface is the swell ([D15](../decisions.md#d15-gameplay-follows-the-swell)): `SEA_LEVEL_Y + Swell.height(x, z, t)`, not the flat plane `y = SEA_LEVEL_Y`. Client physics and the server's position checks use it to tell whether a shark is in the water, so what players see matches gameplay. The developer chose this over shrinking the waves to about ±2 studs (2026-10-31).
+- The server reads only the swell's height. Ripples, splashes, wakes, whitecaps and the look are client-side visuals; splash, wake and whitecap detection read the drawn surface.
+- The drawn surface fades the swell out between `SWELL_FULL_RADIUS` and `SWELL_ZERO_RADIUS` from the camera, but gameplay's doesn't, so a distant shark bobs on the swell over water drawn flat. Fog hides most of it.
+- The swell is pure functions in `src/shared/` (`Swell.height` for gameplay's surface, `Swell.sample` for height, slope and sideways shift, `Swell.offset` for the plain height), so every client and the server compute the same swell at the same server time, and Lune can test it. The surface, splashes, whitecaps, ripples and water tiers live in `src/client/`.
 
 ### Surface [proposed]
 
@@ -84,7 +85,7 @@ Use plain numbers rather than Vector3: Vector3 components are single-precision, 
 - Updates go round-robin over the patch's bones: each frame writes one slice (a third of the bones at tier 1, half at tier 2), so the per-frame cost is steady. When the patch steps, every bone sits over a new point of the sea, so that frame writes all of them and the drawn swell doesn't jump.
 - Bones beyond `SWELL_ZERO_RADIUS` stay flat. A bone is only written when its height or its shift changes by more than 0.003 studs; near a crest the height barely changes while the shift changes fastest.
 - When the camera is deeper below `SEA_LEVEL_Y` than the fog distance, the surface can't be seen: stop bone updates and hide the surface until the camera rises back within range.
-- **The drawn height at a point** (`Surface.drawnHeight`): the shift moves the sea's points sideways, so the point drawn over (x, z) is found by undoing the shift once: `h(x − shiftX(x, z), z − shiftZ(x, z))`, faded by distance from the camera. Crossing tests, splashes, foam and the stand-ins riding the swell use it.
+- **The height at a point:** the shift moves the sea's points sideways, so the point drawn over (x, z) is found by undoing the shift once: `h(x − shiftX(x, z), z − shiftZ(x, z))`. That is `Swell.height`, gameplay's surface, which the bake-off's stand-in sharks ride. `Surface.drawnHeight` is the same faded by distance from the camera, as drawn; crossing tests, splashes and foam use it.
 
 ### Whitecaps (tiers 1–2) [proposed]
 
@@ -94,7 +95,7 @@ Use plain numbers rather than Vector3: Vector3 components are single-precision, 
 
 ### Crossing the surface [proposed]
 
-- Each frame, compare the camera's height with the drawn surface at the camera (`Surface.drawnHeight`) at tiers 1–2, or `SEA_LEVEL_Y` at tier 0. Ripples are ignored.
+- Each frame, compare the camera's height with the drawn surface at the camera (`Surface.drawnHeight`), at every tier. Ripples are ignored.
 - Switch to the underwater look when the camera is more than `CROSSING_HYSTERESIS` below that height, and back when it is more than `CROSSING_HYSTERESIS` above, so a camera skimming the surface doesn't flicker.
 - The underwater look is the depth zones on the [rendering](rendering.md#depth-zones-proposed) page. The switch across the surface is instant; changes between depth zones tween over 1 s. The above-water look isn't designed yet.
 - The same crossing switches the frame parts between the top's look and the underside's, and puts the current ripple frame on the side of the patch that has come into view.
@@ -144,7 +145,7 @@ Shaped after real photos and footage (2026-10-30): a breaching shark throws up a
 
 | Tier | Swell | Ripples | Ripple frames | Splashes, wakes, see-through |
 |---|---|---|---|---|
-| 0 | Off, bones flat | Off | 16 Hz | On |
+| 0 | Untilted, no whitecaps; a quarter of the lattice points per frame (each about 15 Hz at 60 FPS) | Off | 16 Hz | On |
 | 1 | Peaked and tilted, with whitecaps; a third of the lattice points per frame (each about 20 Hz at 60 FPS) | Off | 16 Hz | On |
 | 2 | Peaked and tilted, with whitecaps; half of the lattice points per frame (each about 30 Hz at 60 FPS) | On | 16 Hz | On |
 
@@ -153,7 +154,7 @@ The ripple frames cost three calls per step at every tier, so they don't scale d
 - Every client starts at tier 1.
 - Frame time is the time between consecutive Heartbeat steps, kept in a preallocated ring buffer of `TIER_WINDOW` frames. At the end of each window, take its p95.
 - Two windows in a row above `TIER_DOWN_MS`: drop one tier. Six windows in a row below `TIER_UP_MS`: rise one tier. After two drops in a session, never rise again, so the tier can't oscillate.
-- Dropping to tier 0 flattens the bones over the next few frames, one slice at a time.
+- Every tier draws the swell, because gameplay follows it ([D15](../decisions.md#d15-gameplay-follows-the-swell)): a flat tier 0 would leave sharks bobbing on an invisible swell. Dropping to tier 0 only slows the bone updates and stops the tilt.
 
 ### Constants [proposed]
 
@@ -161,7 +162,7 @@ These are proposed names, for a `WaterConfig` module.
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `SEA_LEVEL_Y` | set with the map | Gameplay's flat surface |
+| `SEA_LEVEL_Y` | set with the map | The sea's mean level; gameplay's surface is the swell around it (D15) |
 | `SURFACE_MAX_OFFSET` | 10 studs | Clamp on the drawn surface (swell plus ripples) |
 | `SWELL_MAX_AMPLITUDE` | 9 studs | Cap on the sum of the swell amplitudes |
 | `PATCH_SIZE` | 384 studs | Swell patch width; `PATCH_SIZE / 2 − FLIPBOOK_STUDS / 2` must reach past `SWELL_ZERO_RADIUS` |
@@ -265,7 +266,7 @@ Repeat laps for at least 10 minutes per run, because phones slow down as they he
 
 ## Invariants
 
-- The server never reads swell, ripple or splash state; gameplay uses the flat `SEA_LEVEL_Y`.
+- Gameplay's surface is `Swell.height` on every client and the server; the drawn surface uses the same `Swell` functions, so the two agree near the camera. The server never reads ripple or splash state.
 - Splashes, wakes and ripples send no remote events.
 - The swell amplitudes sum to at most `SWELL_MAX_AMPLITUDE`, and the drawn surface never moves more than `SURFACE_MAX_OFFSET` from sea level.
 - Every swell and ripple wavelength is at least 4 × `BONE_SPACING`, so the bone grid can draw it.
@@ -283,7 +284,7 @@ None yet. Planned:
 
 - **Lune specs:**
   - `Swell.offset` and `Swell.sample` return the same values for the same inputs, agree on the height, and stay within the summed amplitudes over a grid of points and times.
-  - Undoing the shift once (`drawnHeight`) lands within 0.5 studs of the height drawn by the shifted bones, over a grid of points and times.
+  - `Swell.height` lands within 0.5 studs of the height drawn by the shifted bones at full fade, over a grid of points and times.
   - `WaterConfig` meets the amplitude, wavelength and steepness invariants.
   - A ripple is 0 beyond its front and after `RIPPLE_LIFETIME`.
   - The splash trigger fires once per crossing, and never for slow crossings, inside the hysteresis or during the cooldown.
@@ -299,7 +300,8 @@ None yet. Planned:
 
 ## Open questions
 
-- **Gameplay against the bigger swell.** Gameplay treats the surface as flat, but the drawn swell now reaches about ±9 studs, so a shark 2 studs under sea level can show in the air in a trough. Either gameplay follows the swell (the swell is pure shared functions, so the client's physics and the server's checks can both compute it at server time; the bake-off's stand-ins already ride it), or the swell shrinks back to what can pass for flat, about ±2 studs. If gameplay follows it, tier 0 can't leave the bones flat, or the shark would bob on an invisible swell.
+- What following the swell costs: client physics needs `Swell.height` (two samples of four waves) each step near the surface, and the server once per position check near it. Untested on a phone or a busy server.
+- Distant sharks bob on gameplay's swell over water drawn flat beyond `SWELL_ZERO_RADIUS`. A bigger patch, or a second, coarser one further out, would draw the swell further.
 - How big the swell may get before it gets in the way of play: eating fish at the surface, aiming bites, and breaching. Calm and rough sea states (the Beaufort steps in the motion brief) could be presets.
 - Breaking, curling waves like surfers ride only happen near a shore, where the water gets shallow. The open sea gets peaked swell and whitecaps; a surf break at a coast would be its own mesh and effect.
 - `SEA_LEVEL_Y`, and whether the map has shallow coasts (the map isn't designed). Fog can't fade a shallow seabed by depth, and the depth sheet only hides what is deeper than `DEPTH_SHEET_DEPTH`.
@@ -330,13 +332,14 @@ None yet. Planned:
   - Skimming just under the surface, as in the boost leg, a pale band filled the lower view from the third round to the fifth. It was the fog: the look's Atmosphere was a second one, which Roblox ignored, so the template's grey haze stayed. Using the template's Atmosphere, with Haze and Offset above 0, makes it blue (2026-10-30).
 - Caustics in shallow zones (two scrolled Textures on nearby seabed tiles, as the research notes suggest) aren't designed. The bake-off's seabed is 160 studs down, too deep to show them.
 - Waves between 32 and 128 studs long are missing: too long for the ripple frames and too short for the 32-stud bones. A second, finer swell patch near the camera would add them, for one more skinned mesh to switch.
-- At Graphics Quality 1, with no bloom or HDR, the added light of sun rays close to the camera clips to solid white planks (boost leg, Studio, 2026-10-31). A LocalScript can read the saved quality level, but not the level Automatic picks, so dimming the rays on low levels needs another signal, such as the measured frame time.
+- At Graphics Quality 1, with no bloom or HDR, the added light of sun rays close to the camera clips to solid white planks, and at boost speed rays just under the camera glare even at level 10 (boost leg, Studio, 2026-10-31). A LocalScript can read the saved quality level, but not the level Automatic picks, so dimming the rays on low levels needs another signal, such as the measured frame time.
 - The sixth round's numbers (PC, Studio, 2026-10-31): the water code's p95 rose about 0.025 ms at tier 1 and 0.04 ms at tier 2 with the fourth wave, Gerstner shift, whitecaps and splash checks against the drawn surface, and frame p95 at Graphics Quality 10 sat at 7.0 ms instead of about 6.0 for tiers 1 and 2, with a median frame unchanged at 5.0 ms. The extra cost is probably the transparent particles and rays drawing over each other, which phones feel more: measure on phones.
 - Whether the swell's fade with distance reads as natural from a shark's-eye camera, or as calm water beyond a rough patch. Beyond 168 studs the sea is flat.
 - The reported mobile particle cap (an open question on the [rendering](rendering.md) page) limits the splash budget.
 
 ## History
 
+- 2026-10-31 — Gameplay follows the swell ([D15](../decisions.md#d15-gameplay-follows-the-swell)), as the developer chose over shrinking the waves: the sea surface is `Swell.height`, one shared function for client physics, the server's checks and the stand-ins, and tier 0 now draws the swell too, untilted and with a quarter of the bones a frame. On a PC, tier 0's water code p95 went from 0.058 to 0.099 ms.
 - 2026-10-31 — The developer chose the mesh water over Terrain water, so [D8](../decisions.md#d8-world-rendering) stands. The bake-off's phone runs now size the mesh water's tiers, and variant T stays only as a reference for the look.
 - 2026-10-30 — Made the sea rougher and the effects shaped after real water, because the developer asked for actual waves like surfer waves, bigger and foamier splashes, better wakes, more bubbles and sun rays, and pointed to real footage.
   - The swell patch grew to 384 studs with bones 32 studs apart (same bone count), and the swell to four peaked, Gerstner-style waves about 9 studs from trough to crest, faded from 56 to 168 studs. Whitecaps break on the tallest crests.
