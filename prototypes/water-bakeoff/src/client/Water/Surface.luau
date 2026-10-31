@@ -6,7 +6,8 @@
 -- camera in whole FLIPBOOK_STUDS and the ripples stay put in the world. The swell is written
 -- round-robin to the patch's bones, which it lifts, tilts and shifts sideways towards the crests.
 -- Gameplay follows the swell (decision D15), so every tier draws it; tier 0 updates fewer bones a
--- frame and doesn't tilt them. Everything is half see-through over opaque depth sheets.
+-- frame and doesn't tilt them. The top is half see-through over opaque depth sheets; the underside
+-- is opaque, so the sun rays under it draw (WaterConfig.UNDERSIDE_TRANSPARENCY).
 -- Changing a skinned mesh's material costs a render spike, so a frame step changes only the side of
 -- the patch the camera can see; the plain parts cost nothing and switch between the top's and the
 -- underside's look when the camera crosses the surface.

@@ -17,10 +17,14 @@ ridges; a breach throws up a skirt of streaky spray with droplets at the tips.
   FxSheet      a fan of spray streaks rising from a white base, for the skirt of a breach
   FxSpray      a cluster of droplets with a little mist
   FxDroplet    one droplet, long and soft, for particles stretched along their flight
-  FxRay        a soft shaft of light with faint streaks, for Beams; length along x
+  FxRay        a curtain of thin shafts of light, for Beams
+  FxWindow     Snell's window: a bright disc with a wavy edge, for a Beam laid flat
+  FxGlow       the sun from under water: a bright core in a soft halo
 
 Every texture is white; the effects colour them. A Trail's or Beam's texture runs along its
-length in x, so the strip, V and ray textures have their length along x and tile along it.
+length down the image (y) and across its width along x (Studio, 2026-10-31), so the strip, V
+and ray textures have their length down the image and tile along it. They were drawn with their
+length along x until then, which turned them sideways: the rays showed as hard-edged planks.
 A fixed seed means rerunning writes the same images.
 
 Usage: python tools/make_fx_textures.py
@@ -117,23 +121,23 @@ def foam_ring(size: int = 256) -> Image.Image:
 
 
 def foam_strip(size: int = 256) -> Image.Image:
-    """Across the strip (y) the white water is densest in the middle, where the wake churns,
-    and thins to lace towards the edges. Along it (x) it tiles."""
-    _, y = grid(size, size)
-    across = np.exp(-((y / 0.5) ** 2)) * smoothstep(1.0, 0.8, np.abs(y))
+    """Across the strip (x) the white water is densest in the middle, where the wake churns,
+    and thins to lace towards the edges. Along it (y) it tiles."""
+    x, _ = grid(size, size)
+    across = np.exp(-((x / 0.5) ** 2)) * smoothstep(1.0, 0.8, np.abs(x))
     density = marble(size)
-    return white(np.clip(density * (0.35 + 0.9 * across), 0, 1) * smoothstep(1.0, 0.85, np.abs(y)))
+    return white(np.clip(density * (0.35 + 0.9 * across), 0, 1) * smoothstep(1.0, 0.85, np.abs(x)))
 
 
-def wake_v(length: int = 256, width: int = 128) -> Image.Image:
+def wake_v(width: int = 128, length: int = 256) -> Image.Image:
     """Seen from above, a fin leaves two bright ridges that spread into a V, with short feathered
     ridges between them. A Trail widening with age draws the V; this texture draws the ridges:
-    bright lines along both edges, a fainter pair inside, and faint cross ripples. Length along
-    x, where it tiles."""
-    x, y = grid(length, width)
-    across = np.abs(y)
+    bright lines along both edges, a fainter pair inside, and faint cross ripples. Length down
+    the image (y), where it tiles."""
+    x, y = grid(width, length)
+    across = np.abs(x)
     arms = 0.95 * np.exp(-(((across - 0.82) / 0.05) ** 2)) + 0.4 * np.exp(-(((across - 0.66) / 0.04) ** 2))
-    phase = (x + 1) / 2 * 6 * np.pi + across * 2.5
+    phase = (y + 1) / 2 * 6 * np.pi + across * 2.5
     feathers = 0.18 * (0.5 + 0.5 * np.sin(phase)) ** 3 * smoothstep(0.8, 0.2, across)
     fade_edges = smoothstep(1.0, 0.9, across)
     return white(np.clip(arms + feathers, 0, 1) * fade_edges)
@@ -192,22 +196,52 @@ def droplet(width: int = 64, height: int = 128) -> Image.Image:
     return white(np.clip(body + core, 0, 1), 0.92 + 0.08 * core)
 
 
-def ray(length: int = 256, width: int = 64) -> Image.Image:
-    """Length along x (a Beam's texture runs along its length), width along y: a bright core with
-    soft edges and a few brighter streaks. Nearly opaque in the middle, because added light barely
-    shows on bright turquoise water; the Beam's own transparency sets the strength."""
-    _, y = grid(length, width)
-    across = np.exp(-((y / 0.5) ** 2))
-    streaks = np.zeros_like(across)
-    for _ in range(7):
-        centre = RNG.uniform(-0.45, 0.45)
-        strength = RNG.uniform(0.25, 0.6)
-        streaks += strength * np.exp(-(((y - centre) / RNG.uniform(0.04, 0.1)) ** 2))
-    xs = np.arange(length)[None, :]
-    # Streaks brighten and dim along the shaft, as light through a moving surface does.
-    flicker = 0.75 + 0.25 * np.sin(xs / length * 2 * np.pi * RNG.uniform(1.5, 3) + RNG.uniform(0, 6))
-    alpha = np.clip(0.85 * across + 0.4 * streaks * across * flicker, 0, 1)
-    return white(alpha)
+def ray(width: int = 128, length: int = 256) -> Image.Image:
+    """A curtain of thin shafts of light, like the sheets that waves focus sunlight into
+    (Subnautica's shallows and underwater photos, 2026-10-31): six shafts of different widths and
+    strengths over a faint glow, running down the image and fading out towards both sides with no
+    hard edge. Each brightens and dims along its length. The Beam's own transparency fades the
+    curtain with depth; the texture only fades in over the first 4% of its length, the first few
+    studs under the surface, which a Beam's transparency, sampled once a segment, is too coarse
+    for, and out over the last 4%. Both ends match, so either may be the Beam's top."""
+    x, y = grid(width, length)
+    v = (y + 1) / 2
+    envelope = smoothstep(1.0, 0.55, np.abs(x)) * smoothstep(0.0, 0.04, v) * smoothstep(1.0, 0.96, v)
+    # Shafts at uneven spacing, at least 0.1 apart: evenly spaced ones read as the teeth of a comb.
+    while True:
+        centres = np.sort(RNG.uniform(-0.75, 0.75, 6))
+        if np.diff(centres).min() > 0.1:
+            break
+    alpha = 0.14 * np.ones_like(v)
+    for centre in centres:
+        thickness = RNG.uniform(0.02, 0.11)
+        strength = RNG.uniform(0.35, 1.0) * (0.06 / thickness) ** 0.3
+        along = 0.65 + 0.35 * np.sin(2 * np.pi * (RNG.uniform(0.6, 1.6) * v + RNG.uniform(0, 1)))
+        alpha = alpha + strength * np.exp(-(((x - centre) / thickness) ** 2)) * along
+    return white(alpha * envelope)
+
+
+def window(size: int = 256) -> Image.Image:
+    """Snell's window seen from below: the whole sky squeezed into a bright disc overhead. Even in
+    the middle and brightest towards the rim, where the sky near the horizon is squeezed thinnest,
+    then a quick fall-off along a wavy edge, as the waves bend it. Only the disc, so a Beam laid
+    flat can add it as light over the surface's underside."""
+    x, y = grid(size, size)
+    r = np.hypot(x, y)
+    angle = np.arctan2(y, x)
+    edge = 0.9 + 0.03 * np.sin(5 * angle + 1.3) + 0.02 * np.sin(9 * angle + 0.4) + 0.012 * np.sin(14 * angle + 2.1)
+    inside = smoothstep(edge, edge - 0.1, r)
+    return white(inside * (0.45 + 0.4 * smoothstep(0.2, 0.85, r / edge)))
+
+
+def glow(size: int = 128) -> Image.Image:
+    """The sun seen from under water: a small bright core in a wide soft halo, for a Beam facing
+    the camera."""
+    x, y = grid(size, size)
+    r = np.hypot(x, y)
+    core = np.exp(-((r / 0.12) ** 2))
+    halo = 0.4 * np.exp(-((r / 0.45) ** 2))
+    return white(np.clip(core + halo, 0, 1) * smoothstep(1.0, 0.8, r))
 
 
 TEXTURES = {
@@ -220,6 +254,8 @@ TEXTURES = {
     "FxSpray": spray,
     "FxDroplet": droplet,
     "FxRay": ray,
+    "FxWindow": window,
+    "FxGlow": glow,
 }
 
 

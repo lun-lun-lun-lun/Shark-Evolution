@@ -30,7 +30,7 @@ local BakeoffConfig = {
 	LEGS = {
 		{ name = "deep", seconds = 8, label = "Deep cruise, 110 studs down" },
 		{ name = "skim", seconds = 10, label = "Surface skim from below" },
-		{ name = "rays", seconds = 8, label = "Sun rays, 16 studs down, looking towards the sun" },
+		{ name = "rays", seconds = 14, label = "Sun rays, 16 studs down, towards the sun, then away" },
 		{ name = "watch", seconds = 12, label = "Breaches watched from above" },
 		{ name = "follow", seconds = 10, label = "Following a breach through the surface" },
 		{ name = "above", seconds = 10, label = "Above water, towards the sun" },

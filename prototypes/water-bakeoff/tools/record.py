@@ -200,7 +200,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run")
     run.add_argument("--label", required=True)
-    run.add_argument("--seconds", type=float, default=420)
+    run.add_argument("--seconds", type=float, default=450)
     run.add_argument("--fps", type=int, default=30)
     run.add_argument("--wait", type=float, default=120)
     run.set_defaults(func=cmd_run)

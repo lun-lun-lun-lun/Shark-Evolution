@@ -6,6 +6,7 @@ Format: `- [page](link) — what changed`
 
 ## 2026-10-31
 
+- [rendering](systems/rendering.md), [water](systems/water.md), [testing-and-performance](systems/testing-and-performance.md) — Rebuilt the sun rays after Subnautica's and real ones: curtains of thin shafts from just under the surface along the refracted sun, fixed in the world, brighter towards the sun. The surface's underside is opaque, Snell's window is a soft disc, a glow stands in for the sun, and the sun moves to its refracted direction under water. Trail and Beam textures now run down the image.
 - [decisions](decisions.md), [water](systems/water.md), [glossary](glossary.md), [testing-and-performance](systems/testing-and-performance.md) — Gameplay follows the swell (D15): the sea surface is the swell's height from one shared function, and every water tier draws the swell.
 - [decisions](decisions.md), [water](systems/water.md) — The developer chose mesh water over Terrain water: D8 stands, and the water bake-off's phone runs now size the mesh water tiers.
 

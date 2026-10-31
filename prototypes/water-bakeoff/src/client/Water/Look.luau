@@ -1,7 +1,8 @@
 --!strict
 -- Spec: wiki/systems/water.md (Crossing the surface) and wiki/systems/rendering.md (Depth zones)
 -- Switches between the above-water look and three underwater depth zones. Zone changes tween over
--- a second; crossing the surface switches at once, with a short blur pulse. The underwater values
+-- a second; crossing the surface switches at once, with a short blur pulse, and moves the sun to
+-- where it looks from under water and back. The underwater values
 -- were tuned on PC stills for colours that stay vibrant; tune them again on a phone screenshot.
 
 local Lighting = game:GetService("Lighting")
@@ -99,6 +100,7 @@ local ZONE_FLOORS = { 40, 100 }
 local ZONE_HYSTERESIS = 3
 local ZONE_TWEEN = TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 local BLUR_TWEEN = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local WATER_INDEX = 1.33
 
 local atmosphere: Atmosphere
 local grade: ColorCorrectionEffect
@@ -106,8 +108,90 @@ local blur: BlurEffect
 local side = 0 -- 1 above, -1 below, 0 not yet known
 local zone = 0 -- 0 above water, then 1 sunlit, 2 middle, 3 deep
 local mode = "fake"
+-- Under water the sun is moved to where refraction puts it (see moveSun). The real sun's settings
+-- and direction are kept meanwhile, and the settings that put it where it looks from under water
+-- are solved once for each real setting.
+local sunMoved = false
+local realClock = 0
+local realLatitude = 0
+local realSun = Vector3.yAxis
+local solvedClock: number? = nil
+local solvedLatitude: number? = nil
+local underClock = 0
+local underLatitude = 0
 
 local Look = {}
+
+-- Sunlight's direction under water: the sun's, bent towards straight down by refraction (Snell's
+-- law), so even a sun on the horizon lights the water at most 48.6° off vertical.
+local function refract(sun: Vector3): Vector3
+	local x = -sun.X / WATER_INDEX
+	local z = -sun.Z / WATER_INDEX
+	return Vector3.new(x, -math.sqrt(math.max(1 - x * x - z * z, 0)), z)
+end
+
+local function sunAt(clock: number, latitude: number): Vector3
+	Lighting.ClockTime = clock
+	Lighting.GeographicLatitude = latitude
+	return Lighting:GetSunDirection()
+end
+
+-- The ClockTime and GeographicLatitude that put the sun in direction `target`: Gauss-Newton steps
+-- from the given ones, reading the engine's sun direction back rather than assuming its model.
+local function solveSun(target: Vector3, clock: number, latitude: number): (number, number)
+	for _ = 1, 8 do
+		local here = sunAt(clock, latitude)
+		local miss = target - here
+		if miss.Magnitude < 1e-4 then
+			break
+		end
+		local byClock = (sunAt(clock + 0.01, latitude) - here) / 0.01
+		local byLatitude = (sunAt(clock, latitude + 0.1) - here) / 0.1
+		local a = byClock:Dot(byClock)
+		local b = byClock:Dot(byLatitude)
+		local d = byLatitude:Dot(byLatitude)
+		local det = a * d - b * b
+		if math.abs(det) < 1e-12 then
+			break
+		end
+		local e = byClock:Dot(miss)
+		local f = byLatitude:Dot(miss)
+		clock = (clock + (d * e - b * f) / det) % 24
+		latitude = math.clamp(latitude + (a * f - b * e) / det, -89, 89)
+	end
+	return clock, latitude
+end
+
+-- From under water the sun looks higher than it is, as Snell's window squeezes the whole sky into
+-- a cone overhead, and sunlight under water runs along the refracted direction. Moving the sun
+-- there under water makes shadows fall along the sun rays and puts the engine's sun where
+-- UnderwaterFx draws its glow: before, the rays met 23° above the sun (2026-10-31). Client-side
+-- only; the server's settings come back on surfacing.
+local function moveSun(under: boolean)
+	if under == sunMoved then
+		return
+	end
+	if not under then
+		Lighting.ClockTime = realClock
+		Lighting.GeographicLatitude = realLatitude
+		sunMoved = false
+		return
+	end
+	realClock = Lighting.ClockTime
+	realLatitude = Lighting.GeographicLatitude
+	realSun = Lighting:GetSunDirection()
+	if realSun.Y <= 0 then
+		return
+	end
+	if solvedClock ~= realClock or solvedLatitude ~= realLatitude then
+		underClock, underLatitude = solveSun(-refract(realSun), realClock, realLatitude)
+		solvedClock = realClock
+		solvedLatitude = realLatitude
+	end
+	Lighting.ClockTime = underClock
+	Lighting.GeographicLatitude = underLatitude
+	sunMoved = true
+end
 
 local function apply(preset: Preset, tweened: boolean)
 	local atmosphereGoal = {
@@ -176,12 +260,23 @@ function Look.setMode(newMode: string)
 	mode = newMode
 	side = 0
 	zone = 0
+	moveSun(false)
 	apply(ABOVE, false)
 end
 
 -- 0 above water, then 1 sunlit, 2 middle, 3 deep. Tracked in every mode.
 function Look.zone(): number
 	return zone
+end
+
+-- Which way sunlight runs under water (refracted, pointing down), and how much sun there is, 0 once
+-- it has set. Worked out from the real sun's direction, even while the sun is moved.
+function Look.sunlight(): (Vector3, number)
+	local sun = if sunMoved then realSun else Lighting:GetSunDirection()
+	if sun.Y <= 0 then
+		return -Vector3.yAxis, 0
+	end
+	return refract(sun), math.min(sun.Y / 0.15, 1)
 end
 
 -- Returns -1 when the camera just went under, 1 when it just came up, otherwise 0.
@@ -204,6 +299,7 @@ function Look.update(cameraPosition: Vector3, surfaceY: number): number
 		zone = nextZone
 		if mode == "fake" then
 			apply(if zone == 0 then ABOVE else ZONE_PRESETS[zone], not crossed)
+			moveSun(zone > 0)
 		end
 	end
 	if crossing ~= 0 and mode == "fake" then

@@ -26,10 +26,12 @@ local WaterConfig = {
 	FLIPBOOK_UNDER_PREFIX = "WaterUnder",
 
 	-- See-through like Terrain water. Opaque sheets DEPTH_SHEET_DEPTH studs down stand in for
-	-- Terrain water's fade with depth, and show only while the camera is above water. From
-	-- below, the sky is so much brighter than the water that the underside lets less through.
+	-- Terrain water's fade with depth, and show only while the camera is above water. The
+	-- underside is opaque: outside Snell's window real water mirrors the depths, and a see-through
+	-- underside was sorted after everything see-through beneath it, so it covered the sun rays
+	-- near the surface (Studio, 2026-10-31). The window and the sun are drawn under it instead.
 	SURFACE_TRANSPARENCY = 0.5,
-	UNDERSIDE_TRANSPARENCY = 0.15,
+	UNDERSIDE_TRANSPARENCY = 0,
 	DEPTH_SHEET_DEPTH = 28,
 	DEPTH_SHEET_COLOUR = Color3.fromRGB(50, 92, 128),
 	-- The top's colour map darkens the part colour by 0.8–1 (0.83 on average) to draw the ripples

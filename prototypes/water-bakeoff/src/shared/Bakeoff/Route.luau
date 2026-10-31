@@ -17,6 +17,8 @@ local Route = {}
 
 local UP = Vector3.yAxis
 local HIDDEN = CFrame.new(0, -5000, 0)
+-- Seconds into the rays leg when the camera starts turning away from the sun.
+local RAYS_TURN_START = 6
 local ACTION_CENTRE = Vector3.new(10, 0, -10)
 
 type Circler = {
@@ -100,12 +102,16 @@ function Route.evaluate(leg: string, t: number, duration: number, sunDirection: 
 		out.hero = facing(hero, ahead)
 		out.heroVisible = true
 	elseif leg == "rays" then
-		-- 16 studs down, drifting slowly and looking up towards the sun, where the sun rays meet.
+		-- 16 studs down, drifting slowly: looking up towards the sun, where the sun rays meet, then
+		-- turning round to look down and away from it, where they meet again.
 		local flat = Vector3.new(sunDirection.X, 0, sunDirection.Z)
 		flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
 		local along = Vector3.new(-flat.Z, 0, flat.X)
 		local cameraPosition = Vector3.new(-60, -16, 40) + flat * (2 * t)
-		out.camera = CFrame.lookAt(cameraPosition, cameraPosition + flat + UP * 0.35)
+		local turn = math.clamp((t - RAYS_TURN_START) / (duration - RAYS_TURN_START), 0, 1)
+		turn = turn * turn * (3 - 2 * turn)
+		local heading = flat * math.cos(math.pi * turn) + along * math.sin(math.pi * turn)
+		out.camera = CFrame.lookAt(cameraPosition, cameraPosition + heading + UP * (0.35 - 0.65 * turn))
 		local hero = cameraPosition + flat * 30 + UP * 2 + along * (-20 + 40 * t / duration)
 		out.hero = facing(hero, hero + along)
 		out.heroVisible = true
