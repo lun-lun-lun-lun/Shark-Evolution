@@ -52,6 +52,7 @@ Set by the user on 2026-10-30, smallest first:
   - **Cost:** no extra texture memory and no extra draw calls. Triangles grow with the model's surface area, since its plates are tile-sized; the 5.4-stud ocean sunfish came to 548 at 1-stud tiles [measured 2026-10-31, studkit build].
   - **Look:** tiles carry no bevel band, so a big model's plate edges read by lighting alone.
 - If a Studio test shows that a tiling material (a MaterialVariant) works on a skinned MeshPart that also has a colour map, it would cost no extra triangles and would replace the tiles.
+- **Giants past XXL use macro studs [proposed].** Tiled plates make triangles grow with the square of the length, so studs of one size fit no budget past about 80 studs: a 500-stud kraken would need about 40 times the megalodon's triangles. The giants built on 2026-10-31 carry studs K times bigger instead, K being about their length over 80 (over 110 for a 10,000-triangle boss), so each carries about as many studs as an XXL shark. This is an exception to the rule above, so it waits for the user's go-ahead. The alternatives are a tiling material, if the Studio test above passes, or far bigger budgets.
 
 ### Roster
 
@@ -73,6 +74,8 @@ Set by the user on 2026-10-30, smallest first:
 - **Built:** the whole roster, T to XXL: all 34 sharks, first wave and later ones, as of 2026-10-31. Apart from the lemon shark, every model is a version the user hasn't reviewed yet. Each is in `art/models/<name>/`, and `art/lineup-*.png` compares each tier's outlines.
 - **Personality [proposed]:** each shark has an archetype drawn from its real behaviour, with no two in a tier sharing a temperament, shown through its face, teeth, mouth line and silhouette (the stud-model skill's `references/creatures.md`, "Personality"; the research is `reports/Shark character personality design.md`).
 - **Later, at SP [proposed]:** a monster in the spirit of the one in the game *Iron Lung* (user, 2026-10-30). It must be our own design, not Iron Lung's monster.
+- **Past XXL [proposed]:** no sharks yet, but the prey, rivals and bosses the user asked for on 2026-10-31 are placed by the same 1.457 step: SP about 115 studs, SPL 165, H 240, MG 350, G 510, C 740, U 1,080 and ??? 1,575 ([food-chain](food-chain.md#added-overnight-proposed)). A Roblox part can't be longer than 2,048 studs, so nothing is built past 2,000.
+- **??? [proposed]:** a gigantic goldfish of our own design that eats planets and stars (the user: "The Goldfish (Tasty Blue, its so big it could eat earth)"), built at about 1,575 studs with the player rig's bone names.
 
 ### Models [proposed]
 
@@ -130,6 +133,7 @@ None yet.
 
 ## History
 
+- 2026-10-31 — Lengths proposed for the tiers past XXL, the goldfish proposed as the ??? tier's player, and macro studs proposed for giants past XXL, an exception to fixed-size studs — the user: "You decide the size/tier of each. Can even be much bigger than the biggest sharks."
 - 2026-10-31 — The tiers are spread out: each is now about 1.46 times the one below (was 1.2), so XXL is 9.56 times T, about 80 studs. Bigger tiles, built gill slits and tile-sized plates keep every shark inside 5,000 triangles and one 512² map. Lengths and triangle counts are updated — the user: "Okay. Now make the size difference between the biggest and smallest sharks 3.2x bigger (bigger sharks scale up accordingly, no scaling down)".
 - 2026-10-31 — Every shark's eyes and brows are its own (shape, pupils, sparkle, iris colour, brow shape), and two sharks are villains: the megalodon (evil) and the goblin shark (psycho); every other shark keeps white sclera. Triangle counts are updated — the user: "I wanna see the eyes changed per shark the same way the bodies were just now"; "The megalodon and goblin shark are the only ones I want to be ‘evil’ or ‘psycho’ for now".
 - 2026-10-31 — Every shark's outline is pushed into an exaggerated, stylised take on its species and personality, with fins that differ in size, curve and placement. Lengths and triangle counts are updated, and neighbouring tiers' lengths now overlap — the user: "Try to have every sharks’ shape be an exaggerated stylized version of the real shark and their personality"; "the fins shape is differently exaggerated or lessed or curved or positioned between all sharks too".

@@ -38,6 +38,10 @@ reports/Shark character design appeal.md:
   (true of real lemon sharks) plus the saddle. Raised studs on the head are a
   close-up brand mark.
 - Quieter stamps, kept off the face.
+- A deep mouth (v10, 2026-11-01): the head is built by studkit.shark.Shark,
+  so it opens like every other tier shark's, with a trough of a lower jaw,
+  fleshy corners and a ridged throat into black, and a clean mouth with no gum
+  ridge, as a friendly shark's. Outside the mouth it's v9's face for face.
 
 Axes: the shark faces -Y, +Z is up, and its left side is +X. 1 unit = 1 stud.
 """
@@ -45,10 +49,8 @@ import math
 
 from studkit import body, geo
 from studkit import weights as W
-from studkit.shark import (SPARKLE, arch_cut, belly_line, bend, bend_jaw, brow, chin_fan, corner_mix, curve,
-                           curved_fin, cut_half, dome_depth, fin_bone, front_bend, gill_flap, groove, jaw_half,
-                           jaw_part, jaw_x, lift, lift_snout, lips, mirror, nose_dome, raise_cut, sculpt, teeth,
-                           throat)
+from studkit.shark import (SPARKLE, Shark, belly_line, bend, brow, curve, curved_fin, fin_bone, gill_flap, lift,
+                           lift_snout, mirror, sculpt)
 
 NAME = "lemon-shark"
 OBJECT_NAME = "LemonShark"
@@ -71,6 +73,7 @@ PALETTE = {
     "mouth": (150, 48, 64),      # a deep red inside, so an open mouth reads as a mouth, not a pink slab
     "tongue": (214, 104, 118),
     "bag": (72, 20, 32),
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black (the deep mouth)
     "gum": (150, 56, 76),        # friendly pink gums behind the teeth that show at rest
     "tooth": (250, 249, 242),
     "tooth_side": (206, 210, 218),
@@ -85,7 +88,7 @@ PALETTE = {
 }
 # Smooth, flat-colour parts: no stamps, no bevel (style.md, "Smooth parts").
 PALETTE_PARTS = ["gum", "bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi",
-                 "brow", "lid", "lash"]
+                 "brow", "lid", "lash", "gullet"]
 
 _QUIET = {"x": {"depth": 0.30}, "slash": {"depth": 0.28}, "zigzag": {"depth": 0.28},
           "studs": {"lift": 0.28}, "inlet": {"lift": 0.24}}
@@ -223,219 +226,19 @@ def _dz(y):
     """How far the body's centre moved at y from v11's: hand-placed parts (gills,
     bones, camera focus points) move with it (studkit.shark.lift)."""
     return BODY.params_at(y)["zc"] - _V11.params_at(y)["zc"]
-NOSE = 0.8  # the tip's dome (studkit.shark.dome_depth)
-# The jaw runs back past the mouth corner to the chest station, so its
-# underside meets the chest's on the underside line with no notch between.
-JAW_RINGS = (-2.96, -2.62, -2.26, -1.96, -1.68)
 # The jaw narrows toward its tip, so it's slim at the front, not a block.
 JAW_TAPER = {-2.96: 0.60, -2.62: 0.82, -2.26: 0.94, -1.96: 1.0, -1.68: 1.0}
-# The stations cut by the mouth, front to corner, and how far the cut arches
-# down toward the lips at the front (studkit.shark.arch_cut): a flat cut made
-# a square mouth (user, 2026-10-31: "fix the square mouths").
-CUT_YS = (-2.96, -2.62, -2.26, -1.96)
+# How far the mouth's cut arches down toward the lips at the front
+# (studkit.shark.arch_cut): a flat cut made a square mouth (user, 2026-10-31:
+# "fix the square mouths").
 MOUTH_ARCH = 0.4
-# How far the middle of the mouth's front comes forward, so it curves round in
-# a U (studkit.shark.front_bend): 0.45 of the lips' half width there, and at
-# most 0.7 of the way to the station ahead (-3.18).
-FRONT_R = min(0.45 * arch_cut(BODY, -2.96, -0.07, -2.96, -1.96, MOUTH_ARCH)[1], 0.7 * 0.22)
-# The mouth rests with its lips apart over a slot sized to its teeth, so they
-# show in the mouth and not on the face (user, 2026-10-31: "it looks almost
-# like they're glued onto its lips right now, instead of being in their mouth";
-# studkit.shark.Shark.slot_at does the same for every other shark). An
-# overbite's slot sits low; at the front the upper lip rises no closer than the
-# snout on the station ahead allows.
-SLOT, SLOT_UP = 0.17, 0.4
-FRONT_ROOM = 0.7 * max(0.0, BODY.params_at(-3.18)["zc"] - BODY.params_at(-3.18)["h"] - (-0.07))
-
-SPINE = ["Head", "Chest", "Spine1", "Spine2", "Spine3", "Spine4", "Tail"]
 JOINTS = [-1.68, -0.30, 0.42, 1.02, 1.55, 2.15]
 
 EYE_Y, EYE_Z, EYE_SIZE = -2.62, 0.30, 0.23
 
 
-def body_weights(p, *_):
-    return mouth_mix(jaw_mix(W.chain(p[1], SPINE, JOINTS, blend=0.22), p), p)
-
-
-# How the head opens (studkit.shark.Shark.jaw_hinges, jaw_fields): the jaws
-# pivot behind the mouth's corner, the upper jaw's up in the head and the lower
-# jaw's down in the throat, and the skin between bends with both, so the snout
-# and the top of the head swing up in one curve, the jaw and throat drop in
-# another, and the cheeks stretch open between them (user, 2026-10-31: "the
-# body doesnt bend or open with how the jaw parts bend and the mouth should
-# open up").
-HINGE = (0.3, 0.5, 0.5)  # (back, up, down) as in studkit.shark.Shark
-
-
-def _hinges():
-    back, up, down = HINGE
-    corner, zm = CUT_YS[-1], mouth_z(CUT_YS[-1])
-    full = max(corner, EYE_Y + EYE_SIZE + 0.05)  # the upper jaw carries everything ahead of this
-    yj = corner + max(0.12, back * (corner - CUT_YS[0]))
-    yu = max(yj, full + 0.25)
-    pu, pj = BODY.params_at(yu), BODY.params_at(yj)
-    cheek = max(0.05, 0.3 * (zm - underside(corner)))  # the skin behind the corner blends this far round the mouth line
-    return full, cheek, ((yu, zm + up * (pu["zc"] + pu["h"] - zm)), (yj, zm - down * (zm - (pj["zc"] - pj["h"]))))
-
-
-def jaw_fields(p, split=True):
-    """How much of a head point's weight rides each jaw, (upper, lower): all the
-    upper jaw's ahead of the corner, and behind it the head above the mouth
-    line the upper jaw's and the throat below it the lower's, each fading out
-    toward its pivot. split=False keeps the mouth line out of it."""
-    full, cheek, ((yu, _zu), (yj, _zj)) = HINGES
-    y, corner = p[1], CUT_YS[-1]
-    u = 1.0 - W.smoothstep((y - full) / (yu - full))
-    if y <= corner + 1e-6 or not split:
-        return u, 0.0
-    s = W.smoothstep((p[2] - mouth_z(corner) + cheek) / (2.0 * cheek))
-    return u * s, (1.0 - W.smoothstep((y - corner) / (yj - corner))) * (1.0 - s)
-
-
-def jaw_mix(w, p, split=True):
-    """Weights w with their head's share (Head and Chest) moved onto the jaws by
-    jaw_fields (studkit.shark.Shark.jaw_mix)."""
-    u, j = jaw_fields(p, split)
-    if u <= 0 and j <= 0:
-        return w
-    h = w.get("Head", 0.0) + w.get("Chest", 0.0)
-    rest = {b: v for b, v in w.items() if b not in ("Head", "Chest")}
-    return W.mix((rest, 1.0), ({"Head": w.get("Head", 0.0), "Chest": w.get("Chest", 0.0)}, 1.0 - u - j),
-                 ({"UpperJaw": h}, u), ({"Jaw": h}, j))
-
-
-def head_mix(w, p):
-    """A piece in the mouth's weights: the head's share onto the jaws, then the corners."""
-    return mouth_mix(jaw_mix(w, p), p)
-
-
-def mouth_mix(w, p):
-    """Blend the corner bones into weights near the mouth corners, so smiles and
-    frowns bend the face there and the corners part as the mouth opens
-    (studkit.shark.corner_mix)."""
-    _a, x_e, z_e = mouth_cut(CUT_YS[-1])
-    return corner_mix(w, p, (x_e, CUT_YS[-1], z_e), 0.65 * (CUT_YS[-1] - CUT_YS[0]))
-
-
-def mouth_z(y):
-    if y <= MOUTH[0][0]:
-        return MOUTH[0][1]
-    for (y1, z1), (y2, z2) in zip(MOUTH, MOUTH[1:]):
-        if y1 <= y <= y2:
-            return z1 + (z2 - z1) * (y - y1) / (y2 - y1)
-    return MOUTH[-1][1]
-
-
-HINGES = _hinges()
-
-
-def mouth_cut(y):
-    """The mouth's cut at y: where the palate arches and the lip lies."""
-    return arch_cut(BODY, y, mouth_z(y), CUT_YS[0], CUT_YS[-1], MOUTH_ARCH)
-
-
-def slot_at(y):
-    """How far the resting slot raises the upper lip and lowers the jaw's at
-    y, (up, down): closing over the last 40% of the mouth to its corner."""
-    t = max(0.0, min(1.0, (CUT_YS[-1] - y) / (0.4 * (CUT_YS[-1] - CUT_YS[0]))))
-    gap = SLOT * t * t * (3.0 - 2.0 * t)
-    zm, p = mouth_z(y), BODY.params_at(y)
-    room_up = 0.6 * max(0.0, p["zc"] - zm)
-    if y <= CUT_YS[0] + 1e-6:
-        room_up = min(room_up, FRONT_ROOM)
-    room_down = 0.5 * max(0.0, zm - (p["zc"] - p["h"]))
-    up = min(gap * SLOT_UP, room_up)
-    down = min(gap - up, room_down)
-    return min(gap - down, room_up), down
-
-
-def palate_cut(y):
-    """The palate's cut at y, raised by the resting slot (studkit.shark.raise_cut)."""
-    up = slot_at(y)[0]
-    a, x_e, z_e = mouth_cut(y)
-    return raise_cut(BODY, y, mouth_z(y) + up, a) if up > 0 else (a, x_e, z_e)
-
-
-def lemon_jaw_half(y):
-    """The jaw's half profile at y, its lip lowered by the resting slot: its
-    whole top at the front, where the slot runs across."""
-    a, x_e, z_e = mouth_cut(y)
-    down = slot_at(y)[1]
-    if y <= CUT_YS[0] + 1e-6:
-        return jaw_half(BODY, y, mouth_z(y) - down, (a, x_e, z_e - down), jaw_taper(y))
-    return jaw_half(BODY, y, mouth_z(y), (a, x_e, z_e), jaw_taper(y), drop=down)
-
-
 def _mx(p, side):
     return (p[0] * side, p[1], p[2])
-
-
-def _body(mb):
-    rings, clamped = [], []
-    for st in STATIONS:
-        half = _profile(st)
-        flags = [False] * len(half)
-        if st.get("cut") is not None:
-            y = st["y"]
-            up = slot_at(y)[0]
-            if up > 0 and y > CUT_YS[0] + 1e-6:  # the lips part over the slot, a groove that closes inside
-                a, x_e, z_e = mouth_cut(y)
-                half, flags = cut_half(half, mouth_z(y), (a, x_e, z_e))
-                x_in = x_e * jaw_taper(y) * 0.97
-                half = groove(half, flags, x_in, mouth_z(y) - a * x_in * x_in, palate_cut(y)[1:],
-                              lambda z, y=y: BODY.surface_x(y, z))
-            else:  # at the front the slot runs across: the whole palate rises
-                half, flags = cut_half(half, mouth_z(y) + up, palate_cut(y))
-        rings.append(body.ring_from_half(half, st["y"]))
-        clamped.append(flags + list(reversed(flags)))
-    n = len(rings[0])
-    n_half = n // 2
-    # The front of the mouth curves round in a U, and the snout's tip rounds
-    # into a dome (studkit.shark.front_bend, nose_dome).
-    f = [st["y"] for st in STATIONS].index(CUT_YS[0])
-    x_e = palate_cut(CUT_YS[0])[1]
-    rings[f] = [(x, y - front_bend(x, x_e, FRONT_R), z) if c else (x, y, z)
-                for (x, y, z), c in zip(rings[f], clamped[f])]
-    d = dome_depth(STATIONS[0], STATIONS[1], NOSE)
-    p = BODY.params_at(STATIONS[0]["y"] + d)
-    rings[0] = body.ring_from_half(_profile(p), p["y"])
-    dome = nose_dome(rings[0], p["y"], d, p["zc"]) + [rings[0]]
-
-    def part(i, j, pts):
-        if j == -1:
-            return "head" if i == 0 else "body"
-        jj = (j + 1) % n
-        if i + 1 < len(rings) and all((clamped[i][j], clamped[i][jj], clamped[i + 1][j], clamped[i + 1][jj])):
-            # The palate: red over the jaw, and the jaw's skin beside it, where
-            # the narrower jaw leaves it showing from below.
-            y = geo.centroid(pts)[1]
-            edge = mouth_cut(y)[1] * jaw_taper(y) * 0.97
-            return "mouth" if max(abs(p[0]) for p in pts) <= edge + 1e-6 else "gum"  # gum, seen through the slot
-        if i + 1 < len(rings) and clamped[i][j] and clamped[i][jj]:
-            # No wall from the palate's back down to the throat: the open mouth
-            # stretched it across the throat's tunnel, and shut, the jaw covers the gap.
-            y = geo.centroid(pts)[1]
-            if max(abs(p[0]) for p in pts[:2]) <= mouth_cut(y)[1] * jaw_taper(y) * 0.97 + 1e-6:
-                return None
-        kind, k = body.ring_edge(j, n_half)
-        if kind == "bottom":
-            p = "belly"
-        elif kind == "top":
-            p = "body"
-        else:
-            p = body.ROUND_SEGMENT_PARTS[k]
-        y = geo.centroid(pts)[1]
-        upper = kind == "top" or (kind == "side" and k <= 1)  # the back, seen from above and behind
-        if p == "body" and y < HEAD_END:
-            p = "head_top" if upper else "head"
-        elif p == "body" and SADDLE[0] < y < SADDLE[1] and (kind == "top" or k <= 2):
-            p = "saddle"
-        elif p == "body" and upper:
-            p = "back"
-        return p
-
-    geo.loft(mb, rings, body_weights, part, caps=(False, True), name="body")
-    geo.loft(mb, dome, body_weights, lambda _i, j, pts: part(0, j, pts), caps=(True, False), name="body")
 
 
 def jaw_taper(y):
@@ -448,52 +251,42 @@ def jaw_taper(y):
     return JAW_TAPER[keys[-1]]
 
 
-def _jaw(mb):
-    """The lower jaw: its own chunk under the palate's arch, narrower than the
-    head and rounding to its tip, so the lip and the upper teeth overhang it.
-    Its underside follows the underside line, and its front curves round with
-    the mouth's into a rounded chin (studkit.shark.bend_jaw, chin_fan)."""
-    rings = [body.ring_from_half(lemon_jaw_half(y), y) for y in JAW_RINGS]
-    rings[0] = bend_jaw(rings[0], palate_cut(JAW_RINGS[0])[1], FRONT_R)
+# The head is built by studkit.shark.Shark on these stations (v10, 2026-11-01),
+# so its mouth is a deep one, as every other tier shark's: a trough of a lower
+# jaw, fleshy corners and a ridged throat into black (style.md, "Mouths have
+# depth"; user, 2026-10-31: "Currently a lot of them look like they just have
+# flaps especially for the lower jaw on big bites"). The eager rookie is a
+# friendly shark, so its mouth is clean, with no gum ridge and no spare rows
+# ("doesnt need to have gums or thick gums for all sharks"), as the blue
+# shark's; its throat runs into black and its tongue is the mouth's red. The
+# jaws pivot a mouth's length behind the corner (DEEP_HINGE), so the head and
+# throat bend with them. Outside the mouth the face is v9's face for face: the
+# stations already carry the lifted snout and the colour line (snout_lift=0,
+# belly=0), and the jaw keeps the lemon's own taper. The skin walls from the
+# palate's back edge down to the throat at each corner showed as cream slivers
+# in the open mouth in big bites, and dropped they left holes beside the jaw at
+# rest: side_walls paints each wall's inner half, which shows only inside the
+# open mouth, as the throat, and its outer half stays skin.
+DEEP = dict(gums="none", side_walls="gullet",
+            parts=dict(tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet"))
+SHARK = Shark(STATIONS, MOUTH, corner=-1.96, eye=(EYE_Y, EYE_Z, EYE_SIZE), joints=JOINTS, tail_end=2.85,
+              snout_lift=0, belly=0, arch=MOUTH_ARCH, chin=0.6, gape=65, deep_mouth=DEEP)
+SHARK.jaw_taper = jaw_taper  # the lemon's own taper (JAW_TAPER), not Shark's chin curve
 
-    def weights(p, *_):  # behind the corner it follows the throat, so its back stays inside the head
-        if p[1] <= CUT_YS[-1] + 1e-6:
-            return mouth_mix({"Jaw": 1.0}, p)
-        t = 1.0 - W.smoothstep((p[1] - CUT_YS[-1]) / (HINGES[2][1][0] - CUT_YS[-1]))
-        return mouth_mix(W.mix((W.chain(p[1], SPINE, JOINTS, blend=0.22), 1.0 - t), ({"Jaw": 1.0}, t)), p)
 
-    def name(i, j, _pts):  # the back's cap faces into the open mouth
-        return ("mouth" if i > 0 else "jaw") if j == -1 else jaw_part(j)
-
-    rows = geo.loft(mb, rings, weights, name, caps=(False, True), name="jaw")
-    chin_fan(mb, rows[0], rings[0], geo.centroid(rings[1]), FRONT_R, weights, "jaw")
-
-
-def _mouth(mb):
-    # Bigger, pointed teeth that show (user, 2026-10-31: "Make the teeth bigger
-    # and scarier and more visible on the sharks"), in rows along the curved
-    # lips (studkit.shark.teeth). The upper jaw's are on Head, hanging
-    # from the lip so they show over the closed jaw as a grin; the lower
-    # jaw's are on Jaw, standing up into the head until it opens to bite.
-    top, jaw = lips(CUT_YS, mouth_z, mouth_cut, jaw_taper, bend=FRONT_R, palate=palate_cut,
-                    drop=lambda y: slot_at(y)[1])
-    teeth(mb, top, jaw, BODY.surface_x, lambda y, z: jaw_x(lemon_jaw_half(y), z),
-          upper=(0.12, 0.17), lower=(0.12, 0.21), bite="overbite",
-          floor=lambda y: underside(max(y, MOUTH[0][0])) + 0.04, weight_fn=head_mix)
-    # Behind the corner a throat runs back into the head, ridged with gill
-    # arches, its floor following the jaw open (user, 2026-10-31: "Give the
-    # sharks an interior"; studkit.shark.throat). No side walls: they read as
-    # boxes standing in the open mouth (user, 2026-10-31: "Remove the side
-    # mouth things on the sharks").
-    yb = -1.99
-    x, z = mouth_cut(yb)[1] * 0.95 * jaw_taper(yb), mouth_z(yb)  # as wide as the back of the mouth
-
-    def weights(p, share, floor):  # the floor follows the jaw by its share, the roof the upper jaw
-        w = W.chain(p[1], SPINE, JOINTS, blend=0.22)
-        roof = jaw_mix(w, p, split=False)
-        return mouth_mix(W.mix((roof, 1.0 - floor), (w, floor * (1.0 - share)), ({"Jaw": 1.0}, floor * share)), p)
-
-    throat(mb, yb, x, z, 0.5, weights, rise=0.25 * (BODY.params_at(-1.96)["zc"] - z))
+def _part(kind, k, y, i, j):
+    """The body's faces, named as v9's were (Shark names the palate and the mouth)."""
+    if kind == "cap":
+        return "head" if i == 0 else "body"
+    p = "belly" if kind == "bottom" else "body" if kind == "top" else body.ROUND_SEGMENT_PARTS[k]
+    upper = kind == "top" or (kind == "side" and k <= 1)  # the back, seen from above and behind
+    if p == "body" and y < HEAD_END:
+        return "head_top" if upper else "head"
+    if p == "body" and SADDLE[0] < y < SADDLE[1] and (kind == "top" or k <= 2):
+        return "saddle"
+    if p == "body" and upper:
+        return "back"
+    return p
 
 
 UP = (0.0, 0.0, 1.0)
@@ -578,8 +371,8 @@ def _eyes(mb):
         # The white stays on the head; iris, gold ring, pupil and catchlights
         # ride the eye bone so the shark can look around. The catchlights and
         # any slant mirror by side, as studkit.shark.Shark.build_eyes does.
-        frame = geo.eye(mb, base, out, UP, EYE_SIZE, jaw_mix({"Head": 1.0}, base), moving_weights={"Eye" + L: 1.0},
-                        iris=IRIS, pupil=PUPIL, look=EYE_LOOK,
+        frame = geo.eye(mb, base, out, UP, EYE_SIZE, SHARK.jaw_mix({"Head": 1.0}, base),
+                        moving_weights={"Eye" + L: 1.0}, iris=IRIS, pupil=PUPIL, look=EYE_LOOK,
                         highlights=tuple((x * fsign, y, h) for x, y, h in SPARKLE[SPARKLE_LEVEL]),
                         base_depth=EYE_DEPTH, chamfer=EYE_ROUND, aspect=EYE_ASPECT, slant=-EYE_SLANT * fsign,
                         ring=(IRIS_RING, "eye_ring"))
@@ -603,7 +396,7 @@ def _crest(mb):
             y = -2.38 + dy
             c = (dx, y, BODY.top_z(y) - 0.02)
             base = geo.rounded_square(c, (1, 0, 0), (0, 1, 0), 0.075, 0.03)
-            geo.prism(mb, base, (0, 0, 0.08), jaw_mix({"Head": 1.0}, c), "crest", name="crest")
+            geo.prism(mb, base, (0, 0, 0.08), SHARK.jaw_mix({"Head": 1.0}, c), "crest", name="crest")
 
 
 # ---------------------------------------------------------------- fins
@@ -667,13 +460,13 @@ def _fins(mb):
 
         geo.fin(mb, st, pec, hint=(0.25 * s, 0, 1), tip_s=0.75, name="pectoral")
         st = [dict(d, le=_mx(d["le"], s), te=_mx(d["te"], s)) for d in PELVIC]
-        geo.fin(mb, st, lambda p, sp: body_weights(p), hint=(0.4 * s, 0, 1), tip_s=0.65, name="pelvic")
+        geo.fin(mb, st, lambda p, sp: SHARK.weights(p), hint=(0.4 * s, 0, 1), tip_s=0.65, name="pelvic")
 
-    geo.fin(mb, DORSAL, lambda p, sp: body_weights(p) if sp < 0.2 else {"Dorsal": 1.0},
+    geo.fin(mb, DORSAL, lambda p, sp: SHARK.weights(p) if sp < 0.2 else {"Dorsal": 1.0},
             hint=(1, 0, 0), tip_s=0.75, name="dorsal")
-    geo.fin(mb, DORSAL2, lambda p, sp: body_weights(p) if sp < 0.2 else {"Dorsal2": 1.0},
+    geo.fin(mb, DORSAL2, lambda p, sp: SHARK.weights(p) if sp < 0.2 else {"Dorsal2": 1.0},
             hint=(1, 0, 0), tip_s=0.75, name="dorsal2")
-    geo.fin(mb, ANAL, lambda p, sp: body_weights(p), hint=(1, 0, 0), tip_s=0.65, name="anal")
+    geo.fin(mb, ANAL, lambda p, sp: SHARK.weights(p), hint=(1, 0, 0), tip_s=0.65, name="anal")
 
     def lobe(bone):
         def w(p, sp):
@@ -697,17 +490,19 @@ def _stamps(mb):
             # A raised skin flap along each slit, so the gills read in relief (user,
             # 2026-10-31: "Add a bit more detail to the gills on the sharks, specified
             # to each shark type"): five medium slits, a requiem shark's.
-            gill_flap(mb, p, n, size, 0.04, 8.0, s, 0.02, body_weights(p), "body")
+            gill_flap(mb, p, n, size, 0.04, 8.0, s, 0.02, SHARK.weights(p), "body")
 
 
 def build(mb):
-    _body(mb)
-    _jaw(mb)
-    _mouth(mb)
+    # Bigger, pointed teeth that show (user, 2026-10-31: "Make the teeth bigger
+    # and scarier and more visible on the sharks"): an overbite, the upper row
+    # hanging in the resting slot over the lower one, as v9's.
+    SHARK.build_head(mb, _part, upper=(0.12, 0.17), lower=(0.12, 0.21), bite="overbite")
     _eyes(mb)
     _crest(mb)
     _fins(mb)
     _stamps(mb)
+    SHARK.finish(mb)
 
 
 # ---------------------------------------------------------------- rig
@@ -736,8 +531,7 @@ def _mouth_bones():
     """Two bones at each mouth corner, the upper lip's on UpperJaw and the lower
     lip's on Jaw, so the corners part as the mouth opens: smile() lifts both, a
     negative smile drops them (studkit.shark.corner_mix)."""
-    _a, x_e, z_e = mouth_cut(CUT_YS[-1])
-    y = CUT_YS[-1]
+    x_e, y, z_e = SHARK.corner_point()
     return [dict(name="Mouth" + lip + ("L" if s > 0 else "R"), head=(s * x_e, y, z_e), tail=(s * x_e, y + 0.15, z_e),
                  parent=parent) for s in (1, -1) for lip, parent in (("Upper", "UpperJaw"), ("Lower", "Jaw"))]
 
@@ -752,10 +546,10 @@ BONES = [
     dict(name="Root", head=(0, 0, 0), tail=(0, -0.6, 0)),
     lift(dict(name="Chest", head=(0, -0.30, 0), tail=(0, -1.68, 0.04), parent="Root"), _dz),
     dict(name="Head", head=(0, -1.68, 0.04), tail=(0, -3.78, 0.10), parent="Chest"),
-    # The jaws pivot behind the mouth's corner, the lower one down in the throat
-    # and the upper one up in the head (HINGES, jaw_fields(), chomp()).
-    dict(name="Jaw", head=(0, *HINGES[2][1]), tail=(0, -2.96, -0.07), parent="Head"),
-    dict(name="UpperJaw", head=(0, *HINGES[2][0]), tail=(0, -2.96, 0.08), parent="Head"),
+    # The jaws pivot a mouth's length behind its corner, the lower one down in
+    # the throat and the upper one up in the head (Shark.jaw_hinges, chomp()).
+    dict(name="Jaw", head=(0, *SHARK.hinges[1]), tail=(0, -2.96, -0.07), parent="Head"),
+    dict(name="UpperJaw", head=(0, *SHARK.hinges[0]), tail=(0, -2.96, 0.08), parent="Head"),
     _brow_bone(1),
     _brow_bone(-1),
     *_eye_bones(1),
@@ -844,16 +638,16 @@ def look(ahead=0.0, up=0.0):
 
 def smile(k=1.0, sides="LR"):
     """Mouth corners up and back (k > 0) or down (k < 0); one side is a smirk."""
-    d = k * 0.26 * (CUT_YS[-1] - CUT_YS[0])
+    d = k * 0.26 * (SHARK.corner - SHARK.front)
     return {"Mouth" + lip + L: {"loc": (0.0, 0.3 * abs(d), d)} for L in sides for lip in ("Upper", "Lower")}
 
 
 def chomp(deg=None, share=0.35):
-    """A big bite: the mouth open `deg` degrees in all (a third more than GAPE,
-    at most 100, unless given), `share` of it the upper jaw swinging up (UpperJaw rx < 0),
-    the rest the lower jaw dropping (studkit.shark.Shark.chomp)."""
-    deg = min(100.0, GAPE * 1.35) if deg is None else deg
-    return {"Jaw": (deg * (1.0 - share), 0, 0), "UpperJaw": (-deg * share, 0, 0)}
+    """A big bite: the mouth open `deg` degrees in all, `share` of it the upper
+    jaw swinging up (UpperJaw rx < 0) and the rest the lower jaw dropping
+    (studkit.shark.Shark.chomp): by default a third more than GAPE, at most 100,
+    times DEEP_CHOMP, since the jaws swing from a mouth's length back."""
+    return SHARK.chomp(deg, share)
 
 
 def lids(upper=False, lower=False, sides="LR"):
@@ -948,6 +742,16 @@ DETAILS = [
          camera=dict(distance=5.2, height=0.5)),
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=(0, -2.3, 0.2),
          camera=dict(distance=6.2, height=0.6)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth), framed so the
+    # whole open head shows.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, chomp(), ANGRY), focus=(0, -2.21, 0.05),
+         camera=dict(distance=9.5, height=0.2)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, chomp(), ANGRY), focus=(0, -2.21, 0.05),
+         camera=dict(distance=9.5, height=0.4)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, chomp(), ANGRY), focus=(0, -1.9, -0.15),
+         camera=dict(distance=9.5, height=0.15)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=lift((0, -0.9, 0.1), _dz),
          camera=dict(distance=5.8, height=0.5)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=lift((0, 2.4, 0.4), _dz),

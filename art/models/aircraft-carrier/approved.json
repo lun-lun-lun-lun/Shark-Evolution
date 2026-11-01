@@ -1,0 +1,15 @@
+{
+  "model": "aircraft-carrier",
+  "approved": "2026-10-31",
+  "note": "v2: retopo, one shared stud tile 3 times as wide, 6188 -> 2046 triangles (2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "a833d47dc910f4df",
+    "weights": "fd799b1643123ea4",
+    "uvs": "db610da36e1b072a",
+    "rig": "5a73cc02a2bedf80",
+    "texture": "8750643f6f98e659",
+    "materials": "6a45e203b4f7eded"
+  },
+  "triangles": 2046,
+  "bones": 9
+}

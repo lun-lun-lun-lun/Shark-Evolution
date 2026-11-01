@@ -1,0 +1,16 @@
+{
+  "model": "electric-eel",
+  "approved": "2026-10-31",
+  "note": "v2: S-curve, charcoal and orange, a lightning stripe, remade in the round-2 review (2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "550e2cd20a4a040a",
+    "weights": "18a2cbb3af0149a1",
+    "uvs": "da16d305ce272510",
+    "rig": "f75cefbe2a11f4dc",
+    "texture": "69e8a8e75107b342",
+    "materials": "8578b69978d7fa37",
+    "tint": "ec4c1d7683408bdd"
+  },
+  "triangles": 568,
+  "bones": 11
+}

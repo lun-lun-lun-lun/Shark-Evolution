@@ -4,9 +4,9 @@ Built from general reconstructions, with no references downloaded, on the
 lemon shark's rig through studkit.shark (the same bones, face rig and mouth
 machinery) on a body of its own, drawn at the template's size and built at
 9.56 times it, XXL's scale since the tiers were spread out (user,
-2026-10-31), on shared stud tiles: 3.6 studs, one variant (plates cut up to
-1.25 times a tile to fit 5,000 triangles), its small faces
-on the tiles too, and built gill slits.
+2026-10-31), on shared stud tiles: 3.9 studs (3.6 until the deep mouth, v8),
+one variant (plates cut up to 1.25 times a tile to fit 5,000 triangles), its
+small faces on the tiles too, and built gill slits.
 
 Ptychodus was a giant shark of the Cretaceous seas, known mostly from its
 teeth: flat, ridged, square crushers set side by side in a pavement, for
@@ -36,13 +36,17 @@ darker back):
   worried and kind.
 - Pattern: a pavement down the back, its plates checkered in two tones like
   its crushing teeth.
+- Mouth (v8): a clean deep mouth, no gum ridge, as befits the gentle one: a
+  shallow trough of a lower jaw with the cobbled pavement on its flat floor
+  and the other half on the palate, fleshy corners and a throat into black.
 
 Size (proposed): 76.9 studs, 9.56 times the lemon shark's drawing. Axes: the shark faces
 -Y, +Z is up, and its left side is +X.
 """
 from studkit import geo
 from studkit import weights as W
-from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, station
+from studkit.shark import (TROUGH_LIP, Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt,
+                           station)
 
 NAME = "ptychodus"
 OBJECT_NAME = "Ptychodus"
@@ -53,7 +57,8 @@ TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
 SEED = 229
 SCALE = 9.555149  # XXL: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
-TILE = 3.6  # shared stud tile size in built studs: big plates at XXL keep the triangles down
+TILE = 3.9  # shared stud tile size in built studs: big plates at XXL keep the triangles down (3.6 before the
+# deep mouth: the retopo lever, one wider tile, paid for its 360 triangles; studs 4.57 px)
 CUT = TILE * 1.25  # plates are cut up to this size: studs stretch at most 1.25 times, for the budget
 
 PALETTE = {
@@ -81,9 +86,10 @@ PALETTE = {
     "lash": (60, 34, 24),
     "gum": (150, 56, 76),
     "gill_slit": (57, 35, 23),   # the slits, built as thin dark plates on the skin
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_pupil", "eye_hi", "brow", "lid", "lash",
-                 "mouth", "tongue", "molar", "gum", "gill_slit"]
+                 "mouth", "tongue", "molar", "gum", "gill_slit", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "jaw", "fin", "fin_tip", "keel"],
                   variants=1, seed=SEED, ngons=True)  # one set of tiles: two outgrow the map at XXL
 
@@ -147,6 +153,25 @@ STATIONS = bend(sculpt(_widen(_REAL, WIDTH), [("top", -3.0, 0.8, 0.08), ("bottom
                                               ("top", -1.40, 1.3, 0.42), ("top", -0.65, 1.7, 0.34), ("bottom", -0.85, 1.75, 0.46),
                                               ("top", 2.2, 1.1, 0.12), ("bottom", 2.2, 1.1, 0.12)]), RISE)
 MOUTH = lift([(-3.58, -0.12), (-3.30, -0.17), (-2.98, -0.19), (-2.64, -0.14), (-2.46, -0.10)], RISE)
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough, fleshy corners
+# and a throat into black (DEEP_PARTS). The Gentle Strongman is gentle, so its
+# mouth is clean, with no gum ridge and no spare rows ("doesnt need to have gums
+# or thick gums for all sharks"), as the blue shark's. Its signature pavement
+# replaces the palate's ridges (ridges 0), and the lower half lies on the
+# trough's floor, kept flat (no tongue) and shallow (0.35, was 0.6) so the
+# cobbles show when it opens.
+# The skin walls from the palate's back edge down to the throat at each
+# corner stay skin (side_walls=True): dropped, they opened holes in big
+# bites, and painting their inner half would hide only a fifth of what
+# shows of them while darkening the corners at rest.
+DEEP = dict(gums="none", trough=0.35, tongue=(0.2, 0.0), ridges=0, side_walls=True,
+            parts=dict(tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet"))
+# Its eyes sit low on the flat spade head, so blink lids parked straight behind
+# them poked through the roof of the open mouth: they wait further back and
+# higher (lid_shift, drawn studs: inward, back, up), as the blue shark's do.
+LIDS = (0.0, 0.3, 0.18)
 # Eyes: the Gentle Strongman, humble and shy. Big, round, soft eyes with big
 # pupils and three glints, their outer corners drooping, under a slightly
 # lowered lid that droops at the back, looking down; a warm blue iris. Thin
@@ -159,7 +184,8 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.64, eye=(-3.12, 0.18 + RISE(-3.12), 0.2
               tail_end=2.90, brow_half=(0.19, 0.045, 0.05), brow_lift=0.04, brow_tilt=50.0, scale=SCALE, tile=CUT,
               arch=0.3, chin=0.97, pupil=0.48, gaze=(0.15, -0.7), lid_rest=(0.16, 0.0), lid_tilt=(-18.0, 0.0),
               palate_lip="gum", gape=60, iris=0.68, eye_round=0.56, eye_slant=-10.0, sparkle=3, brow_curve=0.12,
-              brow_end=-0.10, brow_taper=0.7, eye_turn=(-0.16, 0.10))
+              brow_end=-0.10, brow_taper=0.7, eye_turn=(-0.16, 0.10), deep_mouth=DEEP,
+              lid_shift=LIDS)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.40
@@ -187,26 +213,30 @@ def part(kind, k, y, i, j):
 
 def _pavement(mb, rows=5, cols=5):
     """The signature: flat, square crushing teeth set side by side like
-    cobbles, over the jaw's top (on Jaw) and under the palate (on Head).
-    Each pair overlaps inside the shut mouth, so they show only when it
-    opens. Their gaps keep them from fighting."""
+    cobbles, on the floor of the jaw's trough (on Jaw) and under the palate
+    (on Head), so they show only when it opens. Their gaps keep them from
+    fighting. The lower ones sit a little closer together (0.8), to stay on
+    the trough's floor (v8)."""
     y0, y1 = SHARK.front + 0.16, SHARK.corner - 0.12
     dy = (y1 - y0) / (rows - 1)
     for r in range(rows):
         y = y0 + dy * r
-        a, x_e, _z = SHARK.cut(y)
+        a = SHARK.cut(y)[0]
         zm = SHARK.mouth_z(y)
-        xj = x_e * SHARK.jaw_taper(y) * 0.97 * 0.72  # the pavement stays inside the jaw's edge
+        half, _kinds = SHARK.trough_half(y)
+        xj = half[TROUGH_LIP][0] * 0.72  # inside the jaw's lip as built (kept in over the resting slot)
         dx = 2.0 * xj / (cols - 1)
         hu, hv = min(0.17, dx * 0.40), min(0.17, dy * 0.42)  # bigger stones when there are fewer
+        z_floor = half[2][1]  # the deep jaw's trough: its flat floor
         for c in range(cols):
             x = -xj + dx * c
             z = zm - a * x * x
             for bone, up in (("Jaw", 1.0), ("Head", -1.0)):
                 # Low and stone-coloured: a cobbled pavement, not a row of human teeth.
-                c = (x, y, z + up * 0.02)
+                c = (x * 0.8, y, z_floor + 0.02) if bone == "Jaw" else (x, y, z - 0.02)
                 geo.box(mb, c, ((1, 0, 0), (0, 1, 0), (0, 0, 1)), (hu * 0.8, hv * 0.8, 0.022),
-                        {"Jaw": 1.0} if bone == "Jaw" else SHARK.jaw_mix({"Head": 1.0}, c), "molar", name="molar")
+                        SHARK.corner_mix({"Jaw": 1.0}, c) if bone == "Jaw" else SHARK.jaw_mix({"Head": 1.0}, c),
+                        "molar", name="molar")
 
 
 def _side(y, f, inset=0.04):
@@ -349,6 +379,8 @@ POSE_TESTS = [
 HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (4, 0, -6)}, swing(18, False)),
             focus=at(0, -0.6, 0.3), camera=cam(11.0, 1.6), phone_px=(96, 48))
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.0, 0.5), camera=cam(10.0, 3.2))
+_OPEN = at(0, SHARK.corner - 0.25, SHARK.mouth_z(SHARK.corner))  # the open mouth's middle
+_FAR = 7.0 * (SHARK.corner - SHARK.front) / 0.94 * 1.05  # the pilots' framing, for a mouth this long
 EXPRESSIONS = SHARK.expressions(focus=at(0, -3.1, RISE(-3.1)), camera=cam(4.8, 0.5))
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.3, -0.05 + RISE(-3.3)),
@@ -357,6 +389,15 @@ DETAILS = [
          camera=cam(5.6, 1.6)),
     dict(label="BITE 3/4", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.3 + RISE(-3.0)),
          camera=cam(6.0, 0.8)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth), framed by the mouth's length as the pilots' are.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=_OPEN,
+         camera=cam(_FAR, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=_OPEN,
+         camera=cam(_FAR, 0.5)),
+    # From the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and head how it'd
+    # make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY),
+         focus=at(0, SHARK.corner + 0.2, SHARK.mouth_z(SHARK.corner) + 0.05), camera=cam(_FAR * 1.15 / 1.05, 0.15)),
     dict(label="HEAD ON: BROAD SHOULDERS", pose={"Root": (0, 0, 0)}, focus=at(0, 0.0, 0.3), camera=cam(9.0, 0.4)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.7, 0.4), camera=cam(7.0, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.3), camera=cam(13.5, 0.3)),

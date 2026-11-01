@@ -106,6 +106,22 @@ Underwater colour is three layers: Atmosphere for the distance the light travels
 - **LOD:** automatic mesh LOD switches only at 250 and 500 studs, beyond the fog [engine]. Author low-poly fish, and swap in pooled lower-detail meshes ourselves.
 - **Never:** Humanoids or Animators on fish; EditableMesh (limited to ID-verified 13+ creators, with strict client memory budgets [engine]).
 
+### Vehicles, gear and giants [proposed]
+
+Proposed on 2026-10-31 for the vehicles, gear and giants the user asked for (the user: "you can also edit the budgets if you want"). The stud-model skill's budget classes, by how many share a screen:
+
+| Class | Triangles | Colour map | For |
+|---|---|---|---|
+| Projectile | 400 | 256² | Torpedoes, missiles, spears: dozens at once |
+| Prop | 1,500 | 256² | Gear avatars wear or hold, mines, creatures seen by the dozen |
+| Vehicle | 5,000 | 512² | Boats, subs, aircraft, mini-bosses: a few per server |
+| Boss | 10,000 | 1,024² | Giants past XXL, big ships, planets: one or two in view |
+
+- **Surfaces:** a model whose parts differ in material (steel, glass, rubber, wet skin) also gets a MetalnessMap and RoughnessMap on its SurfaceAppearance. Each map costs as much memory as the colour map, so only models that need them get them.
+- **Glass:** a canopy, dome or lens that must show the avatar behind it is its own transparent Glass MeshPart, one extra draw call per vehicle. Other windows are painted.
+- **Bosses:** a 1,024² map costs four times a 512² one, so the game must keep only one or two bosses loaded near a player at a time.
+- **Retopo (2026-10-31):** the user asked for the heaviest models to be retopologised. 14 bosses had cut their stud plates to small shared tiles, and those cuts added triangles but no shape; with one tile two or three times as wide, their studs and outlines stay the same. The other four (Lyngbakr, Jormungandr, the planets and the stars) were simplified by hand: rings fitted to girth, fewer sides, flat-coloured props, and no faces that no pose shows. All 18 dropped from 6,188–9,970 triangles to 2,046–7,474, about 151,000 to 86,000 in all (−43%). A budget is a ceiling, not a target.
+
 ### Overlays [decided]
 
 - At most 255 Highlights render per client, and disabled ones still take slots [engine]. Use them for one or two temporary targets only.
@@ -143,6 +159,8 @@ On-device checks only; see [testing-and-performance](testing-and-performance.md)
 
 ## History
 
+- 2026-10-31 — The 18 bosses retopologised at the user's request ("Try to 'retopo' the models", "the higher tris models i mean"): one bigger shared stud tile instead of several small ones on 14, hand simplification on four. They're 14–78% lighter, 43% in all, with the same look.
+- 2026-10-31 — Budgets proposed for projectiles, props, vehicles and bosses, with metalness and roughness maps for models whose surfaces differ and a separate glass mesh for see-through canopies — the user: "think about materials and surfaces too"; "you can also edit the budgets if you want".
 - 2026-10-31 — The marine snow and bubble boxes follow the camera in 4-stud steps, and the underwater parts that follow the camera move in one `BulkMoveTo`, because the developer asked for the water to be as optimized as possible while looking the same. The underwater dressing got about 5–15% cheaper per frame on a PC.
 - 2026-10-31 — Rebuilt the sun rays after Subnautica's shallows and underwater photos, because the developer found them buggy: they were hard-edged white planks showing only below the horizon line, met above the sun, and moved whenever the camera turned. Now they are curtains of thin shafts from just under the surface along the refracted sun, fixed in the world, brighter seen towards the sun. The causes were textures drawn sideways (a Beam runs its texture down the image), a default texture scroll, and the see-through underside drawn over them. Snell's window became a soft disc of added light, and a glow stands in for the sun under the now-opaque underside.
 - 2026-10-30 — Retuned the depth zones so colours stay vibrant underwater: a near-neutral tint with added saturation, turquoise-to-blue fog with Haze and Offset above 0, and a less blue ambient, because the developer found the old grade dyed everything blue and pointed to Hungry Shark World's look. Found the fog had never applied, because the look made a second Atmosphere, which Roblox ignored. Replaced the 6 plain light shafts with 16 textured sun rays along the refracted sun, and added drifting bubbles.

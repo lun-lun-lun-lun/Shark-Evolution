@@ -1,14 +1,14 @@
 {
   "model": "spiny-dogfish",
-  "approved": "2026-10-31",
-  "note": "v7: built at 1.46 times the template (11.2 studs) on 1.2-stud tiles, 3 variants, built gill slits; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v9: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
   "fingerprint": {
-    "mesh": "f940154bf0278049",
-    "weights": "bca650a2567f1ae6",
-    "uvs": "a3a3624550d3bfc0",
-    "rig": "3d63148fc166fb53",
-    "texture": "175917cf1e9ffc51"
+    "mesh": "0cc48dea89bb8f4a",
+    "weights": "6b326985aefcff02",
+    "uvs": "1454e4b2c15c90f1",
+    "rig": "ffc5eb551f6e6eaa",
+    "texture": "526fc9d8d06c0865"
   },
-  "triangles": 2734,
+  "triangles": 3164,
   "bones": 32
 }

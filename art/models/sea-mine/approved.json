@@ -1,0 +1,15 @@
+{
+  "model": "sea-mine",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "ef517b530bcdb000",
+    "weights": "56f9253d0b648f9c",
+    "uvs": "df1d85ad5277cbbb",
+    "rig": "2af6a11adbe7cd28",
+    "texture": "afdbd40a8ea5c3c5",
+    "materials": "89ebdcfd353e1493"
+  },
+  "triangles": 1368,
+  "bones": 7
+}

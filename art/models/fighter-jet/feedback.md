@@ -1,0 +1,13 @@
+# Fighter jet ("The Hotshot"): feedback log
+
+The user's comments on this model, newest first, and what each one changed. Read `art/models/lemon-shark/feedback.md` too: the general rules there apply to every model.
+
+| Date | What the user said | Change |
+|---|---|---|
+| 2026-10-31 | Built overnight from the user's list ("I need these modelled. You decide the size/tier of each ... Do the same stylization and exaggeration and personality for each, but also think about materials and surfaces too"), to the coordinator's brief: "an exaggerated original 46-stud fighter ... shark-mouth nose art (painted teeth and an eye) ... Cocky and aggressive." | **v1, not yet reviewed.**<br>**Role and size:** a hazard to SP-SPL sharks (fires missiles), prey from SPL when a shark breaches (brief). 46 studs nose to nozzles (47.8 with the pitot spike), a 34-stud span with wingtip missiles, 12.5 tall; class `vehicle`, studs at 0.12 (K = 1) on shared tiles 2.2 studs across.<br>**Personality:** The Hotshot (ace): a show-off in mirrored aviator shades, chin up, banked, burners lit.<br>**Signature:** shark-mouth nose art on both sides of the nose: a red mouth outlined in black, a zip of white teeth curling up into a grin at the corner, an angry eye under a hard brow. It's painted as geometry (`kit.decal`: flat plates clipped to the nose's facets, no map space), the one place a painted face belongs.<br>**Face:** the big gold-tinted bubble canopy reads as aviator shades, with the pilot behind it (`GLASS_PARTS`); it slides back on its bone.<br>**Shape:** a long pointed nose, sharp chines, boxy intakes, short chunky swept wings, twin tails canted out with red tips, fat nozzles glowing orange inside, afterburner flames that slide out of them on a bone. Two missiles on pylons under each wing and one on each wingtip rail.<br>**Colours:** two-tone grey (blue-grey above the chines, light grey below), a dark radome and anti-glare panel; red only in the tail tips and the nose art.<br>**Surfaces:** satin military paint, gloss red tips, burnt-metal nozzles, painted white missiles with dark glass seekers, gold glass canopy, glowing burners.<br>**Rig:** Root, Body, Canopy (slides open), Burner (both flames).<br>**Numbers:** 3,854 triangles plus 164 of glass (4,018 of 5,000), 4 bones, smallest stud 6.1 px. The swept fins are cut a little finer than the tile (stretch at most 1.26 times). |
+
+## Open questions for the user
+
+- The missile it fires is the separate `missile` model; should the ones on its pylons match that model's design once it exists?
+- Is a gold canopy the right "cocky" read, or would a mirrored blue suit the game better?
+- Colour variants (squadron colours) or a golden version?

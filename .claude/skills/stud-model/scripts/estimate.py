@@ -32,7 +32,8 @@ def load(name, scale=None, tile=None, variants=None, texture=None):
     if scale is not None:
         src = re.sub(r"^SCALE = [0-9.]+", "SCALE = %r" % scale, src, count=1, flags=re.M)
     if tile is not None:
-        src = re.sub(r"^TILE = [0-9.]+", "TILE = %r" % tile, src, count=1, flags=re.M)
+        # The whole line, so a tile worked out from K (TILE = 3.4 * K / 1.4) can be swapped too.
+        src = re.sub(r"^TILE = .*$", "TILE = %r" % tile, src, count=1, flags=re.M)
     if variants is not None:
         src = re.sub(r"variants=\d+", "variants=%d" % variants, src, count=1)
     if texture is not None:

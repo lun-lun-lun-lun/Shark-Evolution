@@ -24,6 +24,10 @@ pushes those, following reports/Shark character design appeal.md:
   sockets; a small, pale ice-blue iris with a blood-red ring round mismatched
   pinpoint pupils (white shows all round it), and no catchlight; one brow
   cocked wildly high in an arch while the other drops into a low, hooked V.
+- Mouth (v9): a deep mouth with realistic gums, the Jaws look: thick pink gums
+  round long, crooked nails hooked in toward the throat, two spare rows folded
+  behind each, a trough of a lower jaw, fleshy corners and a ridged throat
+  into black, its lips hanging parted at rest.
 
 Size (proposed): 27.5 studs, most of the extra in the blade and the tail fin.
 Axes: the shark faces -Y, +Z is up, and its left
@@ -70,10 +74,11 @@ PALETTE = {
     "brow": (120, 44, 76),         # a hard, dark plum brow
     "lid": (236, 164, 176),
     "lash": (150, 74, 96),
-    "gum": (44, 16, 26),
+    "gum": (222, 110, 124),        # thick, wet, flesh-pink gums: the Jaws look (realistic gums)
+    "gullet": (24, 6, 12),         # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_rim", "eye_pupil", "eye_hi",
-                 "brow", "lid", "lash", "mouth", "tongue", "gum"]
+                 "brow", "lid", "lash", "mouth", "tongue", "gum", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "blade", "ledge", "belly", "jaw", "fin", "fin_tip"],
                   variants=3, seed=SEED)
 
@@ -143,6 +148,25 @@ def _fatten(stations, y, reach, k):
 STATIONS = bend(sculpt(_fatten(_REAL, -0.35, 1.6, 0.12),
                        [("bottom", -0.35, 1.80, 0.36), ("top", -0.40, 1.50, -0.05)]), RISE)
 MOUTH = [(-2.80, -0.14), (-2.55, -0.24), (-2.30, -0.30), (-2.05, -0.28), (-1.90, -0.24)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough under thick,
+# wet, flesh-pink gums, two spare rows folded behind each front row, fleshy
+# corners, and a ridged throat into black. Realistic gums because the goblin
+# is one of the two villains, the Jaws look the user asked for ("the realistic
+# gums read as more scary, menacing, or evil like jaws"); its lips still hang
+# parted at rest (rest_gape). Painted darker the deeper it goes (DEEP_PARTS):
+# red at the lips, then dark, then black, so the open mouth reads as a hole
+# ringed by pink gums and white nails.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and dropped
+# they left holes beside the jaw at rest: side_walls paints each wall's
+# inner half, which shows only inside the open mouth, as the throat, and
+# its outer half, the skin closing the jaw's seam at rest, stays skin.
+DEEP = dict(gums="realistic", side_walls="gullet",
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
 # The psycho's brows (v7): both are set wildly high and arched (brow_tilt 26), and
 # brow_cock drops the left (+X, far) one into a low, hooked V, so the wild one
 # is the right brow, the one the hero and face close-ups show. Cocking the right
@@ -153,7 +177,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.05, eye=(-2.55, 0.17, 0.158), joints=[-
               brow_taper=0.5, brow_cock=(-52.0, -0.08), scale=SCALE, tile=TILE, arch=0.45, chin=0.9, iris=0.50,
               iris_ring=0.56, pupil=(0.22, 0.11), gaze=(0.3, 0.1), eye_aspect=0.96, eye_round=0.50, sparkle=0,
               eye_rim=0.20, rest_smile=(0.6, 0.2), rest_gape=10,
-              palate_lip="gum", gape=100)
+              palate_lip="gum", gape=100, deep_mouth=DEEP)
 BODY = SHARK.body
 BLADE_END = -2.95  # body faces in front of this are the blade
 HEAD_END = -1.80
@@ -244,9 +268,12 @@ def _fins(mb):
 
 
 def build(mb):
-    # Slender, nail-like teeth that show at rest.
-    SHARK.build_head(mb, part, upper=(0.06, 0.22), lower=(0.06, 0.22), bite='grin',
-                      upper_style=dict(fangs=4, fang_scale=1.3, crooked=15), lower_style=dict(crooked=15))
+    # Slender, nail-like teeth that show at rest. v9 (user, 2026-10-31: "teeth
+    # shapes specifc to the shark"): longer nails, more crooked, and hooked in
+    # toward the throat, as the real goblin shark's protruding teeth are.
+    SHARK.build_head(mb, part, upper=(0.065, 0.28), lower=(0.065, 0.28), bite='grin',
+                      upper_style=dict(fangs=4, fang_scale=1.35, crooked=18, hook=14),
+                      lower_style=dict(crooked=18, hook=14))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five short slits.
@@ -310,6 +337,15 @@ DETAILS = [
          camera=cam(6.2, 0.6)),
     dict(label="SLINGSHOT BITE", pose=pose({"Root": (0, 0, -80)}, slingshot(38, 0.45)), focus=at(0, -2.7, -0.3),
          camera=cam(5.4, 0.2)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth).
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.30, -0.30),
+         camera=cam(8.8, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.30, -0.30),
+         camera=cam(8.8, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.30, -0.40),
+         camera=cam(8.0, 0.15)),
     dict(label="BLADE FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=here(-3.3, 0.2), camera=cam(4.8, 5.0)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=here(0.0, 0.0), camera=cam(6.8, 0.5)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=here(3.0, 0.1), camera=cam(6.6, 0.8)),

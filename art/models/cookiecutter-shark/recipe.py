@@ -22,9 +22,13 @@ design appeal.md like the lemon shark:
 - Signature: the dark chocolate collar, a ring round the body just behind the
   head. It reads from every side, the follow camera included, since nothing
   stands in front of it on the back.
-- The bite: a short mouth near the front of the nose, with a saw of big
-  triangular lower teeth that shows when the jaw opens. At rest only four
-  small blunt teeth show.
+- The bite: a short, round sucker of a mouth near the front of the nose,
+  with a saw of big, broad triangles along the lower jaw under tiny upper
+  teeth. At rest its lips are parted on the saw.
+- Mouth (v9): a clean deep mouth: no gum ridge and no spare rows, as befits a
+  comic trickster, but a trough of a lower jaw, fleshy corners and a ridged
+  throat running from red at the lips into a black gullet, like every
+  shark's. The saw stands on the trough's rim, over dark gums.
 - A warm cookie-brown body over a cream belly, with big eyes set well forward
   and a bright blue iris.
 - Eyes and brows (v8), the Cheeky Nibbler's: sly almonds (1.3 wide) tipped
@@ -75,10 +79,11 @@ PALETTE = {
     "lid": (184, 128, 80),       # eyelids are head-coloured skin
     "lash": (78, 48, 30),
     "gum": (92, 26, 40),
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 # Smooth, flat-colour parts: no stamps, no bevel (style.md, "Smooth parts").
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
-                 "lid", "lash", "gum", "mouth", "tongue"]
+                 "lid", "lash", "gum", "mouth", "tongue", "gullet"]
 
 _QUIET = {"x": {"depth": 0.30}, "slash": {"depth": 0.28}, "zigzag": {"depth": 0.28},
           "studs": {"lift": 0.28}, "inlet": {"lift": 0.24}}
@@ -163,12 +168,29 @@ _WAVE = [(st["y"], st["line"]) for st in Shark(_REAL, MOUTH, corner=-3.12, eye=(
 # ring. A cocked brow: both brows sit low in a sly slant, arched and flicked up
 # at the back, and the right one, which the hero shot and close-ups show, is
 # cocked high (brow_cock_side "R").
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "Currently a lot of them look like they just have flaps
+# especially for the lower jaw on big bites"): the Cheeky Nibbler is a comic
+# trickster, so its mouth is clean, with no gum ridge and no spare rows
+# ("doesnt need to have gums or thick gums for all sharks"), but it gets the
+# same trough of a lower jaw, fleshy corners and ridged throat as the hunters,
+# painted from red at the lips into a black gullet (DEEP_PARTS ramps).
+# The saw's resting slot is tall for so short a mouth, and a clean mouth's rim
+# is skin, so the saw stood against a wall of cream skin, as if stuck on the
+# jaw: the rim takes the dark gums instead, the dark gums of an ordinary grin.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and dropped
+# they left holes beside the jaw at rest: side_walls paints each wall's
+# inner half, which shows only inside the open mouth, as the throat, and
+# its outer half, the skin closing the jaw's seam at rest, stays skin.
+DEEP = dict(gums="none", side_walls="gullet",
+            parts=dict(tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet", rim="gum"))
 SHARK = Shark(STATIONS, MOUTH, corner=-3.12, eye=(-3.26, 0.30, 0.26), joints=JOINTS, belly=_WAVE,
               tail_end=2.86, brow_half=(0.27, 0.04, 0.06), brow_lift=-0.05, arch=0.55, chin=0.95, pupil=0.28,
               lid_rest=(0.0, 0.26), brow_tilt=-6.0, brow_cock=(10.0, 0.10), brow_cock_side="R",
               rest_smile=(0.7, 0.1), rest_gape=6, palate_lip="gum", gape=65, eye_aspect=1.30, eye_round=0.62,
               eye_slant=12.0, sparkle=1, iris_ring=0.72, gaze=(0.4, 0.05), brow_curve=0.13, brow_end=0.20,
-              brow_taper=0.6)
+              brow_taper=0.6, deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.95  # body faces in front of this are "head": fewer stamps
@@ -265,8 +287,16 @@ def _fins(mb):
 
 
 def build(mb):
-    # The cookie cutter: a saw of big triangular lower teeth, edge to edge.
-    SHARK.build_head(mb, part, upper=(0.05, 0.07), lower=(0.20, 0.30), bite='underbite', lower_count=7)
+    # The cookie cutter: a saw of big, broad triangles along the lower jaw,
+    # edge to edge, under tiny upper teeth (v9). Eight upper teeth space the
+    # rows so the seven lower ones can be as broad as they're tall (teeth()
+    # caps a tooth's width at the upper row's spacing); they stand on the
+    # trough's rim, leaning a little into the mouth (hook), and show in the
+    # resting slot: a grin with its lips parted on the saw. The old underbite
+    # jutted thin spikes out of the jaw's lip, which in a big bite stuck out
+    # sideways from the jaw.
+    SHARK.build_head(mb, part, upper=(0.06, 0.07), lower=(0.22, 0.22), bite='grin', count=8,
+                      lower_style=dict(hook=20))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five tiny slits.
@@ -321,6 +351,16 @@ DETAILS = [
          camera=dict(distance=6.4, height=0.6)),
     dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=(0, -3.3, -0.3),
          camera=dict(distance=5.4, height=0.8)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth). Its mouth is short for its round head, so the pilots'
+    # framing for its length cut the open jaw off: further out, and lower.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=(0, -3.37, -0.48),
+         camera=dict(distance=6.8, height=0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=(0, -3.37, -0.48),
+         camera=dict(distance=6.8, height=0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=(0, -3.20, -0.42),
+         camera=dict(distance=7.0, height=0.15)),
     dict(label="COLLAR FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=(0, -2.6, 0.5),
          camera=dict(distance=4.0, height=4.0)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=(0, -0.4, 0.0), camera=dict(distance=6.6, height=0.5)),

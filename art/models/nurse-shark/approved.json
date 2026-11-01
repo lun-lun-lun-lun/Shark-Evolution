@@ -1,14 +1,14 @@
 {
   "model": "nurse-shark",
-  "approved": "2026-10-31",
-  "note": "v7: scaled up to 3.09 (M, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 25.9 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v9: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
   "fingerprint": {
-    "mesh": "56c30295ba0fee84",
-    "weights": "8de57b80a3355ecd",
-    "uvs": "061ed042e43d25a9",
-    "rig": "61020cc3f12a7d70",
-    "texture": "cf61b664a3b70938"
+    "mesh": "307dde0c552ee156",
+    "weights": "dcc635f010a5daf8",
+    "uvs": "b867fce560e7cdbe",
+    "rig": "99a73ec282bb62ad",
+    "texture": "bc3cff8ab7dcccc0"
   },
-  "triangles": 3548,
+  "triangles": 4012,
   "bones": 32
 }

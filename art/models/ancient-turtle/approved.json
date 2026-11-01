@@ -1,0 +1,15 @@
+{
+  "model": "ancient-turtle",
+  "approved": "2026-10-31",
+  "note": "v2: retopo, one shared stud tile 3 times as wide, 9354 -> 4272 triangles (2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "875ca63b2b3cced0",
+    "weights": "afb29a0a6f9c376c",
+    "uvs": "c2370b05271377d6",
+    "rig": "6e09ec70fdbcf953",
+    "texture": "03158a7bfca37775",
+    "materials": "c3d6679a2f721abf"
+  },
+  "triangles": 4272,
+  "bones": 17
+}

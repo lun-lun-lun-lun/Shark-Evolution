@@ -1,0 +1,14 @@
+{
+  "model": "stars",
+  "approved": "2026-10-31",
+  "note": "v2: retopo, 6912 -> 3984 triangles: fewer plates per star (2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "e9babbe140e1ab70",
+    "weights": "130cc09f752d46ed",
+    "uvs": "890f914f85372e78",
+    "rig": "d54c20d295554e8f",
+    "texture": "5039df317fe698b0"
+  },
+  "triangles": 3984,
+  "bones": 4
+}

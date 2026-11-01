@@ -167,6 +167,21 @@ They shared Hungry Shark screenshots as examples of these qualities. Take the qu
 - **Mouths open wide and read as mouths.** Bites open 55–100° by species, and a big bite up to 100° with the upper jaw. The inside is dark red: a tongue with a darker floor around it, and a throat at the back that drops with the jaw. A long jaw that hangs wide open, like the basking shark's, gets a floor as dark as the roof, or it reads as a tongue hanging out.
 - **Keep clear of famous sharks' personalities for the same species.** Avoid Finding Nemo's jolly great white leader, cynical hammerhead and hyperactive mako; Finding Dory's clumsy, nearsighted whale shark; and Shark Tale's mob boss and gentle son. Only two sharks are villains, at the user's request: the megalodon is evil and the goblin shark psycho (user, 2026-10-31). Every other shark is a character to like (the conservation pitfalls are in the report).
 
+## Mouths have depth (user, 2026-10-31)
+
+The user sent five pictures of open mouths (a mako, great whites) and wrote: "Okay, now I want the mouths and interior on creatures to be more accurate to the specific animal and menacing. Currently a lot of them look like they just have flaps especially for the lower jaw on big bites". An open mouth is a hole with depth, not two plates (studkit.shark `deep_mouth`, toolkit.md):
+
+- **The lower jaw is a trough, not a lid.** A thick rim carries the teeth; inside, a wall drops to a dark floor with a small tongue at the back. Looking in, you see the jaw's thickness.
+- **The corners close.** Fleshy folds join the lips at each corner and stretch as the mouth opens, so the gape is a rounded hole with walls all round. They're folds of flesh along the lips, not the flat walls across the gap the user had removed ("Remove the side mouth things on the sharks").
+- **The throat fills the middle.** Seen from the front, a ridged tunnel of gill arches runs from red to black behind the open mouth, under a palate crossed by ridges.
+- **Menacing means dark and deep:** a dark throat, flesh-pink gums, white teeth, and a gape that looks like it could swallow you. The red is flesh, never blood or wounds.
+- **Gums are personality** (user: "doesnt need to have gums or thick gums for all sharks, the realistic gums read as more scary, menacing, or evil like jaws"). Realistic gums, thick and wet with two spare rows folded behind each front row, go to the menacing, fierce and evil sharks (the great white and the mako first; the megalodon and the goblin shark too). At rest they show pink over and under the teeth, the Jaws look, in place of the dark gums of an ordinary grin. Friendly, shy and comic sharks keep a clean mouth with no gum ridge (the blue shark). Every shark gets the trough, the folds and the throat.
+- **Species still differ:** slender daggers in rows on the mako, broad triangles on the great white, no teeth on the filter feeders, whose open mouths are a huge tube with gill rakers.
+- **Paint the depth in.** The first deep mouth's palate, floor and throat were all mid red, so from the front the open mouth read as a red box crossed by ladder rungs. The references read as white teeth round pink gums round a black hole. Low-end phones draw no shadows, so the inside is painted darker the deeper it goes: red at the lips, then dark, then black at the throat (`DEEP_PARTS` ramps). Keep the palate's ridges and the gill arches only a shade off their background, so they read as ridges and not stripes.
+- **The head and throat bend with the jaws** (user, on the first deep mouth's big bite: "Looks better but it still feels like the body doesnt adjust with the jaw and head how it'd make sense to", circling a crease across the top of the head behind the eyes and the throat breaking off under the jaw, beside a picture of an open-mouthed shark whose snout lifts in one curve and whose throat drops with its jaw). The jaws pivot a whole mouth's length behind the corners (`DEEP_HINGE`), so the head lifts in one curve from the snout into the back, and the throat drops with the jaw in one slope into the belly. The mouth's corners stretch wide open, and the folds and the cheek close them.
+- **Teeth are species-shaped and exaggerated to the personality** (user: "certain sharks (ex: Megalodon, great white) could do with bigger more exaggerated teeth or teeth shapes specifc to the shark"). Size the front teeth for the archetype, not for realism: the megalodon's are the biggest and broadest of all (it's the evil one), and the great white's are broad triangles as wide as they're tall, a quarter bigger than the rest of its tier. Shapes by species: the mako's slender daggers hook back into the mouth (`hook`) and snag even at rest; the tiger shark's cockscombs lean toward the corners (`rake`) with a notch (two cusps); the sand tiger's ragged needles stick out every way (`crooked`); the goblin shark's are long nails; the bull shark's short, broad triangles; the cookiecutter's a saw along the lower jaw; the frilled shark's tridents (three cusps).
+- **Teeth stay inside the mouth** (user, 2026-11-01, circling lower teeth that poked out below the megalodon's lower lip, through the white skin under the pink gum, and past its jaw's skin: "also try to reposition or reorient or reshape/cut the teeth so they dont clip through the lips and out of the mouth"). Every base sits inside its own lip and on it, never below it on the skin, and every tip stays behind the opening between the lips; a tip that reaches past the other lip (a hooked tooth, a fang) goes into the other jaw, never out through its skin. A lip lowered over the resting slot moves in with the head as it drops, so a round head's lip never stands out as a shelf, and across the front the jaw's whole top lowers with the slot, so the front teeth stand on it. When a tooth still pokes out, move it in, then tip it in toward the throat, and only then shorten it: never shrink a whole row, and the big teeth stay big. On round heads the lower lip ends up well inside the upper one, so the rows lean along the opening to meet.
+
 ## Surface (advanced stud)
 
 These layers are all baked into one colour map, in this order:
@@ -183,6 +198,21 @@ These layers are all baked into one colour map, in this order:
 - **Draw studs partly see-through**, so they read as a faint texture over the plate, not as solid bumps. Use `alpha` 0.55–0.85 over a stud lift of 0.28, and 0.30–0.55 on the face, belly and jaw.
 
 Studs are also high-frequency detail of exactly the kind that drowns a design at range (keep X marks low in contrast too, depth about 0.30). Up close they should say "Roblox toy"; at 48 px they should drop out, and the eye must stay the highest-contrast spot. Check all three on `readability.png`.
+
+### Materials and surfaces (user, 2026-10-31)
+
+Asked for vehicles, gear and giants, the user added: "think about materials and surfaces too". The colour map still carries the look, and each part also says what it is made of (`MATERIALS`, toolkit.md):
+
+- **Name the material of every part.** Painted steel, bare steel, rust, chrome, brass, glass, rubber, rope, wood, stone, feathers, keratin, wet skin, slime. Wet or dry and new or worn are part of it: a whale's back is wet, a turtle's shell is keratin, a trawler's hull is chipped paint with rust.
+- **Paint is not metal.** A painted hull or tank is `"paint"` (no metalness); only bare metal (chrome rails, brass propellers, a steel cage) is metal.
+- **Draw glass and chrome, don't only reflect them.** Phones at low graphics settings reflect little, so glass, chrome and gloss also get painted glints (`glint`), the cartoon's two light streaks. Windows are deep blue-grey, not black, with the glints on top.
+- **See-through only where someone shows through.** Cockpits, domes and mask lenses that must show their avatar become `GLASS_PARTS`, one extra draw call. Every other window is painted.
+- **Glow is a material too:** lights, screens, fire, electricity and bioluminescence go in `GLOW_PARTS`.
+- **Studs stay on the painted and plastic surfaces.** Leave glass, chrome, rubber, rope and glowing parts smooth, like eyes and teeth.
+
+### Personality for things that aren't animals (2026-10-31)
+
+Vehicles and objects get personality from shape language and a face made of their real parts: windows and lights as eyes, a bow, grille or intake as a mouth, a raked or drooping brow line. Round and chunky reads friendly; sharp, low and slit-eyed reads hostile. Stuck-on cartoon eyes don't belong on a machine. The exception is nose art, where real crews paint faces: a torpedo's grin, a fighter's shark mouth. Exaggerate like a toy: oversized cabins and canopies, stubby hulls, chunky propellers and big lights, so the type reads at 48 px.
 
 ### Where stamps go (from mint's builds)
 
@@ -266,6 +296,10 @@ The ladder runs Common (grey), Uncommon (green), Rare (blue), Epic (purple), Leg
 - **The catch is pixels.** A shark twice as long has four times the surface, so it needs four times the pixels to draw studs of the same size. The lemon shark's 512² map gives 45 px per stud, which makes its smallest studs (0.11 studs) about 5 px wide, already about the smallest that reads. The build fails below 4.5 px (the "smallest stud" check).
 - **Big models use shared stud tiles** (user, 2026-10-30: "whatever the cheapest option is for big sharks will work"). Big plates are cut into tile-sized pieces that reuse a few studded tiles in the one 512² map. It costs no texture memory and no draw calls, only triangles. Those grow with the shark's surface: at about 10× the starter's length (XXL since the tiers were spread out, 2026-10-31), it takes bigger tiles, fewer variants and built gill slits to stay in 5,000. Big sharks then read as built from same-size studded bricks, but only if every plate is cut to its tile's size. A bigger plate stretches the tile's studs (creatures.md; `scripts/stretch.py`). How to build it, and what it costs, is in creatures.md, "Fixed-size studs on big tiers".
 
+### Giants past XXL: macro studs [proposed, 2026-10-31]
+
+Past XXL (about 80 studs), studs of one size no longer fit any budget: plates are cut to tile size, so triangles grow with the square of the length, and a 500-stud kraken would need about 40 times the megalodon's. So giants get **macro studs**, K times bigger, with K about the length over 80 (over 110 for a 10,000-triangle boss): the giant then carries about as many studs as an XXL shark and reads at its distance as an XXL shark does at its own, as a bigger toy built of bigger bricks. It breaks the fixed-size rule for giants only, so it is waiting for the user's go-ahead (the alternatives: a tiling material on the mesh, if a Studio test shows it works, or far bigger budgets). Built with `paint.scale_stamps` (toolkit.md). Keep every model's longest side under 2,000 studs, below Roblox's 2,048-stud limit on a part.
+
 ## Originality
 
 References show anatomy, proportions, poses and readability. Don't reproduce a specific existing character: its face, expression, signature markings, exact colour combination, accessories or name. Hungry Shark Evolution and Hungry Shark World are off-limits by D14: their characters, their roster order (which species sits in which tier), the "Apex" tier name and their accessory set (jetpack, laser, top hat). The generic size letters XS to XXL in the user's tier ladder are allowed (user's choice, 2026-10-30). Leave every famous shark's signature behind:
@@ -277,6 +311,8 @@ References show anatomy, proportions, poses and readability. Don't reproduce a s
 - Baby Shark's family colour coding
 
 Take the patterns, not the traits. Record where each asset came from in `art/PROVENANCE.md`.
+
+The same goes past sharks (2026-10-31): vehicles are original designs of a generic type, with no real ship, sub or aircraft model, livery, flag, roundel, insignia, number or lettering. Myths and folklore are public domain but each design is ours. SCP Foundation creatures are CC BY-SA 3.0 text: design from the article's words, never its pictures, and credit the article and its author. Creatures from other games (Deepwoken's, Tasty Blue's goldfish) inspire a role, never a look or a name.
 
 ## What looks wrong in this style
 

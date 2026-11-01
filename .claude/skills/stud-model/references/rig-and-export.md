@@ -59,20 +59,22 @@ The jaws don't hinge at the mouth's corner (user, 2026-10-31: "the body doesnt b
 - UpperJaw pivots as far back, or 0.25 studs behind the eyes if they sit further back, `up` (0.5) of the way to the head's top.
 - Pivots up in the head and down in the throat swing the skin between in a curve. A pivot level with the mouth line would shove the top of the head back into a crease.
 - `rest_gape` hangs the jaw open about the Jaw pivot too.
+- **A deep mouth's jaws pivot a whole mouth's length back** (`DEEP_HINGE`, (1.0, 0.5, 0.5), the default with `deep_mouth`). The user, 2026-10-31, on the first deep mouth's big bite from the side: "it still feels like the body doesnt adjust with the jaw and head how it'd make sense to", circling a crease across the top of the head behind the eyes and the throat breaking off under the jaw. At 0.3 each jaw's pull faded out over a sliver of skin, so 35° of upper jaw and 65° of jaw bent there. A mouth's length back, the head lifts in one curve from the snout into the back and the throat drops with the jaw in one slope into the belly. The same angle opens the mouth wider from further back, so `chomp()` opens `DEEP_CHOMP` (0.8) of the old big bite by default. Animate bites on these sharks with that in mind: the Jaw bone alone drops the throat too.
 
 ## Weights
 
 - **Body vertices:** by their position along Y. Each joint region gets one bone, blended over ±0.2 studs at each joint (`studkit.weights.chain`).
 - **Rigid pieces** (jaw, teeth, eyes, brows): 100% on one bone, so they don't smear when the body bends.
+  - **Teeth are rigid on one jaw** (`Shark.tooth_mix`, `teeth(rigid=True)`; a deep mouth's teeth, its spare rows' too, 2026-11-01): each tooth takes one set of weights, its root's: the jaws' share without the cheek's split behind the corner, so an upper tooth rides UpperJaw and a lower one Jaw, plus the corner bones near a corner. Weighted corner by corner, a tooth at a mouth corner whose tip and root fell on different jaws stretched up to 8 times long in a big bite (the mako's).
 - **Fins:** by span. The root blends with the body bone and the tip with the second fin bone.
 - **The jaws** (`Shark.jaw_fields`, `jaw_mix`): the head's share of a vertex (Head and Chest) moves onto the jaws.
   - Ahead of the mouth's corner, everything on the body is UpperJaw's: snout, palate and upper lip. So are the eyes, brows, barbels and other head parts (a recipe weights its own head parts with `SHARK.jaw_mix({"Head": 1.0}, p)`).
   - Behind the corner, the skin splits at the mouth line. The head above it rides UpperJaw and the throat below it rides Jaw, blended over a cheek band either side of the line.
   - Each jaw's share fades out toward its pivot, so the skin bends rather than creases.
-  - The jaw piece behind the corner follows the throat the same way, so its back stays inside the head when it opens.
+  - The jaw piece behind the corner follows the throat the same way, so its back stays inside the head when it opens. A deep mouth's takes the body's own weights there (it lies on the body's skin), and its lip there lies on the cheek's edge, so the two can't tear apart when the far pivots open the corners wide.
 - **Mouth corners:** everything within about two-thirds of the mouth's length of a corner (body, jaw, teeth, throat) blends up to 85% onto that side's corner bones, fading out with distance (`studkit.shark.corner_mix`).
   - A vertex's Jaw share picks between MouthLower and MouthUpper.
-  - `tie` (0.5) holds the lips half together right at the corner and lets go along them, so the open mouth rounds off at its corners rather than ending in straight sides.
+  - `tie` (0.5) holds the lips half together right at the corner and lets go along them, so the open mouth rounds off at its corners rather than ending in straight sides. A deep mouth's tie is 0: its folds round the corners instead, and the tie, blended unevenly along the lip, pulled the folds' edges off the lips into slits.
 - **Throat:** the tunnel behind the mouth (`throat()`) has its floor on Jaw by a share that shrinks toward the gullet, its roof on UpperJaw, and its sides blended round between them.
   - The body has no wall from the palate's back down to the throat. The jaw covers that gap when the mouth is shut; open, the wall stretched across the tunnel as a flat slab.
 - **Mouth corner, when the jaw is the whole lower head** (orca, 2026-10-31): the jaw piece and the body share a ring just behind the corner. Give that ring's vertices below the mouth line 50% body bone and 50% Jaw, in both pieces, so they move together. With 100% on each, opening the jaw tears a dark crack across the belly there.

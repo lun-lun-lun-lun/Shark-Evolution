@@ -1,0 +1,15 @@
+{
+  "model": "surfer",
+  "approved": "2026-10-31",
+  "note": "v2: standing and riding a 7.7-stud board, remade in the round-2 review (2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "a1018506f86425cb",
+    "weights": "f2447cb152d50c63",
+    "uvs": "e0b299bb810503dd",
+    "rig": "72604f0c208120e6",
+    "texture": "1baeb1a6ff369b1e",
+    "materials": "2d31b0c0e8704c53"
+  },
+  "triangles": 1146,
+  "bones": 4
+}

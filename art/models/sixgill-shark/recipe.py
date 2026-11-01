@@ -31,6 +31,10 @@ a slight V, a full row of teeth, a darker back):
   glint, a glowing green iris with a brighter ring and a soft green glow round
   the white; a flat, thick, dark brow set low on the eye (it sat up on top of
   the flat head before).
+- Mouth (v8): a deep mouth with realistic gums, thick and pink with two spare
+  rows: comb teeth below, each a row of points stepping down toward the
+  mouth's corner, and small hooks above, spaced apart; a trough of a lower
+  jaw, fleshy corners and a ridged throat into black.
 
 Size (proposed): 59.0 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
@@ -76,11 +80,12 @@ PALETTE = {
     "brow": (58, 54, 52),        # a dark, heavy brow over the lantern eyes
     "lid": (102, 98, 94),
     "lash": (60, 56, 54),
-    "gum": (44, 16, 26),
+    "gum": (222, 110, 124),      # thick, wet, flesh-pink gums (realistic gums)
     "gill_slit": (36, 34, 33),   # the slits, built as thin dark plates on the skin
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_rim", "eye_pupil", "eye_hi",
-                 "brow", "lid", "lash", "mouth", "tongue", "gum", "gill_slit"]
+                 "brow", "lid", "lash", "mouth", "tongue", "gum", "gill_slit", "gullet"]
 GLOW_PARTS = ["eye_iris", "eye_ring", "eye_rim"]
 GLOW_STRENGTH = 0.6
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "jaw", "fin", "fin_tip"],
@@ -143,6 +148,36 @@ WIDTH = curve([(-2.56, 0.0), (-1.60, 0.12), (0.00, 0.16), (1.50, 0.10), (2.60, 0
 RISE = curve([(-2.50, 0.0), (-1.60, 0.09), (0.00, 0.16), (1.40, 0.23), (2.40, 0.25), (3.45, 0.25)])
 STATIONS = bend(sculpt(widen(_REAL, WIDTH), [("top", 1.60, 1.70, 0.12), ("bottom", -0.40, 1.70, 0.15)]), RISE)
 MOUTH = [(-3.48, -0.17), (-3.20, -0.25), (-2.88, -0.29), (-2.56, -0.29), (-2.40, -0.25)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough under thick,
+# wet, flesh-pink gums, two spare rows folded behind each front row, fleshy
+# corners, and a ridged throat into black. Realistic gums: the night watchman
+# is the tough one of its tier, and the user found realistic gums "more scary,
+# menacing, or evil like jaws".
+# Painted darker the deeper it goes (DEEP_PARTS), as on the great white: red at
+# the lips, then dark, then black, so the open mouth reads as a hole ringed by
+# pink gums and white teeth, even on phones that draw no shadows.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and dropped
+# they left holes beside the jaw at rest: side_walls paints each wall's
+# inner half, which shows only inside the open mouth, as the throat, and
+# its outer half, the skin closing the jaw's seam at rest, stays skin.
+DEEP = dict(gums="realistic", side_walls="gullet",
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
+# Its teeth (user, 2026-10-31: "teeth shapes specifc to the shark"): a real
+# sixgill's lower teeth are combs, broad blades cut into a row of points that
+# step down from the front of each tooth toward the mouth's corner; its upper
+# teeth are small hooks. Each comb is four cusps, lowest toward the corner;
+# teeth() lays cusps out one way round the whole lip, so they step down
+# toward the corner on the right side, the one the hero and close-ups show, and
+# toward the front on the left. The hooks tip back into the mouth.
+# The combs stand up from their lip, square to it (2026-11-01): leaning all the way out to the upper lip, the
+# side ones lay on the gum as slanted sticks, as the megalodon's did.
+COMB = dict(cusps=4, cusp_heights=[0.4, 0.55, 0.72, 1.0], square=True, stand=0.35)
+HOOKS = dict(hook=16)
 # Eyes (style.md, "Eyes by shark"): the Night Watchman's lantern eyes, gruff
 # but not evil. Wide, square-cornered and level, under a heavy, straight upper
 # lid tilted in a little, with a hint of lower lid: a steady stare ahead; small
@@ -153,7 +188,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.56, eye=(-3.12, 0.20, 0.20), joints=[-2
               tail_end=3.30, brow_half=(0.24, 0.068, 0.07), brow_lift=-0.04, brow_tilt=-2.0, scale=SCALE, tile=TILE,
               arch=0.35, chin=0.7, iris=0.64, pupil=0.24, gaze=(0.35, 0.0), lid_rest=(0.32, 0.08),
               lid_tilt=(6.0, 0.0), gape=65, eye_aspect=1.12, eye_round=0.36, sparkle=1, eye_rim=0.08,
-              iris_ring=0.74, brow_taper=1.1)
+              iris_ring=0.74, brow_taper=1.1, deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.30
@@ -288,8 +323,13 @@ def _slit(mb, y, z, length, lean, width=0.04, floor=4):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.09, 0.18), lower=(0.20, 0.15), bite='overbite',
-                      lower_style=dict(cusps=4, cusp_heights=[1.0, 0.7, 0.55, 0.4]))
+    # The night watchman's combs (v8): 22 small hooks above (HOOKS), spaced
+    # apart, where v7's width made 32, and broad four-pointed combs below
+    # (COMB), one between each pair of hooks, as wide as that space allows.
+    # Fewer, wider teeth pay for the deep mouth: it fits 5,000 triangles on
+    # v7's tiles.
+    SHARK.build_head(mb, part, upper=(0.08, 0.17), lower=(0.20, 0.15), bite='overbite', count=22,
+                      upper_style=HOOKS, lower_style=COMB)
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Six long slits: the old line's extra pair.
@@ -346,6 +386,15 @@ DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.2, -0.05), camera=cam(5.0, 0.4)),
     dict(label="SIX GILLS", pose={"Root": (0, 0, 90)}, focus=at(0, -2.3, 0.0), camera=cam(4.0, 0.3)),
     dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.2, -0.2), camera=cam(5.0, 0.3)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth).
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.81, -0.30),
+         camera=cam(8.4, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.81, -0.30),
+         camera=cam(8.4, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.44, -0.26),
+         camera=cam(8.4, 0.15)),
     dict(label="BARE BACK, DORSAL FAR BACK", pose={"Root": (0, 0, 90)}, focus=at(0, 0.8, 0.3), camera=cam(7.0, 1.4)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 3.0, 0.3), camera=cam(6.8, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.2, 0.1), camera=cam(13.5, 0.3)),

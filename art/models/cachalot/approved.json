@@ -1,0 +1,15 @@
+{
+  "model": "cachalot",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "7ebd533547a053f7",
+    "weights": "2dd679bad1856ab9",
+    "uvs": "342607cd79a0378c",
+    "rig": "7da040fc6b9306df",
+    "texture": "e6c0f2ca93a04221",
+    "materials": "33c9080ff101bbf2"
+  },
+  "triangles": 4896,
+  "bones": 15
+}

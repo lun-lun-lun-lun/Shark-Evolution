@@ -36,6 +36,12 @@ band: paddle fins, big eyes, small blunt teeth):
   too; the dark spots are the tiles' studs, so they ride the tiles. The gill
   slits are built as thin dark plates on the skin, so the plates under them
   share the tiles.
+- Mouth (v9): a deep mouth with light gums: a thin line of dusky pink gum over
+  the teeth and one spare row folded behind each front row, since the grouch
+  is tough but no villain; a trough of a lower jaw, fleshy corners and a
+  ridged throat running from red at the lips into a black gullet. Both rows
+  now have small points at the front and flat crushers behind, as a real horn
+  shark's do.
 
 Size (proposed): 10.7 studs (8.8 in v7, at 1.2 times the drawing; 9.5 before
 v6's stubbier tail), 1.46 times the lemon shark's drawing: each tier is
@@ -82,12 +88,13 @@ PALETTE = {
     "brow": (88, 74, 64),        # the horns: dark, blocky ridges
     "lid": (150, 146, 140),      # eyelids are head-coloured skin
     "lash": (70, 58, 50),
-    "gum": (92, 26, 40),
+    "gum": (196, 110, 128),      # a thin line of dusky pink gum (light gums), duller than the hunters'
     "gill_slit": (52, 51, 49),   # the slits, built as thin dark plates on the skin: the flank at 35%
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 # Smooth, flat-colour parts: no stamps, no bevel (style.md, "Smooth parts").
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_rim", "eye_pupil", "eye_hi",
-                 "brow", "lid", "lash", "spine", "gum", "mouth", "tongue", "gill_slit"]
+                 "brow", "lid", "lash", "spine", "gum", "mouth", "tongue", "gill_slit", "gullet"]
 # Shared stud tiles for every stamped skin part (toolkit.md, STUD_TILES): at XS's
 # size the studs drawn straight into the map fell under 4.5 px. The dark spots
 # are the tiles' studs, so they ride the tiles.
@@ -183,11 +190,32 @@ MOUTH = lift([(-3.74, -0.24), (-3.54, -0.33), (-3.30, -0.36), (-3.14, -0.32)], R
 # down toward the snout in a scowl; small pupils with one glint, sullenly
 # low (its glint still shows under the lid), in an amber-orange iris with a
 # darker ring. The horns stay thick, blocky brows, in a steeper V.
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "Currently a lot of them look like they just have flaps
+# especially for the lower jaw on big bites"; "doesnt need to have gums or
+# thick gums for all sharks, the realistic gums read as more scary, menacing,
+# or evil like jaws"): the grouch is tough but no villain, so it gets light
+# gums, a thin pink gum line and one spare row folded behind each front row,
+# over the same trough of a lower jaw, fleshy corners and ridged throat as the
+# hunters. The inside darkens from red at the lips to a black gullet, as the
+# great white's does (DEEP_PARTS ramps). Its trough is a little shallower
+# than the default (0.5 of the jaw under the rim, not 0.6): on this short, low
+# mouth the deeper trough's steep inner wall showed see-through slivers along
+# the chin in big bites (a culled count of 135 px over six views, 28 now).
+# This coarse head's palate is two points wide at the corner, so the skin
+# wall from its outer strip down to the throat ran half the mouth's width
+# and stood in the open mouth as a pale wall on each side ("Remove the side
+# mouth things on the sharks", user, 2026-10-31): side_walls=False leaves
+# them out. Shut, the jaw's skin covers their place.
+DEEP = dict(gums="light", trough=0.5, side_walls=False,
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
 SHARK = Shark(STATIONS, MOUTH, corner=-3.30, eye=(-3.05, 0.52 + RISE(-3.05), 0.18),
               joints=[-3.05, -1.20, -0.20, _short(0.80), _short(1.70), _short(2.50)], tail_end=_short(3.05),
               brow_half=(0.30, 0.08, 0.11), brow_lift=0.19, brow_tilt=-20.0, brow_sink=0.07, scale=SCALE, tile=TILE,
               chin=0.65, pupil=0.28, gaze=(0.0, -0.8), lid_rest=(0.40, 0.06), lid_tilt=(18.0, 0.0), gape=55,
-              eye_aspect=1.08, eye_round=0.34, sparkle=1, iris_ring=0.62, eye_rim=0.13)
+              eye_aspect=1.08, eye_round=0.34, sparkle=1, iris_ring=0.62, eye_rim=0.13, deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -3.10  # body faces in front of this are "head": fewer stamps
@@ -304,9 +332,10 @@ def _fins(mb):
 
 
 def build(mb):
-    # Flat, square-ended crushing teeth, as a horn shark's are.
+    # Small points at the front and flat, square-ended crushers behind them in
+    # both rows, as a horn shark's are (v9: the upper row was all points).
     SHARK.build_head(mb, part, upper=(0.10, 0.12), lower=(0.13, 0.14), bite='overbite',
-                      lower_style=dict(tip=0.7, tip_front=0.0))
+                      upper_style=dict(tip=0.6, tip_front=0.0), lower_style=dict(tip=0.7, tip_front=0.0))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five small slits, the last three over the pectoral fin, built as
@@ -366,6 +395,16 @@ DETAILS = [
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -3.0, 0.3),
          camera=cam(5.6, 0.7)),
     dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.4, -0.1), camera=cam(4.6, 0.8)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth). These focus points are on the bent body as built
+    # (SHARK.at), since the mouth line already drops with it; the cameras stand back far enough for the tall head.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY),
+         focus=SHARK.at(0, -3.55, -0.22), camera=cam(6.4, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY),
+         focus=SHARK.at(0, -3.55, -0.22), camera=cam(6.4, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY),
+         focus=SHARK.at(0, -3.20, -0.16), camera=cam(6.8, 0.15)),
     dict(label="FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=at(0, -2.0, 0.6), camera=cam(4.6, 5.0)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=at(0, -0.6, 0.4), camera=cam(6.4, 0.6)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.6, 0.3), camera=cam(7.0, 0.9)),

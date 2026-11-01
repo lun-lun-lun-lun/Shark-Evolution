@@ -306,6 +306,8 @@ def place_random(f, rule, rng, margin):
                 st["alpha"] = rng.uniform(*alpha)
             if field.get("color"):
                 st["color"] = field["color"]  # studs in their own colour, such as a whale shark's white spots
+                if field.get("untinted"):
+                    st["untinted"] = True  # and that colour in every tinted variant too
             return [st]
     if rng.random() > rule.get("chance", 0.0):
         return []
@@ -357,6 +359,24 @@ def place_random(f, rule, rng, margin):
                 placed.append(st)
                 break
     return placed
+
+
+def _glint_cover(LX, LY, f, g, px):
+    """A rule's "glint": the light streaks a cartoon draws across glass, chrome and gloss, a wide one and a
+    thin one beside it, slanted `angle` degrees to the face's long edge. They're painted in, so a window
+    reads as glass on any phone, whatever its surroundings reflect (toolkit.md, "MATERIALS"). Widths and
+    the spot (`at`) are shares of the face's span across the streaks; `alpha` is how white they get."""
+    a = math.radians(g.get("angle", 55.0))
+    ca, sa = math.cos(a), math.sin(a)
+    ds = [x * ca + y * sa for x, y in f["poly"]]
+    lo, span = min(ds), max(ds) - min(ds)
+    d = LX * ca + LY * sa
+    wide, thin, gap = (g.get(k, v) * span for k, v in (("width", 0.17), ("thin", 0.06), ("gap", 0.07)))
+    c1 = lo + span * g.get("at", 0.32)
+    c2 = c1 + 0.5 * wide + gap + 0.5 * thin
+    cover = np.maximum(np.clip((0.5 * wide - np.abs(d - c1)) / px + 0.5, 0.0, 1.0),
+                       np.clip((0.5 * thin - np.abs(d - c2)) / px + 0.5, 0.0, 1.0))
+    return cover * g.get("alpha", 0.55)
 
 
 def _seams(f, rule, rng):
@@ -495,6 +515,119 @@ def glow_mask(lay, parts):
     return out
 
 
+# Surfaces for a recipe's MATERIALS, as (metalness, roughness) (toolkit.md, "MATERIALS"; user, 2026-10-31:
+# "think about materials and surfaces too"). Every part a recipe doesn't list stays "plastic", the studs'
+# matte plastic that every model had before. Paint and enamel are no metal: a painted hull is a dielectric.
+SURFACES = {
+    "plastic": (0.0, 0.7),
+    "matte": (0.0, 0.85),     # chalky skin, dry shell, felt
+    "feather": (0.0, 0.9),
+    "fabric": (0.0, 0.95),    # rope, nets, canvas, wetsuit
+    "rubber": (0.0, 0.85),    # tyres, fenders, fins, a sub's anechoic tiles
+    "wood": (0.0, 0.75),
+    "stone": (0.0, 0.95),     # rock, coral, barnacles
+    "skin": (0.0, 0.6),
+    "shell": (0.0, 0.5),      # keratin, horn, beak, claws, carapace
+    "wet": (0.0, 0.35),       # wet skin: whales, rays, eels, tentacles
+    "slime": (0.0, 0.18),     # jelly, mucus, ink-black yokai skin
+    "paint": (0.0, 0.45),     # painted steel, enamel
+    "gloss": (0.0, 0.22),     # lacquer, fibreglass, a waxed board
+    "glass": (0.0, 0.05),     # windows, domes, visors, eyes behind glass
+    "scales": (0.45, 0.3),    # a fish's mirror-bright scales: part metal, so they flash
+    "steel": (0.9, 0.42),
+    "iron": (0.75, 0.62),     # old cast iron, chain
+    "rust": (0.35, 0.88),
+    "aluminium": (1.0, 0.3),
+    "chrome": (1.0, 0.12),
+    "brass": (1.0, 0.32),
+    "gold": (1.0, 0.2),
+}
+
+
+def surface(spec):
+    """(metalness, roughness) from a SURFACES name or a (metalness, roughness) pair."""
+    if isinstance(spec, str):
+        if spec not in SURFACES:
+            raise KeyError("unknown surface %r: use one of %s, or (metalness, roughness)" % (spec, sorted(SURFACES)))
+        return SURFACES[spec]
+    metal, rough = spec
+    return float(metal), float(rough)
+
+
+def part_mask(lay, values, default=0.0):
+    """A map of one value per part (values: part -> 0..1) over its faces, shared tiles and swatch, and
+    `default` everywhere else, as an RGBA array (rows bottom-up) with the value in RGB. Like glow_mask,
+    which is the same thing with 1 for glowing parts and 0 for the rest."""
+    size, density = lay["size"], lay["density"]
+    mask = np.full((size, size), default, np.float32)
+    cov = np.zeros((size, size), bool)
+    for f in lay["faces"]:
+        if f["palette"] or f.get("tile") or "box" not in f:
+            continue
+        x0, y0, x1, y1 = f["box"]
+        X, Y = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+        inside = _inside((X - f["ox"]) / density + f["minx"], (Y - f["oy"]) / density + f["miny"], f["poly"])
+        mask[y0:y1, x0:x1][inside] = values.get(f["part"], default)
+        cov[y0:y1, x0:x1] |= inside
+    rgb, _ = _dilate(np.repeat(mask[..., None], 3, axis=-1), cov, lay["pad"] + 3)
+    for part, (sx, sy, sw, shh) in lay["swatches"].items():
+        rgb[sy:sy + shh, sx:sx + sw] = values.get(part, default)
+    out = np.ones((size, size, 4), np.float32)
+    out[..., :3] = rgb
+    return out
+
+
+def material_maps(lay, materials):
+    """Metalness and roughness maps from a recipe's MATERIALS (part -> SURFACES name or (metalness,
+    roughness)), for Roblox's SurfaceAppearance MetalnessMap and RoughnessMap. Unlisted parts are plastic.
+    Shared stud tiles belong to one part each (uvpack), so a tiled part keeps its own surface."""
+    pairs = {part: surface(spec) for part, spec in materials.items()}
+    base_metal, base_rough = SURFACES["plastic"]
+    metal = part_mask(lay, {p: m for p, (m, _) in pairs.items()}, base_metal)
+    rough = part_mask(lay, {p: r for p, (_, r) in pairs.items()}, base_rough)
+    return metal, rough
+
+
+# Stamp sizes that scale with macro studs: everything measured in studs, not shares or chances.
+_STAMP_LENGTHS = ("size", "gap", "arm", "width", "length")
+
+
+def scale_stamps(rules, k):
+    """STAMPS with every stud, inlet, mark and gap k times bigger: macro studs for a giant past XXL, too big
+    to carry studs of the usual size inside its budgets (style.md, "Giants"). Shares, chances and alphas
+    stay as they are."""
+    out = {}
+    for part, rule in rules.items():
+        r = dict(rule)
+        if "field" in r:
+            r["field"] = {key: (v * k if key in _STAMP_LENGTHS else v) for key, v in r["field"].items()}
+        if "params" in r:
+            r["params"] = {kind: {key: (v * k if key in _STAMP_LENGTHS else v) for key, v in p.items()}
+                           for kind, p in r["params"].items()}
+            for kind in r.get("kinds", {}):
+                p = r["params"].setdefault(kind, {})
+                for key in _STAMP_LENGTHS:
+                    if key in STAMP_DEFAULTS.get(kind, {}) and key not in rule.get("params", {}).get(kind, {}):
+                        p[key] = STAMP_DEFAULTS[kind][key] * k
+        elif r.get("kinds"):
+            r["params"] = {kind: {key: v * k for key, v in STAMP_DEFAULTS[kind].items() if key in _STAMP_LENGTHS}
+                           for kind in r["kinds"]}
+        if r.get("seams"):
+            chance, count, min_len = r["seams"]
+            r["seams"] = (chance, count, min_len * k)
+        out[part] = r
+    return out
+
+
+def scale_shade(k, shade=None):
+    """SHADE for macro studs: the bevel band and the stamps' margin k times wider, so plates k times bigger
+    keep the same look."""
+    sh = dict(shade or {})
+    for key in ("bevel", "margin"):
+        sh[key] = sh.get(key, SHADE_DEFAULTS[key]) * k
+    return sh
+
+
 def paint(mb, lay, palette, rules, shade=None, seed=1):
     """Return an RGBA float array (rows bottom-up, like Blender images)."""
     out, misses, _tint = _paint(mb, lay, palette, rules, shade, seed, None)
@@ -584,15 +717,27 @@ def _paint(mb, lay, palette, rules, shade, seed, tint):
                 mix = np.maximum(mix, stamp_cover(LX, LY, st, px))
             base = base * (1.0 - mix[..., None]) + _rgb(coloured[0]["color"])[None, None, :] * mix[..., None]
         col = base * M[..., None]
+        if rule.get("glint") is not None and geo.dot(f["n"], KEY_LIGHT) > rule["glint"].get("facing", -0.2):
+            g = _glint_cover(LX, LY, f, rule["glint"], px)[..., None]
+            col = col * (1.0 - g) + _rgb(rule["glint"].get("color", (255, 255, 255)))[None, None, :] * g
         region = rgb[y0:y1, x0:x1]
         region[inside] = np.clip(col[inside], 0.0, 1.0)
         cov[y0:y1, x0:x1] |= inside
         if tint and part in tint_parts:
             # The same shading over the part's grey, so studs and bevels survive the tint.
             tcol = grey[part][None, None, :] * M[..., None]
+            tinted = inside
+            kept = [st for st in coloured if st.get("untinted")]
+            if kept:
+                # A coloured field marked "untinted" (the sea turtle's mottling) keeps its
+                # colour in every variant: its studs leave the tint mask.
+                kmix = np.zeros(LX.shape, np.float32)
+                for st in kept:
+                    kmix = np.maximum(kmix, stamp_cover(LX, LY, st, px))
+                tinted = inside & (kmix <= 0.5)
             tregion = trgb[y0:y1, x0:x1]
-            tregion[inside] = np.clip(tcol[inside], 0.0, 1.0)
-            tmask[y0:y1, x0:x1] |= inside
+            tregion[tinted] = np.clip(tcol[tinted], 0.0, 1.0)
+            tmask[y0:y1, x0:x1] |= tinted
 
     if tint:
         tmap = np.concatenate([np.where(tmask[..., None], trgb, rgb), tmask[..., None].astype(np.float32)], -1)

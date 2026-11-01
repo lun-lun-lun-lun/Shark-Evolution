@@ -1,0 +1,15 @@
+{
+  "model": "leviathan",
+  "approved": "2026-10-31",
+  "note": "v2: retopo, one shared stud tile 2 times as wide, 8702 -> 6494 triangles (2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "44c8d411afa8c4b7",
+    "weights": "f5c2c1eccd5f37d1",
+    "uvs": "fff96377d91cc815",
+    "rig": "e42d802d46b6e058",
+    "texture": "d836d3cb2a396449",
+    "materials": "ff5caf261fb5cfc7"
+  },
+  "triangles": 6494,
+  "bones": 39
+}

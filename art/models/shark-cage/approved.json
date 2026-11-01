@@ -1,0 +1,15 @@
+{
+  "model": "shark-cage",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "fb33da90fb8d6f13",
+    "weights": "a1d38be695da9205",
+    "uvs": "90c6cd9d79d64bd7",
+    "rig": "e5939855f862eac6",
+    "texture": "717a6dfb13bd5e17",
+    "materials": "cbea6c99435806b1"
+  },
+  "triangles": 4614,
+  "bones": 5
+}

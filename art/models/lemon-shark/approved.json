@@ -1,14 +1,14 @@
 {
   "model": "lemon-shark",
-  "approved": "2026-10-31",
-  "note": "v14: one catchlight instead of two (user: 'take one sparkle off the lemon and tiger shark'); otherwise v13's eyes and brows; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v15: head moved onto Shark with a clean deep mouth, the rest as v14, not yet reviewed",
   "fingerprint": {
-    "mesh": "5e945fe28fb5b866",
-    "weights": "ced8080b4f238c60",
-    "uvs": "af892f6c6e7be86c",
-    "rig": "406057908f38ac2a",
-    "texture": "e4fb56924d065b00"
+    "mesh": "e32dc0568089cef9",
+    "weights": "c6d2c8745df2305e",
+    "uvs": "82c0389a2ccbd9f1",
+    "rig": "614dbc526cf6691a",
+    "texture": "2a15304cb09876a8"
   },
-  "triangles": 2622,
+  "triangles": 3072,
   "bones": 32
 }

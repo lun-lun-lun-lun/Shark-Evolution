@@ -89,7 +89,8 @@ def refine(stations, half_fn, tile):
     the original segment it came from. Pass counts to refine_half."""
     out = [stations[0]]
     for a, b in zip(stations, stations[1:]):
-        n = max(1, math.ceil((b["y"] - a["y"]) / tile - 1e-6))
+        # abs: stations listed tail first (descending y) were silently left uncut (2026-10-31)
+        n = max(1, math.ceil(abs(b["y"] - a["y"]) / tile - 1e-6))
         for k in range(1, n + 1):
             t = k / n
             out.append({key: a[key] + (b[key] - a[key]) * t if isinstance(a.get(key), (int, float))

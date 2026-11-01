@@ -32,6 +32,10 @@ band):
   over a smiling lower lid, big pupils with three glints in a warm amber-gold
   iris round a honey ring; thin, arched brows with raised inner ends, worried
   and kind.
+- Mouth (v8): a deep mouth with light gums: a thin pink gum line and one
+  spare row behind ragged needles that stick out every way and hook into the
+  mouth, the front ones longest, under the snaggle fangs; a trough of a lower
+  jaw, fleshy corners and a ridged throat into black.
 
 Size (proposed): 4.50 times the lemon shark's drawing, 39.3 studs. Axes: the
 shark faces -Y, +Z is up, and its left side is +X.
@@ -78,10 +82,11 @@ PALETTE = {
     "brow": (110, 84, 58),
     "lid": (184, 152, 114),
     "lash": (96, 72, 50),
-    "gum": (150, 56, 76),
+    "gum": (200, 118, 128),      # a thin, duller flesh-pink gum line (light gums)
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow", "lid",
-                 "lash", "mouth", "tongue", "gum", "gill_slit"]
+                 "lash", "mouth", "tongue", "gum", "gill_slit", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "rear", "rear_back", "head", "ledge", "belly", "jaw", "fin",
                                     "fin_tip"], variants=3, seed=SEED, ngons=True)
 
@@ -156,6 +161,32 @@ RISE = curve([(-2.2, 0.0), (-1.2, 0.0), (0.2, -0.10), (1.6, -0.34), (3.30, -0.66
 STATIONS = bend(sculpt(_widen(_between(_REAL, (-1.85, -1.30, -0.68, -0.02)), WIDE),
                        [("top", -1.30, 1.30, 0.30), ("bottom", -0.30, 1.60, 0.24)]), RISE)
 MOUTH = [(-3.10, -0.20), (-2.80, -0.27), (-2.48, -0.27), (-2.32, -0.23)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough, fleshy
+# corners, and a ridged throat into black. Light gums, a thin pink gum line and
+# one spare row: the softie only looks fierce ("doesnt need to have gums or
+# thick gums for all sharks").
+# Painted darker the deeper it goes (DEEP_PARTS), as on the great white: red at
+# the lips, then dark, then black, so the open mouth reads as a hole ringed by
+# pink gums and white teeth, even on phones that draw no shadows. The gentle
+# shark's roof stays red a little further in before it darkens.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and dropped
+# they left holes beside the jaw at rest: side_walls paints each wall's
+# inner half, which shows only inside the open mouth, as the throat, and
+# its outer half, the skin closing the jaw's seam at rest, stays skin.
+DEEP = dict(gums="light", side_walls="gullet",
+            parts=dict(palate=("mouth", "bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
+# Ragged needles (user, 2026-10-31: "teeth shapes specifc to the shark"): a
+# sand tiger's teeth are long, thin and crooked, sticking out every way. Each
+# leans a random way (crooked), tips back into the mouth (hook), and the four
+# nearest the front of each row are half as long again (fangs), as a real sand
+# tiger's front teeth are the longest; the snaggle fangs (_snaggle) jut over
+# them.
+NEEDLES = dict(crooked=20, hook=12, fangs=4, fang_scale=1.5)
 # Eyes and brows (user, 2026-10-31: "I wanna see the eyes changed per shark"): the softie's kind eyes, all the
 # softer against the snaggle teeth. Bigger (0.20, was 0.16), round, soft-cornered eyes drooping at their outer
 # corners, where a sliver of upper lid slopes down (lid_tilt < 0), over a smiling lower lid; big round pupils,
@@ -166,7 +197,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.48, eye=(-2.98, 0.17, 0.20), joints=[-2
               tail_end=3.15, brow_half=(0.20, 0.035, 0.05), brow_lift=0.03, brow_tilt=14.0, scale=SCALE, tile=TILE,
               arch=0.35, chin=0.65, iris=0.68, pupil=0.48, gaze=(0.3, -0.1), lid_rest=(0.07, 0.16),
               lid_tilt=(-14.0, 0.0), gape=60, eye_round=0.55, eye_slant=-10.0, sparkle=3, iris_ring=0.86,
-              brow_turn=62.0, brow_curve=0.08, brow_end=-0.10, brow_taper=0.6)
+              brow_turn=62.0, brow_curve=0.08, brow_end=-0.10, brow_taper=0.6, deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.25
@@ -290,8 +321,10 @@ def _fins(mb):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.06, 0.20), lower=(0.06, 0.22), bite='overbite', upper_style=dict(crooked=14),
-                      lower_style=dict(crooked=14))
+    # The softie's scary grin (v8): ragged needles (NEEDLES), a little longer
+    # than v7's (0.20 and 0.22 tall).
+    SHARK.build_head(mb, part, upper=(0.06, 0.23), lower=(0.06, 0.25), bite='overbite', upper_style=NEEDLES,
+                      lower_style=NEEDLES)
     _snaggle(mb)
     SHARK.build_eyes(mb)
     _fins(mb)
@@ -344,6 +377,15 @@ DETAILS = [
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.8, -0.1),
          camera=cam(5.8, 0.6)),
     dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.2), camera=cam(5.0, 0.3)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth).
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.73, -0.28),
+         camera=cam(6.6, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.73, -0.28),
+         camera=cam(6.6, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.36, -0.24),
+         camera=cam(7.0, 0.15)),
     dict(label="HUMP AND SPOTS", pose={"Root": (0, 0, 90)}, focus=at(0, 0.0, 0.4), camera=cam(7.8, 0.8)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 3.2, -0.3), camera=cam(6.8, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.48, 0.0), camera=cam(14.0, 0.3)),

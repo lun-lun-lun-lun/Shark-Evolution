@@ -1,0 +1,15 @@
+{
+  "model": "lyngbakr",
+  "approved": "2026-10-31",
+  "note": "v2: retopo, 7869 -> 4621 triangles: rings fitted to girth, island props in flat colours, hidden faces cut (2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "8d7b3497d1853770",
+    "weights": "8f69d8e2f7794941",
+    "uvs": "d73ee5aae3d111b3",
+    "rig": "68e59fa5e2bae703",
+    "texture": "97c1b8da9f7f26cb",
+    "materials": "c36d5c1e99888119"
+  },
+  "triangles": 4621,
+  "bones": 30
+}

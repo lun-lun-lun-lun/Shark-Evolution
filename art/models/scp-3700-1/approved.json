@@ -1,0 +1,15 @@
+{
+  "model": "scp-3700-1",
+  "approved": "2026-10-31",
+  "note": "v3: retopo, one shared stud tile 3 times as wide, 8109 -> 5073 triangles (2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "b4df38517901fb95",
+    "weights": "6955067124d04e70",
+    "uvs": "e5854d58c1afe2ea",
+    "rig": "4fdd0cae186e1901",
+    "texture": "1a8259443063274f",
+    "materials": "920d14e4b8f1e8ab"
+  },
+  "triangles": 5073,
+  "bones": 38
+}

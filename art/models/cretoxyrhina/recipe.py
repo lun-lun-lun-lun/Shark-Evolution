@@ -33,6 +33,11 @@ everything here is themed on knives:
   dark plates on the skin (v8), so the plates under them share the stud
   tiles. The row rises toward the head with the colour line, so no slit
   crosses it.
+- Mouth (v10): a deep mouth with realistic gums, the Jaws look, for the
+  Ace, the tier's fiercest hunter after the King: thick pink gums carrying
+  big, smooth blades between a great white's triangles and a mako's
+  daggers, two spare rows folded behind each front row, a trough of a lower
+  jaw, fleshy corners and a ridged throat into black.
 
 Size (proposed): 80.3 studs. Axes: the shark faces -Y, +Z is up, and its
 left side is +X.
@@ -75,11 +80,12 @@ PALETTE = {
     "brow": (32, 20, 46),
     "lid": (92, 64, 122),
     "lash": (28, 18, 40),
-    "gum": (92, 26, 40),
+    "gum": (222, 110, 124),      # thick, wet, flesh-pink gums: the Jaws look (realistic gums)
     "gill_slit": (32, 22, 43),   # the slits, built as thin dark plates on the skin
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
-                 "lid", "lash", "mouth", "tongue", "gum", "gill_slit"]
+                 "lid", "lash", "mouth", "tongue", "gum", "gill_slit", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "jaw", "fin", "fin_tip", "keel"],
                   variants=1, seed=SEED, ngons=True)  # one set of tiles: two outgrow the map at XXL
 
@@ -145,6 +151,23 @@ WIDTH = curve([(-2.3, 1.0), (-1.2, 0.94), (0.5, 0.88), (2.0, 0.86), (3.06, 0.86)
 STATIONS = bend(sculpt(_widen(_REAL, WIDTH), [("top", -0.4, 2.0, -0.16), ("bottom", -0.5, 2.0, -0.08),
                                               ("top", 1.7, 1.1, -0.10), ("bottom", 1.6, 1.1, -0.08)]), RISE)
 MOUTH = [(-3.30, -0.22), (-2.98, -0.32), (-2.66, -0.41), (-2.34, -0.42), (-2.18, -0.36)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough under thick,
+# wet, flesh-pink gums, two spare rows folded behind each front row, fleshy
+# corners, and a ridged throat into black. Realistic gums because the Ace is a
+# fierce hunter, the Jaws look the user asked for ("the realistic gums read as
+# more scary, menacing, or evil like jaws"), as on its kin the mako and the
+# great white. Painted darker the deeper it goes (DEEP_PARTS), as theirs is.
+# On this narrow head the palate's back edge runs from the lip 0.34 drawn
+# studs in outside the jaw, so in a big bite the skin wall from it down to
+# the throat stood in the open mouth as a pale wall down each side (the
+# user, 2026-10-31: "Remove the side mouth things on the sharks"):
+# side_walls=False leaves them out; the throat and cheek close the mouth.
+DEEP = dict(gums="realistic", side_walls=False,
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
 # Eyes: the Ace's focus. Very large, wide eyes narrowed to slits by lids above
 # and below, tipped up hard at the back, with cat's-slit pupils fixed ahead on
 # the target and one cool glint; a golden iris with an orange ring. Thin,
@@ -153,7 +176,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.34, eye=(-2.97, 0.26, 0.228), joints=[-
               tail_end=2.82, brow_half=(0.26, 0.032, 0.05), brow_lift=0.05, brow_tilt=-5.0, scale=SCALE, tile=TILE,
               arch=0.45, chin=0.55, pupil=0.36, pupil_aspect=0.30, gaze=(0.7, -0.3), lid_rest=(0.38, 0.27),
               lid_tilt=(8.0, 4.0), gape=72, eye_aspect=1.45, eye_round=0.24, eye_slant=14.0, sparkle=1,
-              iris_ring=0.70, brow_end=0.24, brow_taper=0.35)
+              iris_ring=0.70, brow_end=0.24, brow_taper=0.35, deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.00
@@ -260,11 +283,21 @@ def _fins(mb):
             tile=t, cut_edges=True)
 
 
+# The signature (user, 2026-10-31: "certain sharks (ex: Megalodon, great white) could do with bigger more
+# exaggerated teeth or teeth shapes specifc to the shark"): the "ginsu shark's" big, smooth blades, between a
+# great white's broad triangles (0.22 by 0.33) and a mako's slender daggers (0.07 by 0.28): long, as the Ace's
+# daggers jut, but broad enough to cut. Smooth, so nothing crooked; each hooks a little into the mouth, as the
+# mako's do, and the upper ones still lean toward the corners like knives (rake, a little less than before).
+UPPER, LOWER, STYLE = (0.15, 0.38), (0.14, 0.34), dict(rake=6, hook=10)
+# The lower row stands up from its lip, square to it (2026-11-01): leaning all the way out to the upper lip, the
+# side teeth lay on the gum as slanted sticks, as the megalodon's did.
+LOWER_STYLE = dict(hook=10, square=True, stand=0.35)
+
+
 def build(mb):
-    # The signature: long, narrow blade teeth, three down each side hanging over
-    # the closed jaw like knives, and more on the jaw when it opens.
-    SHARK.build_head(mb, part, upper=(0.09, 0.32), lower=(0.09, 0.30), bite='overbite', count=8,
-                     upper_style=dict(rake=10))
+    # Eight blades hanging over the closed jaw like knives (an overbite), and more on the jaw when it opens.
+    SHARK.build_head(mb, part, upper=UPPER, lower=LOWER, bite='overbite', count=8, upper_style=STYLE,
+                     lower_style=LOWER_STYLE)
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five very long, straight slits, a fast lamniform's. They're built (stamped ones need untiled plates,
@@ -311,6 +344,8 @@ POSE_TESTS = [
 HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6), "Jaw": (14, 0, 0)}, swing(18, False)),
             focus=at(0, -0.6, 0.4), camera=cam(11.0, 0.8), phone_px=(96, 48))
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.0, 0.7), camera=cam(10.0, 3.2))
+_OPEN = at(0, SHARK.corner - 0.25, SHARK.mouth_z(SHARK.corner))  # the open mouth's middle
+_FAR = 7.0 * (SHARK.corner - SHARK.front) / 0.94 * 1.05  # the pilots' framing, for a mouth this long
 EXPRESSIONS = SHARK.expressions(focus=at(0, -2.95, 0.2), camera=cam(4.8, 0.4))
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.2, 0.0), camera=cam(5.8, 0.5)),
@@ -318,6 +353,15 @@ DETAILS = [
          camera=cam(6.6, 0.6)),
     dict(label="BLADE TEETH", pose={"Root": (0, 0, 90)}, focus=at(0, -2.9, -0.3), camera=cam(4.4, 0.2)),
     dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -2.8, -0.3), camera=cam(6.0, 0.8)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth), framed by the mouth's length as the pilots' are.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=_OPEN,
+         camera=cam(_FAR, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=_OPEN,
+         camera=cam(_FAR, 0.5)),
+    # From the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and head how it'd
+    # make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY),
+         focus=at(0, SHARK.corner + 0.2, SHARK.mouth_z(SHARK.corner) + 0.05), camera=cam(_FAR * 1.15 / 1.05, 0.15)),
     dict(label="HEAD ON: A BLADE", pose={"Root": (0, 0, 0)}, focus=at(0, 0.0, 0.3), camera=cam(9.0, 0.4)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.8, 0.3 + RISE(2.8)), camera=cam(7.6, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.4), camera=cam(13.5, 0.3)),

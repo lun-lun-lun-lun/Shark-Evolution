@@ -1,14 +1,14 @@
 {
   "model": "leopard-shark",
-  "approved": "2026-10-31",
-  "note": "v7: scaled up to 2.12 (S, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 18.4 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v9: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
   "fingerprint": {
-    "mesh": "f83334f09af080e0",
-    "weights": "e3bdd49f52690ff5",
-    "uvs": "d803214c9d9156c7",
-    "rig": "43c6e16ca5175cec",
-    "texture": "cc51305314469e9d"
+    "mesh": "5d3608a44d48c16e",
+    "weights": "bd231a2f1a16c7f8",
+    "uvs": "699ad993ed575192",
+    "rig": "e599c02bf0fa0c2d",
+    "texture": "9b757563dd1a7e70"
   },
-  "triangles": 2622,
+  "triangles": 3020,
   "bones": 32
 }

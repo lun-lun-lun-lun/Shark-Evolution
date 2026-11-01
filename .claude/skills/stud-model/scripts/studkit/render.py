@@ -62,6 +62,12 @@ def place_camera(distance, height, target=(0.0, 0.0, 0.0)):
     cam.location = Vector((target[0], target[1] - distance, target[2] + height))
     direction = Vector(target) - cam.location
     cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    # A giant's camera stands far off: past Blender's default 1,000-unit clip it
+    # rendered nothing (2026-10-31). 2,500 also reaches the far end of a
+    # 2,000-stud model from a close-up.
+    reach = abs(distance) + abs(height)
+    cam.data.clip_end = max(2500.0, 10.0 * reach)
+    cam.data.clip_start = max(0.1, reach / 2000.0)
 
 
 def apply_pose(arm_obj, pose):

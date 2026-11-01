@@ -4,7 +4,7 @@ Built from the animal's general shape, with no references downloaded, on the
 lemon shark's rig through studkit.shark (the same bones, face rig and mouth
 machinery) on a body of its own. Drawn at the template's scale and built at
 6.56 times it (XL: each tier is 1.2 x 3.2^(1/6), about 1.46, times the one
-below; user, 2026-10-31), on shared stud tiles of 2.8 studs in 1 variant,
+below; user, 2026-10-31), on shared stud tiles of 3.0 studs in 1 variant,
 small faces included; its frost keeps v7's patches. Its gill slits are built
 as thin dark plates on the skin, so the plates under them share the tiles.
 
@@ -27,6 +27,10 @@ reports/Shark character design appeal.md (the adult band):
   narrowed by heavy, level lids above and below, with tiny pupils in a pale,
   milky iris, a whiter haze round them and one glint; long, bushy, silver old
   brows, nearly level and drooping a little at their ends.
+- Mouth (v9): a deep mouth with light gums: a thin pink gum line and one
+  spare row; thin needles above and broad, oblique blades below that overlap
+  into one cutting edge, as a real Greenland shark's do; a trough of a lower
+  jaw, fleshy corners and a ridged throat into black.
 
 Size (proposed): 51.6 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
@@ -48,7 +52,8 @@ TRI_BUDGET = 5000
 SEED = 139
 SCALE = 6.559406  # XL: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
 # 1 variant, since its strips and fin edges were cut to tile size (2026-10-31), 2 no longer fit at XL.
-TILE = 2.8  # shared stud tile size in built studs
+# 3.0 studs since the deep mouth (v9): at 2.8 it came to 5,650 triangles (toolkit.md, "Fewer, wider tiles").
+TILE = 3.0  # shared stud tile size in built studs
 
 PALETTE = {
     "back": (70, 68, 74),        # dark slate-brown
@@ -75,11 +80,12 @@ PALETTE = {
     "brow": (168, 168, 174),      # silver old brows: lighter than its dark head, darker than its frost
     "lid": (84, 82, 88),
     "lash": (34, 32, 38),
-    "gum": (92, 26, 40),
+    "gum": (200, 118, 128),      # a thin, duller flesh-pink gum line (light gums)
     "gill_slit": (29, 29, 31),   # the slits, built as thin dark plates on the skin
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow", "lid",
-                 "lash", "mouth", "tongue", "lure_stalk", "lure", "gum", "gill_slit"]
+                 "lash", "mouth", "tongue", "lure_stalk", "lure", "gum", "gill_slit", "gullet"]
 GLOW_PARTS = ["lure"]
 GLOW_STRENGTH = 0.6
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "frost", "ledge", "belly", "jaw", "fin", "fin_tip"],
@@ -150,6 +156,31 @@ STATIONS = sculpt(widen(_REAL, WIDTH), [
 ])
 STATIONS = bend(STATIONS, RISE)
 MOUTH = [(-3.42, -0.30), (-3.14, -0.40), (-2.84, -0.43), (-2.54, -0.37), (-2.38, -0.31)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough, fleshy
+# corners, and a ridged throat into black. Light gums, a thin pink gum line and
+# one spare row: the Ancient is a calm sage, not a villain ("doesnt need to
+# have gums or thick gums for all sharks").
+# Painted darker the deeper it goes (DEEP_PARTS), as on the great white: red at
+# the lips, then dark, then black, so the open mouth reads as a hole ringed by
+# pink gums and white teeth, even on phones that draw no shadows.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and dropped
+# they left holes beside the jaw at rest: side_walls paints each wall's
+# inner half, which shows only inside the open mouth, as the throat, and
+# its outer half, the skin closing the jaw's seam at rest, stays skin.
+DEEP = dict(gums="light", side_walls="gullet",
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
+# Its teeth (user, 2026-10-31: "teeth shapes specifc to the shark"): a real
+# Greenland shark has thin, pointed teeth above and broad, flat blades below,
+# each lower one's point turned hard toward the mouth's corner, so they overlap
+# into one cutting edge. The needles tip back into the mouth (hook); the
+# blades lean steeply toward the corners (rake), nearly lying along the jaw.
+NEEDLES = dict(hook=8, end=0.12)  # end: the last needles at each corner left out (BIG BITE 3/4, 2026-11-01)
+BLADES = dict(rake=48)
 # Eyes (style.md, "Eyes by shark"): the Ancient's calm, cloudy eyes. Small and
 # wide, narrowed by heavy, level lids above and below; tiny pupils in a pale,
 # milky iris with a whiter haze round them, one glint and a steady gaze; long,
@@ -158,7 +189,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.54, eye=(-3.05, 0.34, 0.15), joints=[-2
               tail_end=2.95, brow_half=(0.25, 0.050, 0.06), brow_lift=0.04, brow_tilt=2.0, scale=SCALE, tile=TILE,
               arch=0.35, chin=0.7, iris=0.64, pupil=0.18, gaze=(0.1, -0.2), lid_rest=(0.34, 0.14), lid_tilt=(0.0, 0.0),
               gape=55, eye_aspect=1.18, eye_round=0.40, sparkle=1, iris_ring=0.70, brow_curve=0.04, brow_end=-0.16,
-              brow_taper=1.15, brow_tufts=4)
+              brow_taper=1.15, brow_tufts=4, deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 
@@ -305,7 +336,13 @@ def _brows(mb):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.05, 0.16), lower=(0.14, 0.14), bite='overbite')
+    # The Ancient's faint smile with needle tips (v9): 40 thin needles above
+    # (NEEDLES), a little longer than v8's (0.16) and spaced apart, where v8's
+    # width made 64 in a dense comb, and broad oblique blades below (BLADES),
+    # wider than v8's (0.14 by 0.14) so they overlap. The fewer teeth save
+    # about 460 triangles.
+    SHARK.build_head(mb, part, upper=(0.05, 0.18), lower=(0.17, 0.14), bite='overbite', count=40,
+                      upper_style=NEEDLES, lower_style=BLADES)
     SHARK.build_eyes(mb, brows=False)
     _brows(mb)
     _lures(mb)
@@ -365,6 +402,15 @@ DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.3, 0.1), camera=cam(5.6, 0.5)),
     dict(label="EYE LURE", pose={"Root": (-4, 0, 14)}, focus=at(-0.95, -3.0, 0.0), camera=cam(2.6, 0.2)),
     dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.2), camera=cam(5.6, 0.8)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth).
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.79, -0.36),
+         camera=cam(8.8, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.79, -0.36),
+         camera=cam(8.8, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.42, -0.30),
+         camera=cam(8.6, 0.15)),
     dict(label="FROST FROM ABOVE", pose={"Root": (0, 0, 160)}, focus=at(0, -0.6, 0.6), camera=cam(6.4, 4.0)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=at(0, -0.2, 0.2), camera=cam(7.4, 0.6)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.8, 0.4), camera=cam(6.8, 0.8)),

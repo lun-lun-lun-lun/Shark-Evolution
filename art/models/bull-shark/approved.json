@@ -1,14 +1,14 @@
 {
   "model": "bull-shark",
-  "approved": "2026-10-31",
-  "note": "v8: scaled up to 3.09 (M, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 22.8 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
   "fingerprint": {
-    "mesh": "e7ff69121c10ee62",
-    "weights": "a40c351a8897037a",
-    "uvs": "b531c1d2d42d35c3",
-    "rig": "c32b1973b0fd96e6",
-    "texture": "d87dc3b067f2cd35"
+    "mesh": "ab281d70ed6847e0",
+    "weights": "c3403c70b92450e5",
+    "uvs": "bd793eb2c8c35646",
+    "rig": "24fe61218dd1f36d",
+    "texture": "71893b4a588bf846"
   },
-  "triangles": 4078,
+  "triangles": 4562,
   "bones": 32
 }

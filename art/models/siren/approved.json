@@ -1,0 +1,16 @@
+{
+  "model": "siren",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "eaa0911d4a9a7a9a",
+    "weights": "d3340a12ae223cb5",
+    "uvs": "c79bcd62c1aa0cda",
+    "rig": "b1bbc05a5f098093",
+    "texture": "4c3c02a81901d895",
+    "materials": "b336448e563e45fc",
+    "tint": "341071b6bb91ce09"
+  },
+  "triangles": 1496,
+  "bones": 31
+}

@@ -32,6 +32,10 @@ reports/Shark character design appeal.md like the lemon shark:
   inner ends raised and the backs drooping, with the gaze down and away.
 - Two tiny dorsal fins far back, the second a little bigger, each with a pale
   spine along its front edge, and no anal fin.
+- Mouth (v9): a clean deep mouth: no gum ridge and no spare rows, as befits
+  the shy Night-Light, but a trough of a lower jaw, fleshy corners and a
+  ridged throat running from red at the lips into a black gullet, like every
+  shark's. Its tiny needles stay as they were.
 - The same length as the lemon shark (7.9 studs), so the tier shares one size
   (proposed).
 
@@ -78,10 +82,11 @@ PALETTE = {
     "lid": (58, 66, 104),        # eyelids are head-coloured skin
     "lash": (24, 26, 44),
     "gum": (150, 56, 76),
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 # Smooth, flat-colour parts: no stamps, no bevel (style.md, "Smooth parts").
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_rim", "eye_pupil", "eye_hi",
-                 "brow", "lid", "lash", "spine", "lamp", "gum", "mouth", "tongue"]
+                 "brow", "lid", "lash", "spine", "lamp", "gum", "mouth", "tongue", "gullet"]
 
 # The light organs glow in their own colour (toolkit.md, GLOW_PARTS), and so do
 # its eyes: the iris, its ring and the rim round the white. The jellyfish found
@@ -175,10 +180,31 @@ _WAVE = [(st["y"], st["line"]) for st in Shark(_REAL, _MOUTH, corner=-2.30, eye=
 # the brows, which flattens their tilt, so a turn on the skin (brow_turn) raises
 # the inner ends about 17 degrees against the eye. They're short enough that the
 # inner ends stay below the top of the head as it drops toward the snout.
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "Currently a lot of them look like they just have flaps
+# especially for the lower jaw on big bites"): the Night-Light is shy and
+# gentle, so its mouth is clean, with no gum ridge and no spare rows ("doesnt
+# need to have gums or thick gums for all sharks"), but it gets the same trough
+# of a lower jaw, fleshy corners and ridged throat as the hunters. The inside
+# darkens from red at the lips to a black gullet (DEEP_PARTS ramps), and its
+# tongue is the mouth's red, as on the blue shark.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and dropped
+# they left holes beside the jaw at rest: side_walls paints each wall's
+# inner half, which shows only inside the open mouth, as the throat, and
+# its outer half, the skin closing the jaw's seam at rest, stays skin.
+DEEP = dict(gums="none", side_walls="gullet",
+            parts=dict(tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet"))
+# The roster's biggest eyes nearly fill the head's height, so blink lids parked
+# straight behind them poked through the roof of the open mouth: they wait
+# further in and higher, where the domed cranium is tallest (lid_shift, drawn
+# studs: inward, back, up). Any higher and they poke out of the top of the head.
+LIDS = (0.25, 0.0, 0.175)
 SHARK = Shark(STATIONS, MOUTH, corner=-2.30, eye=(-2.58, 0.06 + RISE(-2.58), 0.362), joints=JOINTS, belly=_WAVE,
               tail_end=2.95, brow_half=(0.20, 0.036, 0.06), brow_lift=0.06, iris=0.70, pupil=0.50,
               gaze=(-0.40, -0.40), brow_tilt=32.0, brow_turn=10.0, gape=55, eye_round=0.56, eye_slant=-6.0,
-              sparkle=3, eye_rim=0.14, iris_ring=0.85, brow_curve=0.04, brow_end=-0.20, brow_taper=0.6)
+              sparkle=3, eye_rim=0.14, iris_ring=0.85, brow_curve=0.04, brow_end=-0.20, brow_taper=0.6,
+              deep_mouth=DEEP, lid_shift=LIDS)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 
@@ -368,6 +394,15 @@ DETAILS = [
          camera=dict(distance=6.2, height=0.8)),
     dict(label="HEAD TOP", pose={"Root": (0, 0, 180)}, focus=lift((0, -2.6, 0.4), RISE),
          camera=dict(distance=3.4, height=4.4)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth), framed as the pilots' are for its mouth's length.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=(0, -2.55, -0.33),
+         camera=dict(distance=7.4, height=0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=(0, -2.55, -0.33),
+         camera=dict(distance=7.4, height=0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=(0, -2.10, -0.28),
+         camera=dict(distance=8.1, height=0.15)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=lift((0, 0.8, 0.0), RISE),
          camera=dict(distance=6.4, height=0.5)),
     dict(label="BELLY", pose={"Root": (0, 0, 90)}, focus=lift((0, 0.4, -0.4), RISE),

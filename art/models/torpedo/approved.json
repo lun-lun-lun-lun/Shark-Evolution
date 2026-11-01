@@ -1,0 +1,15 @@
+{
+  "model": "torpedo",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "f5ae586c5803eb29",
+    "weights": "819c192b0475655e",
+    "uvs": "3f261414177249f7",
+    "rig": "0a833a7ba7c7453f",
+    "texture": "2deebdd8bce0ec2f",
+    "materials": "ac600ce148537daa"
+  },
+  "triangles": 394,
+  "bones": 4
+}

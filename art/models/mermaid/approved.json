@@ -1,0 +1,16 @@
+{
+  "model": "mermaid",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "7482089f55ad64a8",
+    "weights": "355bb4bd4fbcdf0a",
+    "uvs": "73584891c37a7c8a",
+    "rig": "2fa552780dfdad94",
+    "texture": "503a52513949b6d7",
+    "materials": "8ffd843d8ec3b4d2",
+    "tint": "4d9dcdf4a82e3ada"
+  },
+  "triangles": 1448,
+  "bones": 31
+}

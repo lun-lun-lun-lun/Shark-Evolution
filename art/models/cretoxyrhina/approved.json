@@ -1,14 +1,14 @@
 {
   "model": "cretoxyrhina",
-  "approved": "2026-10-31",
-  "note": "v8: scaled up to XXL's new 9.56 (user, 2026-10-31: 3.2x size spread), 3.4-stud tiles, 1 variant, built gill slits on a row that follows the colour line, small faces on the tiles; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v11: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
   "fingerprint": {
-    "mesh": "cdacc68584cda674",
-    "weights": "1f4ad4ff88ff0a6b",
-    "uvs": "bb31d9adbf802cd2",
-    "rig": "37a66531fd48e635",
-    "texture": "4e9cb27ed6b9bc05"
+    "mesh": "3cc3be221a4581cf",
+    "weights": "0f14549e4e2f82f1",
+    "uvs": "d1b40e46731d43ea",
+    "rig": "3e14d0a2ccf2d0d0",
+    "texture": "1425fa8badaf5e6b"
   },
-  "triangles": 4312,
+  "triangles": 4856,
   "bones": 32
 }

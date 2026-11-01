@@ -64,11 +64,27 @@ def run(recipe, recipe_path, out_dir, do_render=True, only_views=None):
         glow_path = os.path.join(out_dir, recipe.NAME + "_glow.png")
         blender_io.save_png_straight(paint.glow_mask(lay, glow_parts), glow_path)
 
+    materials = getattr(recipe, "MATERIALS", None)
+    metal_path = rough_path = None
+    if materials:
+        # Surfaces per part (painted steel, glass, rubber, wet skin): metalness and
+        # roughness maps for the SurfaceAppearance (toolkit.md, "MATERIALS").
+        metal_map, rough_map = paint.material_maps(lay, materials)
+        metal_path = os.path.join(out_dir, recipe.NAME + "_metalness.png")
+        rough_path = os.path.join(out_dir, recipe.NAME + "_roughness.png")
+        blender_io.save_png_straight(metal_map, metal_path)
+        blender_io.save_png_straight(rough_map, rough_path)
+
     object_name = getattr(recipe, "OBJECT_NAME", recipe.NAME)
     arm = blender_io.make_armature(object_name + "Rig", recipe.BONES)
     mat = blender_io.make_material(object_name + "Material", tex_path, glow_path=glow_path,
-                                   glow_strength=getattr(recipe, "GLOW_STRENGTH", 2.0))
-    obj = blender_io.make_mesh(object_name, mb, lay, arm, mat)
+                                   glow_strength=getattr(recipe, "GLOW_STRENGTH", 2.0),
+                                   metal_path=metal_path, rough_path=rough_path)
+    glass = getattr(recipe, "GLASS_PARTS", None)
+    # See-through parts (a cockpit canopy, a sub's dome) leave the model's mesh for
+    # a mesh of their own, a transparent Glass MeshPart in the game (toolkit.md,
+    # "GLASS_PARTS"), so whoever sits behind them shows.
+    obj = blender_io.make_mesh(object_name, mb, lay, arm, mat, keep=_keep_faces(mb, glass) if glass else None)
 
     stats, checks = blender_io.check(obj, arm, recipe, lay)
     if misses:
@@ -76,6 +92,10 @@ def run(recipe, recipe_path, out_dir, do_render=True, only_views=None):
                            value=[m["kind"] + " at " + str(tuple(round(c, 2) for c in m["at"])) for m in misses]))
     else:
         checks.append(dict(name="explicit stamps landed on a face", ok=True, value=len(mb.stamps)))
+    # Roblox draws only a face's front, so a face wound against its neighbours is a
+    # hole in the game, though every review render here draws both sides.
+    flipped = geo.flipped_edges(mb)
+    checks.append(dict(name="no face wound against its neighbours", ok=not flipped, value=len(flipped)))
 
     fbx_path = os.path.join(out_dir, recipe.NAME + ".fbx")
     blender_io.export_fbx(fbx_path, obj, arm)
@@ -103,19 +123,47 @@ def run(recipe, recipe_path, out_dir, do_render=True, only_views=None):
         outputs["fbx" + suffix] = path
         blender_io.remove_object(var)
 
+    if glass:
+        gkeep = [fi for fi, part in enumerate(mb.parts) if part in glass]
+        tone = [glass[p] for p in glass if isinstance(glass, dict) and glass[p]]
+        gmat = blender_io.make_glass_material(object_name + "Glass", **(tone[0] if tone else {}))
+        gobj = blender_io.make_mesh(object_name + "Glass", mb, lay, arm, gmat, keep=gkeep)
+        path = os.path.join(out_dir, recipe.NAME + "_glass.fbx")
+        blender_io.export_fbx(path, gobj, arm)
+        outputs["fbx_glass"] = path
+        gtris = len(gobj.data.polygons)
+        stats["glass_triangles"] = gtris
+        checks.append(dict(name="model and glass within budget (%d)" % budget, ok=stats["triangles"] + gtris <= budget,
+                           value=stats["triangles"] + gtris))
+
     stats["fingerprint"] = fingerprint(mb, lay, img, recipe.BONES)
+    if materials:
+        outputs["metalness"], outputs["roughness"] = metal_path, rough_path
+        stats["materials"] = {part: list(paint.surface(spec)) for part, spec in sorted(materials.items())}
+        stats["fingerprint"]["materials"] = hashlib.sha256(
+            np.round(np.concatenate([metal_map, rough_map]) * 255.0).astype(np.uint8).tobytes()).hexdigest()[:16]
     if tint is not None:
         stats["fingerprint"]["tint"] = hashlib.sha256(
             np.round(np.clip(tint, 0.0, 1.0) * 255.0).astype(np.uint8).tobytes()).hexdigest()[:16]
         outputs["tint"] = tint_path
         # A metallic variant (golden prey) also needs metalness and roughness maps.
-        metallic = [t[2] for t in getattr(recipe, "TINTS", ()) if len(t) > 2 and t[2].get("metal")]
+        metallic = [t[2] for t in getattr(recipe, "TINTS", None) or () if len(t) > 2 and t[2].get("metal")]
         if metallic:
             metal_map, rough_map = paint.metal_maps(tint, metallic[0]["metal"], metallic[0].get("rough", 0.25))
             for key, arr in (("metal", metal_map), ("rough", rough_map)):
                 path = os.path.join(out_dir, "%s_%s.png" % (recipe.NAME, key))
                 blender_io.save_png_straight(arr, path)
                 outputs[key] = path
+    preview = getattr(recipe, "preview", None)
+    if preview:
+        # Stand-ins for the renders only, such as the avatars who ride or crew the
+        # model (studkit.standin). Made after every export, so no FBX holds them.
+        pmb = geo.MeshBuilder()
+        preview(pmb)
+        from . import standin
+        blender_io.make_preview_mesh(object_name + "_STANDIN_not_exported", pmb, arm,
+                                     dict(standin.PALETTE, **getattr(recipe, "PREVIEW_PALETTE", {})))
+        stats["preview_triangles"] = sum(len(f) - 2 for f in pmb.faces)
     if do_render:
         outputs.update(_render(recipe, model_dir, out_dir, arm, only_views, obj, tint_path))
 
@@ -131,9 +179,26 @@ def run(recipe, recipe_path, out_dir, do_render=True, only_views=None):
     return report
 
 
+def _standins(show):
+    """Show or hide the preview's stand-ins (avatars) in the renders that follow."""
+    for o in bpy.data.objects:
+        if o.name.endswith("_STANDIN_not_exported"):
+            o.hide_render = not show
+
+
 def _render(recipe, model_dir, out_dir, arm, only_views, obj=None, tint_path=None):
+    # PREVIEW_VIEWS names the sheets whose renders show the stand-ins: any of "views",
+    # "poses", "details", "expressions", "hero", "readability", "follow" and
+    # "variants". Without it they show in all of them.
+    pv = getattr(recipe, "PREVIEW_VIEWS", None)
+
+    def shown(sheet):
+        return pv is None or sheet in pv
+
     cam = dict(getattr(recipe, "CAMERA", {}))
-    render.setup(cam)
+    scene = render.setup(cam)
+    if getattr(recipe, "MATERIALS", None):
+        scene.world = blender_io.studio_world(cam.get("ambient", 0.9))  # glass and metal need something to reflect
     shots = os.path.join(out_dir, "renders")
     os.makedirs(shots, exist_ok=True)
     out = {}
@@ -141,6 +206,7 @@ def _render(recipe, model_dir, out_dir, arm, only_views, obj=None, tint_path=Non
     views = getattr(recipe, "VIEWS", [])
     crop = getattr(recipe, "REF_CROP", None)
     items = []
+    _standins(shown("views"))
     for i, view in enumerate(views, start=1):
         path = os.path.join(shots, "view-%02d.png" % i)
         if only_views is None or i in only_views or not os.path.exists(path):
@@ -166,19 +232,35 @@ def _render(recipe, model_dir, out_dir, arm, only_views, obj=None, tint_path=Non
 
     tests = getattr(recipe, "POSE_TESTS", [])
     if tests:
+        _standins(shown("poses"))
         pc = getattr(recipe, "POSE_CAMERA", None)
         if pc:
             render.place_camera(pc.get("distance", 15.0), pc.get("height", 1.0), pc.get("target", (0, 0, 0)))
+        cam_obj = scene.camera
+        shared = (cam_obj.location.copy(), cam_obj.rotation_euler.copy(), cam_obj.data.clip_start,
+                  cam_obj.data.clip_end)
         cells = []
-        for i, (label, pose) in enumerate(tests, start=1):
+        for i, entry in enumerate(tests, start=1):
+            # (label, pose), or (label, pose, {"camera": {...}, "focus": point}) for a pose
+            # that needs its own framing, such as one moved off the origin.
+            label, pose = entry[0], entry[1]
+            own = entry[2] if len(entry) > 2 else None
             path = os.path.join(shots, "pose-%02d.png" % i)
             render.apply_pose(arm, pose)
+            if own:
+                c = dict(pc or {}, **own.get("camera", {}))
+                target = render.focus_point(arm, own["focus"]) if "focus" in own else c.get("target", (0, 0, 0))
+                render.place_camera(c.get("distance", 15.0), c.get("height", 1.0), target)
             render.render_to(path)
+            if own:
+                cam_obj.location, cam_obj.rotation_euler = shared[0], shared[1]
+                cam_obj.data.clip_start, cam_obj.data.clip_end = shared[2], shared[3]
             cells.append((label, render.over_background(blender_io.load_png(path))))
         out["poses"] = render.grid_sheet(cells, os.path.join(out_dir, "poses.png"))
 
     details = getattr(recipe, "DETAILS", [])
     if details:
+        _standins(shown("details"))
         cells = []
         for i, d in enumerate(details, start=1):
             c = d.get("camera", {})
@@ -194,6 +276,7 @@ def _render(recipe, model_dir, out_dir, arm, only_views, obj=None, tint_path=Non
     expr = getattr(recipe, "EXPRESSIONS", None)
     if expr:
         # Face close-ups, one per named expression, from one fixed camera.
+        _standins(shown("expressions"))
         c = expr.get("camera", {})
         cells = []
         for i, (label, extra) in enumerate(expr["items"], start=1):
@@ -213,20 +296,31 @@ def _render(recipe, model_dir, out_dir, arm, only_views, obj=None, tint_path=Non
         render.apply_pose(arm, hero.get("pose"))
         render.place_camera(c.get("distance", 9.0), c.get("height", 0.6),
                             render.focus_point(arm, hero.get("focus", (0, 0, 0))))
+        _standins(shown("hero"))
         render.render_to(path)
         shot = blender_io.load_png(path)
         lit = render.over_background(shot)
-        cells = [("HERO", lit), ("SILHOUETTE", render.silhouette(shot))]
+        if shown("readability") != shown("hero"):
+            # The silhouettes and phone-size cells, with or without the stand-ins.
+            _standins(shown("readability"))
+            rpath = os.path.join(shots, "hero-readability.png")
+            render.render_to(rpath)
+            rshot = blender_io.load_png(rpath)
+            rlit = render.over_background(rshot)
+        else:
+            rshot, rlit = shot, lit
+        cells = [("HERO", lit), ("SILHOUETTE", render.silhouette(rshot))]
         side = getattr(recipe, "SIDE_VIEW", None)
         side_path = os.path.join(shots, "view-%02d.png" % side) if side else None
         if side_path and os.path.exists(side_path):
             cells.append(("SIDE SILHOUETTE", render.silhouette(blender_io.load_png(side_path))))
-        cells += [("GREYSCALE", render.greyscale(lit)), ("UNDERWATER", render.underwater(lit))]
+        cells += [("GREYSCALE", render.greyscale(rlit)), ("UNDERWATER", render.underwater(rlit))]
         for px in hero.get("phone_px", (96,)):
-            cells.append(("AT %d PX" % px, render.pixelated(lit, px, (480, 336))))
+            cells.append(("AT %d PX" % px, render.pixelated(rlit, px, (480, 336))))
         follow = getattr(recipe, "FOLLOW", None)
         if follow:
             # The gameplay camera sits behind the player's own shark.
+            _standins(shown("follow"))
             c = follow.get("camera", {})
             fpath = os.path.join(shots, "follow.png")
             render.apply_pose(arm, follow.get("pose"))
@@ -240,12 +334,22 @@ def _render(recipe, model_dir, out_dir, arm, only_views, obj=None, tint_path=Non
 
         tints = getattr(recipe, "TINTS", None)
         if tints and tint_path and obj is not None:
-            # The hero shot once per colour variant, through a TintMask preview material.
-            c = hero.get("camera", {})
-            render.apply_pose(arm, hero.get("pose"))
+            # The hero shot once per colour variant, through a TintMask preview material,
+            # or VARIANTS_POSE's shot (pose, camera and focus, as HERO has) when the
+            # hero hides the tinted parts, such as a ray's hero from below.
+            vp = getattr(recipe, "VARIANTS_POSE", None) or hero
+            c = vp.get("camera", {})
+            render.apply_pose(arm, vp.get("pose"))
             render.place_camera(c.get("distance", 9.0), c.get("height", 0.6),
-                                render.focus_point(arm, hero.get("focus", (0, 0, 0))))
-            cells = [("DEFAULT MAP", lit)]
+                                render.focus_point(arm, vp.get("focus", (0, 0, 0))))
+            _standins(shown("variants"))
+            if vp is hero and shown("variants") == shown("hero"):
+                default = lit
+            else:
+                dpath = os.path.join(shots, "tint-00.png")
+                render.render_to(dpath)
+                default = render.over_background(blender_io.load_png(dpath))
+            cells = [("DEFAULT MAP", default)]
             plain = obj.data.materials[0]
             scene = bpy.context.scene
             world = scene.world

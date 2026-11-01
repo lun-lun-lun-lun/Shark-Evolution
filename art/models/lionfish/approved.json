@@ -1,0 +1,16 @@
+{
+  "model": "lionfish",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "b22ccbed80879564",
+    "weights": "081fec6d6e6d488e",
+    "uvs": "c66cbb00b0cf235c",
+    "rig": "9b8e69b15a73664b",
+    "texture": "27deaca26f2c5b60",
+    "materials": "69c713d2bbe075b0",
+    "tint": "e445dbe0fb3002f5"
+  },
+  "triangles": 1472,
+  "bones": 12
+}

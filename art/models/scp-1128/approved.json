@@ -1,0 +1,15 @@
+{
+  "model": "scp-1128",
+  "approved": "2026-10-31",
+  "note": "v4: remade scarier from the user's references (a reef and shipwreck on its back, a red gape of crooked teeth, dead eyes), 4634 triangles (2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "0f20d9b1a6efe50e",
+    "weights": "86d12d5dfa8efbe5",
+    "uvs": "912ae8af902dbf75",
+    "rig": "5c5aaaab2a25497b",
+    "texture": "331a79c7b0f57e75",
+    "materials": "554392c56aecff16"
+  },
+  "triangles": 4634,
+  "bones": 30
+}

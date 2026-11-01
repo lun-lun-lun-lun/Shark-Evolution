@@ -1,14 +1,14 @@
 {
   "model": "basking-shark",
-  "approved": "2026-10-31",
-  "note": "v9: scaled up to XL's new size (6.56 times the template, 53.0 studs; user: make the size difference between the biggest and smallest sharks 3.2x bigger), 1.8-stud tiles in 3 variants with small faces on the tiles; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v11: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
   "fingerprint": {
-    "mesh": "8d9e59d29d21de7b",
-    "weights": "a022a0faf172def9",
-    "uvs": "ba2595667a0dc02f",
-    "rig": "8748d0efdcaa93a7",
-    "texture": "8a577285a59defbe"
+    "mesh": "37560bf2591e7f53",
+    "weights": "0a832e7017d57946",
+    "uvs": "bd21b6cf0f56e868",
+    "rig": "b6fce53d91cdffb8",
+    "texture": "81ee18ee9db5afd8"
   },
-  "triangles": 4746,
+  "triangles": 4824,
   "bones": 32
 }

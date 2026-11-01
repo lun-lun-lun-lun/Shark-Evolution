@@ -35,13 +35,18 @@ in a V):
   living kin. The slit is built as a thin dark plate on the skin (v8), so the
   plates under it share the stud tiles. The cover is wider than a tile, so
   it's a flat plate in the skin's colour, studless as before.
+- Mouth (v9): a deep mouth with light gums, a thin pink gum line and one
+  spare row: the Puzzle is a trickster, not a brute, so its small teeth and
+  lopsided grin stay, and the whorl stays the signature. Open, the lower jaw
+  is a trough with the saw standing up out of its middle, with fleshy
+  corners and a ridged throat into black.
 
 Size (proposed): 74.6 studs. Axes: the shark faces -Y, +Z is up, and its
 left side is +X.
 """
 import math
 
-from studkit import geo
+from studkit import body, geo
 from studkit import weights as W
 from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, mirror, pose, sculpt, station
 
@@ -80,12 +85,13 @@ PALETTE = {
     "brow": (14, 42, 48),
     "lid": (44, 112, 118),
     "lash": (12, 34, 38),
-    "gum": (92, 26, 40),
+    "gum": (196, 112, 124),      # a thin, duller flesh-pink gum line (light gums)
     "gill_slit": (15, 39, 41),   # the slit, built as a thin dark plate on the skin
     "gill_cover": (44, 112, 118),  # the gill cover: a flat plate in the skin's colour, studless as before
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["saw", "bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi",
-                 "brow", "lid", "lash", "mouth", "tongue", "gum", "gill_slit", "gill_cover"]
+                 "brow", "lid", "lash", "mouth", "tongue", "gum", "gill_slit", "gill_cover", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "jaw", "fin", "fin_tip", "keel"],
                   variants=1, seed=SEED, ngons=True)  # one set of tiles: two outgrow the map at XXL
 
@@ -148,6 +154,23 @@ WIDTH = curve([(-2.0, 1.0), (-0.8, 0.90), (1.0, 0.86), (2.0, 0.84), (3.1, 0.90)]
 STATIONS = bend(sculpt(_widen(_REAL, WIDTH), [("top", -2.52, 0.95, 0.52), ("top", -0.3, 1.8, -0.14),
                                               ("bottom", -0.2, 1.8, -0.08)]), RISE)
 MOUTH = [(-3.00, -0.26), (-2.70, -0.34), (-2.40, -0.40), (-2.10, -0.38), (-1.94, -0.32)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough, fleshy corners
+# and a ridged throat into black, painted darker the deeper it goes
+# (DEEP_PARTS), as the great white's. Light gums, a thin gum line and one spare
+# row: the Puzzle is a trickster, so it gets some of the menace but not the
+# hunters' thick Jaws gums ("doesnt need to have gums or thick gums for all
+# sharks").
+# Here the palate's back edge runs from the lip a long way in outside the
+# jaw, so in a big bite the skin wall from it down to the throat stood in
+# the open mouth as a pale wall down each side (the user, 2026-10-31:
+# "Remove the side mouth things on the sharks"): side_walls=False leaves
+# them out; the throat and cheek close the mouth.
+DEEP = dict(gums="light", side_walls=False,
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
 # Eyes: the Puzzle, quizzical. Big, round eyes rolled up and away in thought,
 # medium pupils and two glints, a green iris with a yellow ring. One brow cocked
 # high in an arch and the other low and squinting. brow_cock lifts only the
@@ -158,7 +181,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.10, eye=(-3.06, 0.20, 0.205), joints=[-
               tail_end=2.86, brow_half=(0.22, 0.05, 0.055), brow_lift=0.16, brow_tilt=10.0, scale=SCALE, tile=TILE,
               pupil=0.28, gaze=(-0.3, 0.95), brow_cock=(-24.0, -0.13), rest_smile=(0.4, -0.2), chin=0.92,
               palate_lip="gum", gape=65, iris=0.56, eye_aspect=0.94, eye_round=0.55, sparkle=2, iris_ring=0.78,
-              brow_curve=0.26, brow_end=0.08, brow_taper=0.7)
+              brow_curve=0.26, brow_end=0.08, brow_taper=0.7, deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -1.95
@@ -285,7 +308,8 @@ def _saw(mb):
 
 
 def build(mb):
-    # No front teeth on the jaw, where the saw stands.
+    # No front teeth on the jaw, where the saw stands: the whorl is the signature, so the rows stay small (user,
+    # 2026-10-31: "teeth shapes specifc to the shark"), and open, the saw stands up out of the trough's middle.
     SHARK.build_head(mb, part, upper=(0.08, 0.12), lower=(0.08, 0.12), bite='grin', lower_style=dict(gap=0.3))
     _saw(mb)
     SHARK.build_eyes(mb)
@@ -339,6 +363,8 @@ POSE_TESTS = [
 HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6), "Jaw": (14, 0, 0)}, swing(18, False)),
             focus=at(0, -0.6, 0.2), camera=cam(11.0, 0.8), phone_px=(96, 48))
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.0, 0.5), camera=cam(10.0, 3.2))
+_OPEN = at(0, SHARK.corner - 0.25, SHARK.mouth_z(SHARK.corner))  # the open mouth's middle
+_FAR = 7.0 * (SHARK.corner - SHARK.front) / 0.94 * 1.05  # the pilots' framing, for a mouth this long
 EXPRESSIONS = SHARK.expressions(focus=at(0, -3.0, 0.0), camera=cam(4.8, 0.4))
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.2, -0.2), camera=cam(5.8, 0.5)),
@@ -347,6 +373,15 @@ DETAILS = [
     dict(label="SAW", pose={"Root": (0, 0, 90)}, focus=at(0, -2.9, -0.6), camera=cam(4.2, 0.2)),
     dict(label="SAW BITE", pose=pose({"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, SPIN), focus=at(0, -2.8, -0.6),
          camera=cam(6.0, 0.8)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth), framed by the mouth's length as the pilots' are.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=_OPEN,
+         camera=cam(_FAR, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=_OPEN,
+         camera=cam(_FAR, 0.5)),
+    # From the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and head how it'd
+    # make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY),
+         focus=at(0, SHARK.corner + 0.2, SHARK.mouth_z(SHARK.corner) + 0.05), camera=cam(_FAR * 1.15 / 1.05, 0.15)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.8, 0.5 + RISE(2.8)), camera=cam(7.8, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.3), camera=cam(13.5, 0.3)),
 ]

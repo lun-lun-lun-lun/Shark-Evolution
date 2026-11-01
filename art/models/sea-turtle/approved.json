@@ -1,0 +1,16 @@
+{
+  "model": "sea-turtle",
+  "approved": "2026-10-31",
+  "note": "v3: shell mottling kept in tinted variants (round-2 review, 2026-10-31); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "d9ebe4c6fee204e1",
+    "weights": "58bf6b1ae292b04b",
+    "uvs": "7617f7b66628ac32",
+    "rig": "be5a5a982404f93d",
+    "texture": "612684f9d8023888",
+    "materials": "5ac485ae5298e461",
+    "tint": "ea77bc66673baeee"
+  },
+  "triangles": 1498,
+  "bones": 9
+}

@@ -31,6 +31,15 @@ Set by the user on 2026-10-30:
 5. **Strip:** each clone keeps its Humanoid only because clothing and accessories need one. Its state machine is off (`Humanoid.EvaluateStateMachine = false`), its parts are anchored with collisions off, and no name shows above it.
 6. **Layered clothing** is left off, since it deforms every frame.
 
+### Gear and seats [proposed]
+
+Proposed on 2026-10-31, when the user asked for surfers, divers, pilots, drivers, crews and passengers:
+
+- People stay avatars; what they use is stud-modelled: a surfboard, scuba kits, a speargun and its spear, a shark cage, and the seats, decks and cockpits of boats, subs and aircraft.
+- Gear an avatar wears or holds is a set of accessory meshes sharing one colour map (a tank on the back, a mask, a fin per foot), each attached to the avatar like an accessory.
+- Seats, decks, rails and cockpits are sized for a default avatar, about 5 studs tall. A cockpit or dome that must show its avatar is a transparent glass mesh ([rendering](rendering.md#vehicles-gear-and-giants-proposed)).
+- The model renders show avatars as plain stand-in figures that never ship.
+
 ### Budgets [target]
 
 - Unique avatars loaded per client: about 8–16. Accessories bring their own meshes and textures, which cost memory on 2–3 GB phones ([D13](../decisions.md#d13-performance-budgets-and-first-milestone)).
@@ -57,4 +66,5 @@ None yet.
 
 ## History
 
+- 2026-10-31 — Gear and seats proposed: avatars wear stud-modelled gear and ride stud-modelled vehicles, sized for a 5-stud avatar — from the user's list of things to model.
 - 2026-10-30 — Created: people are Roblox avatars in R6 or R15, taken from the server's friends lists or a curated list of 100+ accounts — the user's design.

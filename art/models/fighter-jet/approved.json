@@ -1,0 +1,15 @@
+{
+  "model": "fighter-jet",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "2beb2a5d01322c0f",
+    "weights": "ef196dcba25a4437",
+    "uvs": "1205156fadef5a2b",
+    "rig": "f1ea5c99ceb9d62f",
+    "texture": "cb56b96ad0931415",
+    "materials": "5d0fee5eba0a201f"
+  },
+  "triangles": 3854,
+  "bones": 4
+}

@@ -1,14 +1,14 @@
 {
   "model": "bonnethead",
-  "approved": "2026-10-31",
-  "note": "v8: built at 1.46 times the template (12.1 studs) on 1.2-stud tiles, 3 variants, built gill slits; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
   "fingerprint": {
-    "mesh": "7dd0cf66cd8b145f",
-    "weights": "d1fd0a6c88765a56",
-    "uvs": "3a8708178439eb62",
-    "rig": "d39481f812487514",
-    "texture": "4cdd4948b47f5067"
+    "mesh": "d1ee4724776d03e5",
+    "weights": "5ca72d7b63aa7dbe",
+    "uvs": "3966888098371506",
+    "rig": "30d0b68945d94d21",
+    "texture": "4ec9681a04ceb9bb"
   },
-  "triangles": 3262,
+  "triangles": 3708,
   "bones": 32
 }

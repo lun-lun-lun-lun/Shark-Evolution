@@ -26,6 +26,9 @@ following reports/Shark character design appeal.md (the juvenile band):
   arched brows raised on top of the head, the right one cocked: curious.
 - Pattern: a marked saw, dark bands across the pale blade like a ruler's, for
   the tinkerer that sights along it.
+- Mouth (v8): a clean deep mouth, as befits a curious shark: no gum ridge and
+  no spare rows, but a trough of a lower jaw, fleshy corners and a ridged
+  throat into black, with its small, neat teeth.
 
 Size (proposed): 2.12 times the lemon shark's drawing, plus the saw. Axes:
 the shark faces -Y, +Z is up, and its left side is +X.
@@ -70,10 +73,11 @@ PALETTE = {
     "brow": (98, 76, 46),        # darker than v5, so brows on the head top still read
     "lid": (206, 180, 122),
     "lash": (100, 80, 50),
-    "gum": (92, 26, 40),
+    "gum": (92, 26, 40),         # a clean mouth: dark, colouring the resting slot
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_pupil", "eye_hi", "brow", "lid", "lash",
-                 "mouth", "tongue", "saw", "saw_mark", "barbel", "gum"]
+                 "mouth", "tongue", "saw", "saw_mark", "barbel", "gum", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "jaw", "fin", "fin_tip"],
                   variants=3, seed=SEED)
 
@@ -133,6 +137,25 @@ RISE = curve([(-3.75, 0.13), (-2.50, 0.06), (-1.20, 0.0), (3.80, 0.0)])
 STATIONS = bend(sculpt([dict(st, y=longer(st["y"]), w=st["w"] * SLIM(st["y"]), h=st["h"] * SLIM(st["y"]))
                         for st in _REAL], [("top", 2.40, 1.00, -0.03), ("bottom", 2.40, 1.00, -0.02)]), RISE)
 MOUTH = lift([(-3.08, -0.11), (-2.80, -0.15), (-2.52, -0.11), (-2.38, -0.08)], RISE)
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "Currently a lot of them look like they just have flaps
+# especially for the lower jaw on big bites"): the tinkerer is curious, not a
+# menace, so its mouth is clean, with no gum ridge and no spare rows ("doesnt
+# need to have gums or thick gums for all sharks"), but it gets the same trough
+# of a lower jaw, fleshy corners and ridged throat as the hunters. Its throat
+# runs into black (DEEP_PARTS), and its tongue is the mouth's red.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and dropped
+# they left holes beside the jaw at rest: side_walls paints each wall's
+# inner half, which shows only inside the open mouth, as the throat, and
+# its outer half, the skin closing the jaw's seam at rest, stays skin.
+DEEP = dict(gums="none", side_walls="gullet",
+            parts=dict(tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet"))
+# The blink lids wait hidden in the head behind the eyes (lid_park). The big
+# eyes on a narrow head left them sticking out under the snout, even at rest,
+# and hanging in the open mouth like a tan V, so they wait higher and further
+# back (lid_shift, drawn studs: inward, back, up) and close as before.
+LIDS = (0.0, 0.3, 0.18)
 # Eyes (style.md, "Personality"): the Tinkerer's, curious. Big, round, open
 # eyes sighting along the saw, big pupils with two bright glints in a warm
 # amber iris, and raised, arched brows, the right one (the one the hero and
@@ -144,7 +167,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.52, eye=(-3.08, 0.12 + RISE(-3.08), 0.2
               eye_turn=(-0.10, 0.16), brow_half=(0.21, 0.046, 0.06), brow_lift=-0.085, brow_tilt=12.0,
               brow_cock=(40.0, 0.015), brow_cock_side="R", scale=SCALE, tile=TILE, chin=0.65, iris=0.66,
               pupil=0.50, gaze=(0.6, 0.2), gape=60, eye_round=0.55, sparkle=2, brow_curve=0.18, brow_taper=0.85,
-              brow_turn=13.0)
+              brow_turn=13.0, deep_mouth=DEEP, lid_shift=LIDS)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 TAIL_END = STATIONS[-1]["y"]
@@ -289,7 +312,10 @@ def _fins(mb):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.08, 0.12), lower=(0.08, 0.12), bite='overbite')
+    # The last upper teeth at each corner are left out (end, 2026-11-01): in BIG BITE 3/4 the far corner's stood
+    # out past the stretched cheek.
+    SHARK.build_head(mb, part, upper=(0.08, 0.12), lower=(0.08, 0.12), bite='overbite',
+                     upper_style=dict(end=0.12))
     _saw(mb)
     SHARK.build_eyes(mb)
     _fins(mb)
@@ -344,6 +370,15 @@ DETAILS = [
          camera=cam(6.6, 0.8)),
     dict(label="THE SAW", pose={"Root": (0, 0, 180)}, focus=at(0, -4.7, saw_z(-4.7)), camera=cam(3.8, 4.0)),
     dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(*lift((0, -2.9, -0.15), RISE)), camera=cam(4.6, 0.6)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth).
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.77, 0.02),
+         camera=cam(5.0, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.77, 0.02),
+         camera=cam(5.2, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.60, 0.00),
+         camera=cam(5.0, 0.15)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 3.1, 0.3), camera=cam(6.4, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, -0.7, 0.1), camera=cam(15.0, 0.3)),
 ]

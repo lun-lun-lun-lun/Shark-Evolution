@@ -24,6 +24,9 @@ reports/Shark character design appeal.md (the juvenile band):
   lids top and bottom, tipped up a little at the back, slit pupils with one
   glint in a pale icy-blue iris lit white round the slit, and thin, straight
   brows: a calm ninja's watch.
+- Mouth (v8): a deep mouth with light gums, a thin pink line and one spare row
+  behind each front row, a trough of a lower jaw, fleshy corners and a ridged
+  throat into black; its needles hook back into the mouth.
 
 Size (proposed): 2.12 times the lemon shark's drawing. Axes: the shark faces
 -Y, +Z is up, and its left side is +X.
@@ -66,10 +69,11 @@ PALETTE = {
     "brow": (120, 96, 66),
     "lid": (212, 188, 142),
     "lash": (100, 78, 54),
-    "gum": (44, 16, 26),
+    "gum": (190, 118, 126),      # a thin line of dull flesh-pink gum (light gums)
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
-                 "lid", "lash", "mouth", "tongue", "gum"]
+                 "lid", "lash", "mouth", "tongue", "gum", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "jaw", "fin", "fin_tip"],
                   variants=3, seed=SEED)
 
@@ -124,6 +128,26 @@ FLAT = curve([(-3.00, 1.0), (-2.40, 0.80), (-1.30, 0.70), (0.60, 0.74), (2.60, 0
 THIN = curve([(0.0, 1.0), (1.2, 0.84), (2.8, 0.80)])
 STATIONS = [dict(st, w=st["w"] * THIN(st["y"]), h=st["h"] * FLAT(st["y"]) * THIN(st["y"])) for st in _REAL]
 MOUTH = [(-3.48, -0.05), (-3.26, -0.08), (-3.02, -0.05), (-2.88, -0.03)]  # a wide mouth at the very front
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough, fleshy
+# corners, and a ridged throat into black, the trap the ninja springs from the
+# sand. Light gums, a thin pink line and one spare row folded behind each front
+# row: the sage is patient, not a villain, so it gets less than the hunters'
+# thick Jaws gums ("doesnt need to have gums or thick gums for all sharks").
+# Painted darker the deeper it goes (DEEP_PARTS), red at the lips, then dark,
+# then black.
+# The skin walls from the palate's edge down to the throat at each corner
+# stood as pale wedges in the open mouth's top corners: side_walls=False
+# leaves them out, and the jaw's skin and the cheek close the outside.
+DEEP = dict(gums="light", side_walls=False,
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
+# The blink lids wait close behind the eyes on the thin head (lid_park); with
+# the mouth open they poked through its roof, so they wait a little higher
+# (lid_shift, drawn studs: inward, back, up).
+LIDS = (0.0, 0.0, 0.06)
 # Eyes (style.md, "Personality"): the Sand Ninja's, calm and watchful. Long,
 # hard-cornered eyes narrowed to a slit by level lids top and bottom, tipped up
 # a little at the back, slit pupils with one glint in a pale icy-blue iris lit
@@ -132,7 +156,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-3.02, eye=(-3.10, 0.17, 0.16), joints=[-2
               tail_end=3.25, eye_turn=(-0.10, 0.25), iris=0.64, brow_half=(0.15, 0.024, 0.035), brow_lift=-0.12,
               brow_sink=0.025, brow_tilt=-3.0, lid_park=0.12, scale=SCALE, tile=TILE, arch=0.25, chin=0.85, pupil=0.30,
               pupil_aspect=0.36, gaze=(0.0, 0.5), lid_rest=(0.30, 0.24), gape=60, eye_aspect=1.40, eye_round=0.25,
-              eye_slant=5.0, sparkle=1, iris_ring=0.42, brow_taper=0.6)
+              eye_slant=5.0, sparkle=1, iris_ring=0.42, brow_taper=0.6, deep_mouth=DEEP, lid_shift=LIDS)
 GAPE = SHARK.gape  # how wide it opens to bite
 # The lids wait just behind each eye: behind an eye on top of a head this flat is straight down, and parked
 # any further they poked out underneath.
@@ -233,7 +257,11 @@ def _fins(mb):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.05, 0.14), lower=(0.05, 0.14), bite='overbite')
+    # Needles, as a real angel shark's: v8 (user, 2026-10-31: "teeth shapes
+    # specifc to the shark") hooks them back into the mouth, the grip of a trap
+    # that snaps shut on passing fish.
+    SHARK.build_head(mb, part, upper=(0.05, 0.14), lower=(0.05, 0.14), bite='overbite', upper_style=dict(hook=16),
+                      lower_style=dict(hook=16))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five small slits low on the flat head's side, on the flank: the body is too flat for lower.
@@ -284,6 +312,15 @@ DETAILS = [
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -3.0, 0.0),
          camera=cam(5.4, 1.4)),
     dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.3, -0.05), camera=cam(4.4, 0.4)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth), framed for the wide, flat head.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -3.27, 0.02),
+         camera=cam(4.6, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -3.27, 0.02),
+         camera=cam(4.8, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -3.00, 0.00),
+         camera=cam(4.4, 0.15)),
     dict(label="WINGS FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=at(0, -0.5, 0.0), camera=cam(7.4, 8.4)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.6, 0.1), camera=cam(6.0, 1.2)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.0), camera=cam(13.5, 0.3)),

@@ -1,0 +1,12 @@
+# Missile: feedback log
+
+The user's comments on this model, newest first, and what each one changed. Read `art/models/lemon-shark/feedback.md` too: the general rules there apply here.
+
+| Date | What the user said | Change |
+|---|---|---|
+| 2026-10-31 | Built overnight from the user's list ("I need these modelled. You decide the size/tier of each. Can even be much bigger than the biggest sharks ... Do the same stylization and exaggeration and personality for each, but also think about materials and surfaces too"). | **v1, not yet reviewed.**<br>**Size and role:** 12 studs from the nose to the flame's tip (11 without the flame), 1.3 wide, 3.4 across the tail fins; fired at SP to H sharks by ships, jets and the big sub. Projectile class: 380 triangles of 400, a 256 map, 3 bones, studs 5.5 px. A bone-free `_rigid.fbx` too.<br>**Design:** an original take on a generic rocket-powered missile (no real model, no markings, no lettering): a long white tube with two red bands, four small canards mid-body and four big swept tail fins, all in an X so they read side-on and from above.<br>**Personality:** The Screamer, a furious, single-minded rocket that yells all the way to its target.<br>**Signature:** an angry face on a blunt black bullet nose, from paint and real parts: two thick yellow chevron brows (painted) slanting down to the tip, a V head-on and a scowl in profile; two seeker windows under them glowing red like glaring eyes; and under the chin an air scoop gaping with a red throat like a screaming mouth. The first try, on a long pointed cone, read as a stripe from the side and vanished head-on, so the nose went blunt to give the face something to look forward with.<br>**Colours and surfaces:** gloss white body and fins, painted red bands, gloss black nose, glass seekers, steel nozzle, flat paint for the brows. The white body and bands carry shared stud tiles (2.6 studs, 2 variants): at 12 studs, fixed-size studs on its own plates don't fit a 256 map. Glow: the seekers, the nozzle's throat and the flame.<br>**Rig:** Body, and Flame for a flicker (bones can't scale, so the game can jiggle it or swap it for an effect).<br>**Left out:** smoke trail (a game effect), any text or numbers. |
+
+## Open questions for the user
+
+- Is the scoop "mouth" one face part too many? Without it the brows and seekers alone still read as angry.
+- Should the flame be a game effect (particles) instead of mesh, so it can flicker and stretch with speed?

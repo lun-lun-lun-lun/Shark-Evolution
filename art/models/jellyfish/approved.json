@@ -1,14 +1,14 @@
 {
   "model": "jellyfish",
   "approved": "2026-10-31",
-  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "note": "v2: inside-out faces fixed by studkit's loft winding (round-2 review, 2026-10-31); renders unchanged; not yet reviewed by the user",
   "fingerprint": {
-    "mesh": "3bd14766395fa0a2",
+    "mesh": "db2c78bbb924713e",
     "weights": "fe2ae2eb89060c9e",
-    "uvs": "0749beb14aa39d5e",
+    "uvs": "93e0b641bc81f7fe",
     "rig": "50fd4211664c772f",
-    "texture": "03019cef57694032",
-    "tint": "94f0f473ce560484"
+    "texture": "70c75c3bd810b73f",
+    "tint": "467bfd321be9a0d4"
   },
   "triangles": 492,
   "bones": 4

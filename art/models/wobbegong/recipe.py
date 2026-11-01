@@ -25,6 +25,9 @@ appeal.md:
   slit pupils with one glint in a mossy iris lit yellow-green round the slit,
   glancing down, and short, bushy brows like its beard, turned in a little:
   stubborn and unimpressed, never mean.
+- Mouth (v9): a deep mouth with light gums, a thin pink line and one spare row
+  behind each front row, a trough of a lower jaw, fleshy corners and a ridged
+  throat into black; long hooked fangs at the front, small teeth behind.
 
 Size (proposed): 16.2 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
@@ -73,10 +76,11 @@ PALETTE = {
     "brow": (118, 88, 58),       # bushy, a shade darker than the beard's tassels
     "lid": (196, 168, 120),
     "lash": (90, 68, 48),
-    "gum": (44, 16, 26),
+    "gum": (190, 118, 126),      # a thin line of dull flesh-pink gum (light gums)
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
-                 "lid", "lash", "mouth", "tongue", "fringe", "fringe_side", "gum"]
+                 "lid", "lash", "mouth", "tongue", "fringe", "fringe_side", "gum", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "saddle", "blotch", "ledge", "belly", "jaw", "fin",
                                     "fin_tip"], variants=3, seed=SEED)
 
@@ -156,6 +160,26 @@ STATIONS = bend(sculpt(_SQUAT[:5] + resample(_SQUAT[5:], _BODY_YS),
                        [("top", -1.85, 1.45, 0.24), ("bottom", -1.40, 1.30, 0.03)]), RISE)
 # A wide mouth right at the front of the head.
 MOUTH = lift([(-3.72, -0.07), (-3.50, -0.11), (-3.26, -0.12), (-3.10, -0.10)], RISE)
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough, fleshy
+# corners, and a ridged throat into black. Light gums, a thin pink line and one
+# spare row folded behind each front row: the stubborn ambusher is tough, not a
+# villain, so it gets less than the hunters' thick Jaws gums ("doesnt need to
+# have gums or thick gums for all sharks"). Painted darker the deeper it goes
+# (DEEP_PARTS), red at the lips, then dark, then black.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and nothing
+# opens where they were: side_walls=False leaves them out.
+DEEP = dict(gums="light", side_walls=False,
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
+# The blink lids wait hidden in the head behind the eyes (lid_park). With the
+# mouth open wide they poked through its roof like two tusks, and out of the
+# cheek from the side, so they wait higher (lid_shift, drawn studs: inward,
+# back, up) and close as before.
+LIDS = (0.0, 0.0, 0.1)
 # Small eyes on top of the head, facing up and out; the head is thin, so the
 # lids wait a short way behind the eyes (lid_park), where the head still hides them.
 # Eyes (style.md, "Personality"): the Shaggy Stubborn's, unimpressed but not
@@ -168,7 +192,8 @@ SHARK = Shark(STATIONS, MOUTH, corner=-3.26, eye=(-3.08, 0.19 + RISE(-3.08), 0.1
               eye_turn=(-0.10, 0.10), iris=0.66, brow_half=(0.17, 0.05, 0.06), brow_lift=-0.11,
               brow_tilt=-6.0, lid_park=0.30, scale=SCALE, tile=TILE, arch=0.2, chin=0.92, pupil=0.30, pupil_aspect=0.42,
               gaze=(0.3, -0.5), lid_rest=(0.42, 0.0), lid_tilt=(3.0, 0.0), palate_lip="gum", gape=70,
-              eye_aspect=1.15, eye_round=0.28, sparkle=1, iris_ring=0.70, brow_tufts=3, brow_taper=1.1)
+              eye_aspect=1.15, eye_round=0.28, sparkle=1, iris_ring=0.70, brow_tufts=3, brow_taper=1.1,
+              deep_mouth=DEEP, lid_shift=LIDS)
 GAPE = SHARK.gape  # how wide it opens to bite
 # brow_lift puts the brows on the head just inside the eyes, clear of them when
 # they swing: any higher, and the flat head's top pulls them in to its middle.
@@ -305,8 +330,13 @@ def _fins(mb):
 
 
 def build(mb):
+    # Small, even teeth along the wide jaws and long fangs at the front, as a
+    # real wobbegong's: v9 (user, 2026-10-31: "teeth shapes specifc to the
+    # shark") makes the fangs longer and hooks every tooth back into the mouth,
+    # an ambusher's grip.
     SHARK.build_head(mb, part, upper=(0.05, 0.07), lower=(0.05, 0.07), bite='grin',
-                      upper_style=dict(fangs=2, fang_scale=3.2), lower_style=dict(fangs=3, fang_scale=3.0))
+                      upper_style=dict(fangs=2, fang_scale=3.8, hook=14),
+                      lower_style=dict(fangs=3, fang_scale=3.4, hook=14))
     _beard(mb)
     SHARK.build_eyes(mb)
     _fins(mb)
@@ -358,6 +388,15 @@ DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(*lift((0, -3.4, 0.0), RISE)), camera=cam(5.4, 1.0)),
     dict(label="BEARD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(*lift((0, -3.3, -0.1), RISE)),
          camera=cam(4.6, 0.6)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth), framed for the wide, flat head.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -3.51, -0.06),
+         camera=cam(5.4, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -3.51, -0.06),
+         camera=cam(5.6, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -3.06, -0.11),
+         camera=cam(5.0, 0.15)),
     dict(label="FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=at(0, -0.7, 0.1), camera=cam(6.0, 9.0)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=at(0, 0.0, 0.0), camera=cam(6.6, 1.0)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.4, 0.2), camera=cam(6.0, 1.0)),

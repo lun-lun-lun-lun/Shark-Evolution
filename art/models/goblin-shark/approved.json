@@ -1,14 +1,14 @@
 {
   "model": "goblin-shark",
-  "approved": "2026-10-31",
-  "note": "v8: scaled up to 3.09 (M, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 27.5 studs; tiles as before; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
   "fingerprint": {
-    "mesh": "de595fe6068438d7",
-    "weights": "e6940ce2faf35549",
-    "uvs": "45e40164b8320b45",
-    "rig": "b83236338853a5c3",
-    "texture": "709dc609088a17f5"
+    "mesh": "f8cfd80e524caf0b",
+    "weights": "5b2722100d9be323",
+    "uvs": "665f0a000be406ab",
+    "rig": "f654e1b7efa6b7b1",
+    "texture": "e6a572a8b59197f0"
   },
-  "triangles": 3526,
+  "triangles": 4256,
   "bones": 32
 }

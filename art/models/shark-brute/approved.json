@@ -1,0 +1,16 @@
+{
+  "model": "shark-brute",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "706fe04ba7682cf9",
+    "weights": "9413167190d49d5a",
+    "uvs": "8f3bc4d435c74886",
+    "rig": "71279593c4f2e081",
+    "texture": "489281a99bd5f70d",
+    "materials": "5d44ed1184467f00",
+    "tint": "d6e784894e0a1786"
+  },
+  "triangles": 2093,
+  "bones": 22
+}

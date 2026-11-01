@@ -1,0 +1,15 @@
+{
+  "model": "fishing-boat",
+  "approved": "2026-10-31",
+  "note": "v2: inside-out faces fixed by studkit's loft winding (round-2 review, 2026-10-31); renders unchanged; not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "58c53e46b91c022f",
+    "weights": "e16590b4b7dbc42a",
+    "uvs": "19cec2805b58bad0",
+    "rig": "020164237d5bbf35",
+    "texture": "1e36b9944a639198",
+    "materials": "cc3cca9ee40b93c5"
+  },
+  "triangles": 3805,
+  "bones": 7
+}

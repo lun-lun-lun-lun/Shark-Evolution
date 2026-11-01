@@ -1,0 +1,16 @@
+{
+  "model": "seagull",
+  "approved": "2026-10-31",
+  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "77379bc3197bd50f",
+    "weights": "96c5cc7d75b5cee1",
+    "uvs": "5c253b56b157d851",
+    "rig": "a769565877129c1b",
+    "texture": "4442225e2804c1e2",
+    "materials": "92299b2065776443",
+    "tint": "a401b4b00a04a339"
+  },
+  "triangles": 776,
+  "bones": 11
+}

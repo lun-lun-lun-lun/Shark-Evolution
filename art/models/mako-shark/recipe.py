@@ -26,6 +26,9 @@ reports/Shark character design appeal.md (the juvenile band):
   brows that taper to a flick.
 - Pattern: a bright speed stripe along each upper flank, from the gills to the
   tail stock.
+- Mouth (v9): a deep mouth with realistic gums: the daggers in thick pink gums
+  with two spare rows folded behind each, a trough of a lower jaw, fleshy
+  corners and a ridged throat into black.
 
 Size (proposed): 25.6 studs, the extra in the snout and the tail. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
@@ -70,10 +73,11 @@ PALETTE = {
     "brow": (24, 40, 96),
     "lid": (58, 94, 186),
     "lash": (18, 28, 64),
-    "gum": (92, 26, 40),
+    "gum": (222, 110, 124),      # thick, wet, flesh-pink gums (realistic gums)
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
-                 "lid", "lash", "mouth", "tongue", "gum"]
+                 "lid", "lash", "mouth", "tongue", "gum", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "stripe", "jaw", "fin", "fin_tip",
                                     "keel"], variants=3, seed=SEED)
 
@@ -130,11 +134,31 @@ RISE = curve([(-2.4, 0.0), (-1.2, 0.03), (0.4, 0.08), (1.8, 0.20), (3.0, 0.34)])
 STATIONS = bend(sculpt(_REAL, [("top", -1.0, 1.7, 0.34), ("bottom", -0.8, 1.5, 0.14),
                                ("top", 2.2, 1.1, -0.06), ("bottom", 2.2, 1.1, -0.05)]), RISE)
 MOUTH = [(-3.25, -0.18), (-2.95, -0.26), (-2.65, -0.30), (-2.35, -0.26), (-2.20, -0.22)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the slender daggers set in thick, wet,
+# flesh-pink gums with two spare rows folded behind each front row, as a real
+# mako's open mouth shows them, a trough of a lower jaw, fleshy corners and a
+# dark, ridged throat. Realistic gums: the ace is a fast predator, and the user
+# found realistic gums "more scary, menacing, or evil like jaws".
+# Painted darker the deeper it goes (DEEP_PARTS; user, 2026-10-31: "Looks
+# better"): red at the lips, then dark, then black, so the open mouth reads as
+# a hole ringed by pink gums and white teeth, as in the references, even on
+# phones that draw no shadows.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and dropped
+# they left holes beside the jaw at rest: side_walls paints each wall's
+# inner half, which shows only inside the open mouth, as the throat, and
+# its outer half, the skin closing the jaw's seam at rest, stays skin.
+DEEP = dict(gums="realistic", side_walls="gullet",
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
 SHARK = Shark(STATIONS, MOUTH, corner=-2.35, eye=(-2.90, 0.16, 0.19), joints=[-2.05, -0.60, 0.40, 1.20, 1.80, 2.30],
               tail_end=2.85, brow_half=(0.22, 0.032, 0.05), brow_lift=0.04, brow_tilt=-4.0, brow_end=0.12,
               brow_taper=0.45, scale=SCALE, tile=TILE, arch=0.45, chin=0.9, iris=0.76, pupil=0.34, iris_ring=0.66,
               gaze=(0.5, 0.0), lid_rest=(0.28, 0.24), lid_tilt=(10.0, -4.0), eye_aspect=1.38, eye_round=0.32,
-              eye_slant=15.0, sparkle=1, rest_smile=(0.5, 0.0), palate_lip="gum", gape=70)
+              eye_slant=15.0, sparkle=1, rest_smile=(0.5, 0.0), palate_lip="gum", gape=70, deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.10
@@ -233,9 +257,13 @@ def _fins(mb):
 
 
 def build(mb):
-    # Slender, pointed teeth, which show even at rest, as a mako's do.
-    SHARK.build_head(mb, part, upper=(0.07, 0.28), lower=(0.07, 0.30), bite='grin', upper_style=dict(crooked=8),
-                      lower_style=dict(crooked=10))
+    # Slender, pointed teeth, which show even at rest, as a mako's do. v10 (user,
+    # 2026-10-31: "teeth shapes specifc to the shark"): a mako's daggers hook
+    # back into its mouth, so each leans 16 degrees inward.
+    # The lower row stands up from its lip, square to it (2026-11-01): leaning all the way out to the upper
+    # lip, the side teeth lay on the gum as slanted sticks, as the megalodon's did.
+    SHARK.build_head(mb, part, upper=(0.07, 0.28), lower=(0.07, 0.30), bite='grin', upper_style=dict(crooked=8, hook=16),
+                      lower_style=dict(crooked=10, hook=16, square=True, stand=0.35))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five very long, straight slits, a fast lamniform's.
@@ -286,6 +314,15 @@ DETAILS = [
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.8, 0.05),
          camera=cam(5.8, 0.6)),
     dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -2.9, -0.2), camera=cam(5.0, 0.8)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth).
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.6, -0.36),
+         camera=cam(6.8, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.6, -0.36),
+         camera=cam(6.8, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.15, -0.21),
+         camera=cam(7.7, 0.15)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=at(0, -0.4, 0.2), camera=cam(6.6, 0.5)),
     dict(label="KEELS AND TAIL", pose={"Root": (6, 0, 140)}, focus=at(*lift((0, 2.7, 0.1), RISE)),
          camera=cam(5.4, 1.2)),

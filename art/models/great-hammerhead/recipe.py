@@ -27,6 +27,9 @@ reports/Shark character design appeal.md (the juvenile band):
 - Eyes and brows (v7): the stoic's flat, unimpressed stare: heavy level lids
   above and below narrow square-cornered eyes to a slit, with small pupils,
   one glint and a cool grey-blue iris, under flat, straight, thick brows.
+- Mouth (v9): a deep mouth with light gums: a thin pink gum line and one
+  spare row behind notched triangles above and narrow, upright blades below;
+  a trough of a lower jaw, fleshy corners and a ridged throat into black.
 
 Size (proposed): 38.9 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
@@ -69,10 +72,11 @@ PALETTE = {
     "brow": (76, 70, 58),
     "lid": (148, 140, 122),
     "lash": (60, 56, 46),
-    "gum": (92, 26, 40),
+    "gum": (200, 118, 128),      # a thin, duller flesh-pink gum line (light gums)
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_pupil", "eye_hi", "brow", "lid", "lash",
-                 "mouth", "tongue", "gum", "gill_slit"]
+                 "mouth", "tongue", "gum", "gill_slit", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "hammer", "ledge", "belly", "jaw", "fin", "fin_tip"],
                   variants=3, seed=SEED, ngons=True)
 
@@ -143,6 +147,30 @@ STATIONS = bend(sculpt(_between(_REAL, (-1.60, -0.95, -0.25, 0.45, 1.10)),
                        [("top", -0.50, 1.30, 0.34), ("bottom", 0.50, 1.40, -0.07),
                         ("top", 1.60, 1.60, -0.20), ("bottom", 1.80, 1.30, -0.08)]), RISE)
 MOUTH = [(-2.96, -0.20), (-2.72, -0.28), (-2.48, -0.34), (-2.24, -0.32), (-2.08, -0.28)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough, fleshy
+# corners, and a ridged throat into black. Light gums, a thin pink gum line and
+# one spare row: the stoic is tough, not a villain ("doesnt need to have gums or
+# thick gums for all sharks").
+# Painted darker the deeper it goes (DEEP_PARTS), as on the great white: red at
+# the lips, then dark, then black, so the open mouth reads as a hole ringed by
+# pink gums and white teeth, even on phones that draw no shadows.
+# The skin walls from the palate's back edge down to the throat at each
+# corner stay skin (side_walls=True): they never show in a big bite.
+DEEP = dict(gums="light", side_walls=True,
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
+# Notched triangles (user, 2026-10-31: "teeth shapes specifc to the shark"): a
+# great hammerhead's upper teeth are broad triangles with a notch low on the
+# edge toward the corner, its lower ones narrower and upright. Each upper tooth
+# leans a little toward its corner (rake) and splits into a tall point and a
+# low shoulder (the notch); less of both than the tiger shark's cockscombs.
+# teeth() lays the cusps out one way round the whole lip, so the notch faces
+# the corner on the right side, the one the hero and close-ups show, and the
+# front on the left.
+NOTCH = dict(rake=12, cusps=2, cusp_heights=[0.4, 1.0], hook=6)
 # The eyes face out from the hammer's tips, turned forward so both show from
 # the front, and level, so their lids park straight in, deep in the hammer.
 # Turned less far forward than before (-0.34, was -0.40) and parked deeper
@@ -158,7 +186,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.24, eye=(-3.70, 0.0, 0.17), joints=[-1.
               tail_end=3.00, eye_turn=(-0.34, 0.0), brow_half=(0.21, 0.06, 0.065), brow_lift=-0.02, brow_tilt=0.0,
               lid_park=0.85, scale=SCALE, tile=TILE, arch=0.45, pupil=0.28, gaze=(0.4, -0.3), lid_rest=(0.38, 0.20),
               lid_tilt=(0.0, 0.0), gape=65, snout_lift=0,  # the hammer, not a nose, is the front: it stays flat
-              eye_aspect=1.08, eye_round=0.30, sparkle=1)
+              eye_aspect=1.08, eye_round=0.30, sparkle=1, deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HAMMER_END = -3.10  # body faces in front of this are the hammer
@@ -246,7 +274,11 @@ def _fins(mb):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.13, 0.20), lower=(0.13, 0.20), bite='overbite', upper_style=dict(rake=10))
+    # The stoic's set mouth (v9): notched triangles above (NOTCH), wider than
+    # v8's plain ones (0.13 by 0.20) so each half still reads; narrow, upright
+    # blades below, their tips standing between.
+    SHARK.build_head(mb, part, upper=(0.17, 0.22), lower=(0.11, 0.20), bite='overbite', upper_style=NOTCH,
+                      lower_style=dict(hook=6))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five slits, the last over the pectoral fin.
@@ -299,6 +331,15 @@ DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 6), "Jaw": (8, 0, 0)}, focus=at(0, -3.4, -0.1), camera=cam(6.4, 0.8)),
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -3.2, 0.0),
          camera=cam(6.6, 1.0)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth).
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.60, -0.16),
+         camera=cam(8.8, 0.25)),  # the whole hammer in view
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.60, -0.16),
+         camera=cam(8.8, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.50, -0.06),
+         camera=cam(8.2, 0.15)),
     dict(label="HAMMER FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=at(0, -3.2, 0.2), camera=cam(5.0, 5.6)),
     dict(label="UNDER THE HAMMER", pose={"Root": (-10, 0, 30), "Jaw": (30, 0, 0)}, focus=at(0, -2.8, -0.3),
          camera=cam(5.6, -1.6)),

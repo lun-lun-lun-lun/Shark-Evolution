@@ -4,8 +4,8 @@ Built from the animal's general shape, with no references downloaded, on the
 lemon shark's rig through studkit.shark (the same bones, face rig and mouth
 machinery) on a body of its own. Drawn at the template's scale and built at
 6.56 times it (XL: each tier is 1.2 x 3.2^(1/6), about 1.46, times the one
-below; user, 2026-10-31), on shared stud tiles of 2.2 studs in 2 variants,
-small faces included. Its gill slits are whole tiled bands with flaps, so it
+below; user, 2026-10-31), on shared stud tiles of 2.6 studs in 1 variant
+(2.2 in 2 until the deep mouth, v10), small faces included. Its gill slits are whole tiled bands with flaps, so it
 needs no built slits.
 
 The real basking shark (Cetorhinus maximus) is the second-biggest fish: a
@@ -16,6 +16,11 @@ those, following reports/Shark character design appeal.md (the adult band):
 - Signature: the giant open mouth. The jaw runs far back, so it gapes wide
   (FEEDING opens both jaws into a round gape), and its hero shot shows it
   open. It's dark inside, floor included, so the gape reads as a cavern.
+- Mouth (v10): a deep mouth with no teeth and clean lips, the filter
+  feeder's: a tube runs back into a black gullet, its gill arches lined with
+  pale combs of gill rakers (studkit's `rakers`) that show through its
+  hanging-open lips even at rest, over a trough of a lower jaw, with fleshy
+  corners.
 - Five dark gill bands ringing the neck behind the head: its huge gill slits,
   as whole plates, reading from every side and from the follow camera.
 - Outline, pushed (v7): a lazy droop, the body sinking behind the gills so
@@ -23,7 +28,7 @@ those, following reports/Shark character design appeal.md (the adult band):
   from mid-body under a flatter back; a big triangular dorsal whose top flops
   over to one side and wilts back; pectorals hanging down; and a thin, keeled
   tail stock before a near-even crescent. Toned down: the second dorsal, pelvic and anal
-  fins. Grey-brown with tiny teeth: it's a filter feeder.
+  fins. Grey-brown, with no teeth: it's a filter feeder.
 - Eyes (v8): the Daydreamer's spacey, drowsy eyes: soft and round under heavy
   lids that droop at the back, big dilated pupils gazing up at nothing, two
   glints and a hazy grey-blue iris with a pale ring; thin brows set high,
@@ -32,7 +37,7 @@ those, following reports/Shark character design appeal.md (the adult band):
 Size (proposed): 53.0 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
 """
-from studkit import body, geo
+from studkit import geo
 from studkit import weights as W
 from studkit.shark import Shark, bend, brow, curve, curved_fin, fin_bone, mirror, pose, sculpt, station
 
@@ -45,8 +50,9 @@ TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
 SEED = 137
 SCALE = 6.559406  # XL: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
-# 2 variants, since its strips and fin edges were cut to tile size (2026-10-31), 3 no longer fit at XL.
-TILE = 2.2  # shared stud tile size in built studs
+# One variant of 2.6-stud tiles: the retopo lever (fewer, wider tiles) paid for the deep mouth's throat and
+# rakers (2026-10-31). It was 2.2 studs in 2 variants; studs 6.85 px.
+TILE = 2.6  # shared stud tile size in built studs
 
 PALETTE = {
     "back": (104, 100, 94),      # grey-brown
@@ -72,11 +78,13 @@ PALETTE = {
     "lid": (124, 120, 112),
     "lash": (48, 44, 40),
     "gum": (92, 26, 40),
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
+    "raker": (206, 174, 166),    # the gill rakers: pale, fleshy combs on the gill arches (white read as teeth)
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow", "lid",
-                 "lash", "mouth", "tongue", "gum"]
+                 "lash", "mouth", "tongue", "gum", "gullet", "raker"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "gillband", "ledge", "belly", "jaw", "fin", "fin_tip"],
-                  variants=2, seed=SEED, ngons=True)
+                  variants=1, seed=SEED, ngons=True)
 
 _FIELD = dict(size=0.12, gap=0.05, fill=(0.5, 1.0), drop=0.12)
 _FIN_FIELD = dict(_FIELD, size=0.11)
@@ -130,6 +138,22 @@ RISE = curve([(-1.60, 0.0), (-0.60, -0.03), (0.60, -0.14), (1.80, -0.32), (3.10,
 STATIONS = bend(sculpt(_REAL, [("bottom", 0.45, 1.60, 0.46), ("top", 1.30, 1.30, -0.06),
                                ("top", 2.40, 0.80, -0.04), ("bottom", 2.30, 0.80, -0.04)]), RISE)
 MOUTH = [(-3.30, -0.22), (-2.98, -0.34), (-2.62, -0.44), (-2.26, -0.46), (-1.92, -0.40), (-1.80, -0.34)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal"): a filter feeder's, with no teeth and no gums. Open,
+# a tube runs back into a black gullet, each of its three gill arches lined
+# with a comb of 28 thin, pale gill rakers (studkit `rakers`, two triangles
+# each) leaning back over the dark gap behind it, so it reads as a sieve, not a
+# mouthful of teeth: they're a fleshy pale pink, since white ones read as
+# needle teeth. They show through its hanging-open lips even at rest. Its
+# inside stays the mouth's red, as the blue shark's, into a black throat.
+# The skin wall from the palate's back edge down to the throat outside the
+# jaw hung into the open mouth's far corner as a pale spike, in the hero
+# shot too, since the jaw hangs open at rest (the user, 2026-10-31: "Remove
+# the side mouth things on the sharks"): side_walls=False leaves them out;
+# the throat and cheek close the mouth.
+DEEP = dict(gums="none", rakers=28, raker_len=0.35, side_walls=False,
+            parts=dict(raker="raker", tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet"))
 # Eyes (style.md, "Eyes by shark"): the Daydreamer's spacey, drowsy eyes. Soft
 # and round, drooping at the back, under heavy upper lids that droop too; big
 # dilated pupils gazing up at nothing, two glints and a hazy grey-blue iris
@@ -138,7 +162,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-1.92, eye=(-3.05, 0.26, 0.18), joints=[-1
               tail_end=3.05, brow_half=(0.21, 0.036, 0.055), brow_lift=0.09, brow_tilt=6.0, scale=SCALE, tile=TILE,
               arch=0.3, chin=0.85, iris=0.68, pupil=0.50, gaze=(-0.1, 0.65), lid_rest=(0.32, 0.0),
               lid_tilt=(-12.0, 0.0), rest_gape=18, gape=90, palate_lip="mouth", eye_round=0.50, eye_slant=-6.0,
-              sparkle=2, iris_ring=0.86, brow_curve=0.06, brow_end=-0.22, brow_taper=0.6)
+              sparkle=2, iris_ring=0.86, brow_curve=0.06, brow_end=-0.22, brow_taper=0.6, deep_mouth=DEEP)
 # (palate_lip: the roof of its wide mouth is mouth-red all the way out, as its
 # mouth hangs open anyway; skin there showed as white columns in a gape)
 BODY = SHARK.body
@@ -267,8 +291,8 @@ def _brows(mb):
 
 
 def build(mb):
-    # Tiny teeth: a filter feeder. The jaw's floor is as dark as the roof: pink, its long open jaw read as a tongue
-    # hanging out.
+    # No teeth: a filter feeder. Its open mouth shows the gill rakers instead (DEEP). The jaw's floor is as dark
+    # as the roof: pink, its long open jaw read as a tongue hanging out.
     SHARK.build_head(mb, part, bite='none', tongue="mouth")
     SHARK.build_eyes(mb, brows=False)
     _brows(mb)
@@ -308,6 +332,11 @@ ANGRY, HAPPY = SHARK.brows(22), SHARK.brows(-12)
 # alone hung down like a flap.
 FEEDING = {"Jaw": (14, 0, 0), "UpperJaw": (-22, 0, 0)}
 
+# The pilots' framing for a mouth this long, lowered and drawn back a third: the long jaw drops far below the
+# mouth line (no bend there), and the whole open head should show.
+_OPEN = SHARK.at(0, SHARK.corner - 0.25, SHARK.mouth_z(SHARK.corner) - 0.55)
+_FAR = 7.0 * (SHARK.corner - SHARK.front) / 0.94 * 1.05 * 1.3
+
 CAMERA = dict(distance=20.0 * SCALE, height=1.0 * SCALE, target=at(0, 0, 0.2), lens=50, size=(800, 560), sun=3.6,
               ambient=1.0)
 POSE_CAMERA = dict(distance=16.0 * SCALE, height=0.8 * SCALE, target=at(0, 0.0, 0.2))  # the top views fit
@@ -333,6 +362,16 @@ DETAILS = [
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.6, 0.0),
          camera=cam(6.4, 0.8)),
     dict(label="FEEDING", pose=pose({"Root": (-6, 0, 50)}, FEEDING), focus=at(0, -2.6, -0.4), camera=cam(7.0, 0.6)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth), framed by the mouth's length as the pilots' are.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), HAPPY), focus=_OPEN,
+         camera=cam(_FAR, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), HAPPY), focus=_OPEN,
+         camera=cam(_FAR, 0.5)),
+    # From the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and head how it'd
+    # make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), HAPPY),
+         focus=SHARK.at(0, SHARK.corner + 0.2, SHARK.mouth_z(SHARK.corner) - 0.65),
+         camera=cam(_FAR * 1.15 / 1.05, 0.15)),
     dict(label="GILL BANDS", pose={"Root": (0, 0, 120)}, focus=at(0, -0.9, 0.3), camera=cam(6.0, 2.0)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=at(0, 0.0, 0.2), camera=cam(7.4, 0.6)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.8, 0.4), camera=cam(6.8, 0.8)),

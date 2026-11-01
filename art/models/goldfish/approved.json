@@ -1,0 +1,15 @@
+{
+  "model": "goldfish",
+  "approved": "2026-10-31",
+  "note": "v2: inside-out faces fixed by studkit's loft winding (round-2 review, 2026-10-31); renders unchanged; not yet reviewed by the user",
+  "fingerprint": {
+    "mesh": "35a619b6d1208bcc",
+    "weights": "89168dc9d10b2b92",
+    "uvs": "274e50ce323addc9",
+    "rig": "dfcf0e185ba51560",
+    "texture": "4e416993fae933f4",
+    "materials": "85932bb48b7c14f5"
+  },
+  "triangles": 4842,
+  "bones": 32
+}

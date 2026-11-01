@@ -111,32 +111,115 @@ def _const(weights):
     return weights if callable(weights) else (lambda p, *_: weights)
 
 
-def loft(mb, rings, weight_fn, part_fn, caps=(True, True), name="loft"):
+def flipped_edges(mb):
+    """Edges where faces are wound against their neighbours: run two more times one
+    way than the other. Two faces that share an edge run it opposite ways, and a
+    two-sided sheet runs it twice each way; an edge both faces run the same way
+    marks one face turned inside out. Roblox draws only a face's front, so that
+    face is a hole in the game, though every review render draws both sides."""
+    runs = {}
+    for f in mb.faces:
+        for a, b in zip(f, f[1:] + f[:1]):
+            runs[(a, b)] = runs.get((a, b), 0) + 1
+    return sorted((a, b) for (a, b), n in runs.items() if (a, b) < (b, a) or (b, a) not in runs
+                  if abs(n - runs.get((b, a), 0)) >= 2)
+
+
+def unify_winding(mb, faces, outward_fn):
+    """Wind a connected set of faces (indices into mb.faces) all one way, as a
+    closed surface needs: a breadth-first walk turns each face to run its shared
+    edges against its neighbour's. The whole set then faces the way most of its
+    faces' outward_fn(face_index, points) -> direction says. For pieces built face
+    by face whose own outward guesses fail at a fold (a lip rolling into a mouth)."""
+    faces = list(faces)
+    owner = {}
+    for fi in faces:
+        f = mb.faces[fi]
+        for a, b in zip(f, f[1:] + f[:1]):
+            owner.setdefault(frozenset((a, b)), []).append(fi)
+    done = set()
+    for seed in faces:
+        if seed in done:
+            continue
+        done.add(seed)
+        queue = [seed]
+        piece = [seed]
+        while queue:
+            fi = queue.pop()
+            f = mb.faces[fi]
+            for a, b in zip(f, f[1:] + f[:1]):
+                for gi in owner[frozenset((a, b))]:
+                    if gi in done:
+                        continue
+                    g = mb.faces[gi]
+                    if any((x, y) == (a, b) for x, y in zip(g, g[1:] + g[:1])):
+                        mb.faces[gi] = tuple(reversed(g))  # runs the edge the same way: turn it
+                    done.add(gi)
+                    queue.append(gi)
+                    piece.append(gi)
+        votes = 0.0
+        for fi in piece:
+            pts = [mb.verts[k] for k in mb.faces[fi]]
+            votes += 1.0 if dot(newell(pts), outward_fn(fi, pts)) > 0 else -1.0
+        if votes < 0:
+            for fi in piece:
+                mb.faces[fi] = tuple(reversed(mb.faces[fi]))
+
+
+def loft(mb, rings, weight_fn, part_fn, caps=(True, True), name="loft", consistent=True):
     """Join rings (lists of points, same count, consistent order) with quads.
 
     weight_fn(point, ring_index) -> {bone: weight}
     part_fn(ring_index, edge_index, quad_points) -> part name, or None to skip.
     Caps call part_fn with edge_index -1 (ring_index 0 for the front cap,
     len(rings) - 1 for the back cap).
+
+    Every face and cap is wound one way, the way most bands face away from a
+    point on the axis between their two rings. Until 2026-10-31 each face was
+    wound by its own test, so where rings fold back (a jellyfish's bell, a
+    hooked fin's tip, a hull's flare) those faces turned inside out: holes in
+    Roblox, which draws one side. A loft whose faces all passed that test is
+    built exactly as before. consistent=False brings the old test back.
     """
     rows = [[mb.vert(p, weight_fn(p, i)) for p in ring] for i, ring in enumerate(rings)]
     cents = [centroid(r) for r in rings]
     count = len(rings[0])
+    flip = None
+    if consistent:
+        # Vote: does each band's own winding face away from its axis point?
+        votes = 0
+        for i in range(len(rings) - 1):
+            inside = lerp(cents[i], cents[i + 1], 0.5)
+            for j in range(count):
+                q = [rings[i][j], rings[i][(j + 1) % count], rings[i + 1][(j + 1) % count], rings[i + 1][j]]
+                d = dot(newell(q), sub(centroid(q), inside))
+                votes += 1 if d > 1e-12 else -1 if d < -1e-12 else 0
+        flip = votes < 0
     for i in range(len(rings) - 1):
         inside = lerp(cents[i], cents[i + 1], 0.5)
         for j in range(count):
             q = [rows[i][j], rows[i][(j + 1) % count], rows[i + 1][(j + 1) % count], rows[i + 1][j]]
             part = part_fn(i, j, [mb.verts[k] for k in q])
             if part:
-                mb.face(q, part, inside=inside, loft=name, ring=i, edge=j)
+                if flip is None:
+                    mb.face(q, part, inside=inside, loft=name, ring=i, edge=j)
+                else:
+                    mb.face(q[::-1] if flip else q, part, loft=name, ring=i, edge=j)
+    # A cap runs round its ring against the band beside it, so the two agree.
     if caps[0] and len(rings) > 1:
         part = part_fn(0, -1, rings[0])
         if part:
-            mb.face(rows[0], part, inside=cents[1], loft=name, ring=0, edge=-1)
+            if flip is None:
+                mb.face(rows[0], part, inside=cents[1], loft=name, ring=0, edge=-1)
+            else:
+                mb.face(rows[0] if flip else rows[0][::-1], part, loft=name, ring=0, edge=-1)
     if caps[1] and len(rings) > 1:
         part = part_fn(len(rings) - 1, -1, rings[-1])
         if part:
-            mb.face(rows[-1], part, inside=cents[-2], loft=name, ring=len(rings) - 1, edge=-1)
+            if flip is None:
+                mb.face(rows[-1], part, inside=cents[-2], loft=name, ring=len(rings) - 1, edge=-1)
+            else:
+                mb.face(rows[-1][::-1] if flip else rows[-1], part, loft=name, ring=len(rings) - 1, edge=-1)
     return rows
 
 

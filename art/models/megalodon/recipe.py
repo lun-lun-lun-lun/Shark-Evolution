@@ -4,8 +4,9 @@ The biggest shark that ever lived, built from general reconstructions, with
 no references downloaded, on the lemon shark's rig through studkit.shark (the
 same bones, face rig and mouth machinery) on a body of its own. Drawn at the
 template's scale and built at 9.56 times it, XXL's scale since the tiers
-were spread out (user, 2026-10-31), on shared stud tiles of 3.4 studs in 1
-variant, its plates cut up to 1.25 times a tile to fit 5,000 triangles.
+were spread out (user, 2026-10-31), on shared stud tiles of 3.9 studs in 1
+variant, its plates cut up to 1.25 times a tile to fit 5,000 triangles (3.4
+until the deep mouth, v9).
 
 Otodus megalodon is known mostly from its teeth, hand-sized and serrated, so
 reconstructions give it a great white's build, only far bigger and heavier,
@@ -30,6 +31,11 @@ fins with serrated edges, smaller eyes, brows in a V, a full row of teeth):
   hard-cornered eyes tipped up at the back, narrowed by heavy, shadowed lids
   slanting hard down to the snout, glancing down its nose; thick, hard brows
   in a V, heaviest at the inner end.
+- Mouth (v9): a deep mouth with realistic gums, the Jaws look, for the evil
+  one: thick pink gums carrying the roster's biggest teeth, broad triangles
+  wider than tall in a grin of interlocking rows, two spare rows folded
+  behind each front row and two more standing inside the lower jaw, a trough
+  of a lower jaw, fleshy corners and a ridged throat into black.
 
 Size (proposed): 79.3 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
@@ -49,7 +55,8 @@ TRI_BUDGET = 5000
 SEED = 149
 SCALE = 9.555149  # XXL: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31: "make the size
 # difference between the biggest and smallest sharks 3.2x bigger")
-TILE = 3.4  # shared stud tile size in built studs: big plates at XXL keep the triangles down
+TILE = 3.9  # shared stud tile size in built studs: big plates at XXL keep the triangles down (3.4 before the
+# deep mouth: the retopo lever, one wider tile, paid for its 280 triangles; studs 4.57 px)
 CUT = TILE * 1.25  # plates are cut up to this size: studs stretch at most 1.25 times, for the budget
 
 PALETTE = {
@@ -76,11 +83,12 @@ PALETTE = {
     "brow": (20, 22, 28),
     "lid": (50, 56, 70),         # lids in shadow: the eyes burn out of a dark hood
     "lash": (20, 24, 30),
-    "gum": (92, 26, 40),
+    "gum": (222, 110, 124),      # thick, wet, flesh-pink gums: the Jaws look (realistic gums)
     "gill_slit": (22, 26, 34),  # the slits, built as thin dark plates on the skin
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_rim", "eye_iris", "eye_ring", "eye_pupil", "eye_hi",
-                 "brow", "lid", "lash", "mouth", "tongue", "gum", "gill_slit"]
+                 "brow", "lid", "lash", "mouth", "tongue", "gum", "gill_slit", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "jaw", "fin", "fin_tip", "keel"],
                   variants=1, seed=SEED, ngons=True)  # one set of tiles: two outgrow the map at XXL
 
@@ -142,6 +150,25 @@ STATIONS = bend(sculpt(_widen(_REAL, WIDTH), [("bottom", -2.55, 0.9, 0.16), ("to
                                               ("top", -1.45, 1.6, 0.48), ("bottom", -0.90, 1.5, 0.22),
                                               ("top", 1.7, 1.1, -0.14), ("bottom", 1.6, 1.1, -0.10)]), RISE)
 MOUTH = lift([(-3.36, -0.28), (-3.04, -0.40), (-2.70, -0.47), (-2.36, -0.47), (-2.02, -0.38), (-1.86, -0.32)], RISE)
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough under thick,
+# wet, flesh-pink gums, two spare rows folded behind each front row, fleshy
+# corners, and a ridged throat into black. Realistic gums because the King is
+# the evil one, the Jaws look the user asked for ("the realistic gums read as
+# more scary, menacing, or evil like jaws"). Painted darker the deeper it goes
+# (DEEP_PARTS), as the great white's, so the open mouth reads as a black hole
+# ringed by pink gums and white teeth even on phones that draw no shadows.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and nothing
+# opens where they were: side_walls=False leaves them out. The trough's walls
+# stay the mouth's red over the front half (v10's tidy, 2026-11-01): from the
+# side in a big bite, the far wall's dark middle showed between the gums as a
+# dark crack near the front teeth.
+DEEP = dict(gums="realistic", side_walls=False,
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
 # Eyes (user, 2026-10-31: the megalodon is one of only two sharks meant to be
 # evil): an evil king's glare. Black sclera in a dark red socket, a fiery red
 # iris burning yellow round a pinpoint of a slit, no catchlight; wide,
@@ -152,9 +179,10 @@ MOUTH = lift([(-3.36, -0.28), (-3.04, -0.40), (-2.70, -0.47), (-2.36, -0.47), (-
 SHARK = Shark(STATIONS, MOUTH, corner=-2.02, eye=(-2.96, 0.28 + RISE(-2.96), 0.19),
               joints=[-1.70, -0.30, 0.60, 1.30, 1.95, 2.45],
               tail_end=2.86, brow_half=(0.30, 0.065, 0.09), brow_lift=0.02, brow_tilt=-14.0, brow_sink=0.08,
-              scale=SCALE, tile=CUT, chin=0.7, pupil=0.14, pupil_aspect=0.5, gaze=(0.25, -0.3), lid_rest=(0.34, 0.20),
-              lid_tilt=(18.0, 4.0), gape=100, iris=0.66, eye_aspect=1.3, eye_round=0.28, eye_slant=6.0, sparkle=0,
-              eye_rim=0.26, iris_ring=0.45, brow_end=0.04, brow_taper=0.6, eye_turn=(-0.14, 0.07))
+              scale=SCALE, tile=CUT, chin=0.9, lip=0.30, pupil=0.14, pupil_aspect=0.5, gaze=(0.25, -0.3),
+              lid_rest=(0.34, 0.20), lid_tilt=(18.0, 4.0), gape=100, iris=0.66, eye_aspect=1.3, eye_round=0.28,
+              eye_slant=6.0, sparkle=0, eye_rim=0.26, iris_ring=0.45, brow_end=0.04, brow_taper=0.6,
+              eye_turn=(-0.14, 0.07), deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -1.75
@@ -278,10 +306,26 @@ def _fins(mb):
             tile=t, cut_edges=False)
 
 
+# The signature: the roster's biggest teeth (user, 2026-10-31: "certain sharks (ex: Megalodon, great white)
+# could do with bigger more exaggerated teeth or teeth shapes specifc to the shark"). Broad triangles wider than
+# tall, as a megalodon's were, more than twice the great white's across (0.22) and the broadest of all, each
+# leaning a little into the mouth (hook). They show at rest in a grin of interlocking rows over the gums (was an
+# overbite: its lower row stood only 0.6 of the slot, too small for the King), so the chin is broader (0.9, was
+# 0.7) for the lips to meet over them, and the snout's underside starts higher over the mouth's front (lip 0.30
+# drawn studs, was about 0.13), so the resting slot there opens as tall as the front teeth.
+UPPER, LOWER, STYLE = (0.50, 0.40), (0.46, 0.36), dict(hook=6)
+# The lower rows stand up from their lip, square to it (v10's tidy, 2026-11-01): with the lower lip well inside the
+# upper one, leaning all the way out to it laid the side teeth on the pink lip as slanted white sticks, and the
+# lean along the lip round the front made the lower rows a jumble of shards in big bites. Each now reads as its
+# own triangle in a row meshing with the upper one, and none pokes out of the mouth.
+LOWER_STYLE = dict(STYLE, square=True, stand=0.35)
+
+
 def build(mb):
-    # The signature: the roster's biggest teeth, broad triangles that show even at rest, with two
-    # replacement rows behind the lower ones (user, 2026-10-31: "Give the megalodon is extra lower teeth").
-    SHARK.build_head(mb, part, upper=(0.22, 0.34), lower=(0.21, 0.30), bite='overbite', lower_rows=3)
+    # Two replacement rows stand inside the lower jaw (user, 2026-10-31: "Give the megalodon is extra lower
+    # teeth"), besides the deep mouth's spare rows folded on the gums.
+    SHARK.build_head(mb, part, upper=UPPER, lower=LOWER, bite='grin', lower_rows=3, upper_style=STYLE,
+                     lower_style=LOWER_STYLE)
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five long slits, as on its great white relatives, with heavy flaps.
@@ -326,6 +370,8 @@ POSE_TESTS = [
 HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (-8, 0, -6), "Jaw": (14, 0, 0)}, swing(18, False)),
             focus=at(0, -0.6, 0.3), camera=cam(11.0, 0.8), phone_px=(96, 48))
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.0, 0.6), camera=cam(10.0, 3.2))
+_OPEN = at(0, SHARK.corner - 0.25, SHARK.mouth_z(SHARK.corner))  # the open mouth's middle
+_FAR = 7.0 * (SHARK.corner - SHARK.front) / 0.94 * 1.05  # the pilots' framing, for a mouth this long
 EXPRESSIONS = SHARK.expressions(focus=at(0, -3.0, 0.2 + RISE(-3.0)), camera=cam(4.8, 0.4))
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.2, RISE(-3.2)),
@@ -334,6 +380,15 @@ DETAILS = [
          camera=cam(6.6, 0.6)),
     dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -2.8, -0.3 + RISE(-2.8)),
          camera=cam(6.0, 0.8)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth), framed by the mouth's length as the pilots' are.
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=_OPEN,
+         camera=cam(_FAR, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=_OPEN,
+         camera=cam(_FAR, 0.5)),
+    # From the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and head how it'd
+    # make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY),
+         focus=at(0, SHARK.corner + 0.2, SHARK.mouth_z(SHARK.corner) + 0.05), camera=cam(_FAR * 1.15 / 1.05, 0.15)),
     dict(label="SERRATED DORSAL", pose={"Root": (0, 0, 90)}, focus=at(0, -0.2, 2.6), camera=cam(6.6, 0.6)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.7, 0.4), camera=cam(7.0, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.4), camera=cam(13.5, 0.3)),

@@ -83,10 +83,12 @@ def make_armature(name, bones):
     return obj
 
 
-def make_material(name, image_path, glow_path=None, glow_strength=2.0):
+def make_material(name, image_path, glow_path=None, glow_strength=2.0, metal_path=None, rough_path=None):
     """The model's material. With glow_path, an emissive mask makes those parts
     glow in their own colour in the review renders, as a SurfaceAppearance with
-    an emissive mask would in the game."""
+    an emissive mask would in the game. With metal_path and rough_path (a
+    recipe's MATERIALS), those maps set each part's metalness and roughness, as
+    a SurfaceAppearance's MetalnessMap and RoughnessMap would."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -100,6 +102,17 @@ def make_material(name, image_path, glow_path=None, glow_strength=2.0):
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.7
     bsdf.inputs["Specular IOR Level"].default_value = 0.2
+    for path, socket in ((metal_path, "Metallic"), (rough_path, "Roughness")):
+        if path:
+            mimg = bpy.data.images.load(path, check_existing=True)
+            mimg.colorspace_settings.name = "Non-Color"
+            mtex = nt.nodes.new("ShaderNodeTexImage")
+            mtex.image = mimg
+            mtex.interpolation = "Linear"
+            nt.links.new(mtex.outputs["Color"], bsdf.inputs[socket])
+    if metal_path or rough_path:
+        # Roblox's PBR gives every non-metal the usual 4% reflection, which glass and gloss need to read.
+        bsdf.inputs["Specular IOR Level"].default_value = 0.5
     if glow_path:
         gimg = bpy.data.images.load(glow_path, check_existing=True)
         gimg.colorspace_settings.name = "Non-Color"
@@ -184,6 +197,109 @@ def shine_world(name="ShineWorld"):
     return world
 
 
+def studio_world(ambient=0.9, name="StudioWorld"):
+    """The review world for a model with MATERIALS: the usual flat blue-grey,
+    a little darker below the horizon, plus a bright band just above it like a
+    photo studio's softbox. Glass, chrome and gloss pick up the band as a crisp
+    reflection, so they read as what they are, while matte parts are lit about
+    as in every other model's renders (the world averages out the same)."""
+    world = bpy.data.worlds.new(name)
+    world.use_nodes = True
+    nt = world.node_tree
+    bg = nt.nodes.get("Background")
+    out = nt.nodes.get("World Output")
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    span = nt.nodes.new("ShaderNodeMapRange")
+    span.inputs["From Min"].default_value = -1.0
+    span.inputs["From Max"].default_value = 1.0
+    nt.links.new(coord.outputs["Generated"], sep.inputs[0])
+    nt.links.new(sep.outputs["Z"], span.inputs["Value"])
+    sky = nt.nodes.new("ShaderNodeValToRGB")
+    stops = sky.color_ramp.elements
+    stops[0].position, stops[0].color = 0.0, (0.30, 0.34, 0.38, 1.0)
+    stops[1].position, stops[1].color = 1.0, (0.56, 0.63, 0.70, 1.0)
+    horizon = stops.new(0.5)
+    horizon.color = (0.40, 0.47, 0.54, 1.0)
+    nt.links.new(span.outputs["Result"], sky.inputs["Fac"])
+    nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = ambient
+    band = nt.nodes.new("ShaderNodeValToRGB")
+    b = band.color_ramp.elements
+    b[0].position, b[0].color = 0.505, (0.0, 0.0, 0.0, 1.0)
+    b[1].position, b[1].color = 0.585, (0.0, 0.0, 0.0, 1.0)
+    for pos in (0.52, 0.57):
+        e = b.new(pos)
+        e.color = (1.0, 1.0, 1.0, 1.0)
+    nt.links.new(span.outputs["Result"], band.inputs["Fac"])
+    strength = nt.nodes.new("ShaderNodeMath")
+    strength.operation = "MULTIPLY"
+    strength.inputs[1].default_value = 2.4 * ambient
+    nt.links.new(band.outputs["Color"], strength.inputs[0])
+    light = nt.nodes.new("ShaderNodeBackground")
+    light.inputs["Color"].default_value = (1.0, 0.98, 0.94, 1.0)
+    nt.links.new(strength.outputs[0], light.inputs["Strength"])
+    add = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(bg.outputs["Background"], add.inputs[0])
+    nt.links.new(light.outputs["Background"], add.inputs[1])
+    nt.links.new(add.outputs["Shader"], out.inputs["Surface"])
+    return world
+
+
+def make_glass_material(name, rgb=(190, 225, 245), opacity=0.35):
+    """See-through glass for a recipe's GLASS_PARTS in the review renders, the
+    way a transparent Glass MeshPart shows a cockpit's pilot in the game."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = tuple((v / 255.0) ** 2.2 for v in rgb) + (1.0,)
+    bsdf.inputs["Roughness"].default_value = 0.05
+    bsdf.inputs["Specular IOR Level"].default_value = 0.5
+    bsdf.inputs["Alpha"].default_value = opacity
+    try:
+        mat.surface_render_method = "BLENDED"
+    except (AttributeError, TypeError):
+        mat.blend_method = "BLEND"
+    return mat
+
+
+def make_preview_mesh(name, mb, arm_obj, colours):
+    """Stand-in geometry for the review renders only, such as the avatars that
+    ride, drive or crew a model (studkit.standin): flat colours per part, posed
+    by the rig like the model, and never exported, baked or counted."""
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(mb.verts, [], [list(f) for f in mb.faces])
+    me.update()
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(obj)
+    slots = {}
+    for part in sorted(set(mb.parts)):
+        m = bpy.data.materials.new(name + "_" + part)
+        m.use_nodes = True
+        b = m.node_tree.nodes.get("Principled BSDF")
+        rgb = colours.get(part, (160, 160, 160))
+        b.inputs["Base Color"].default_value = tuple((v / 255.0) ** 2.2 for v in rgb) + (1.0,)
+        b.inputs["Roughness"].default_value = 0.7
+        b.inputs["Specular IOR Level"].default_value = 0.2
+        slots[part] = len(me.materials)
+        me.materials.append(m)
+    for poly in me.polygons:
+        poly.material_index = slots[mb.parts[poly.index]]
+        poly.use_smooth = False
+    if arm_obj is not None:
+        groups = {}
+        for vi, w in enumerate(mb.weights):
+            for bone, val in w.items():
+                if bone not in groups:
+                    groups[bone] = obj.vertex_groups.new(name=bone)
+                groups[bone].add([vi], val, "REPLACE")
+        mod = obj.modifiers.new("Armature", "ARMATURE")
+        mod.object = arm_obj
+        obj.parent = arm_obj
+    me.update()
+    return obj
+
+
 def make_mesh(name, mb, lay, arm_obj, mat, keep=None):
     """The model's mesh. `keep` (face indices) builds a variant from some of the
     faces with the same UVs, so it shares the colour map. With no armature the
@@ -235,6 +351,11 @@ def remove_object(obj):
 CLASS_BUDGETS = {
     "player": dict(tris=5000, texture=512),  # player sharks: about 20 per server, 100k triangles in all
     "npc": dict(tris=600, texture=256),      # fish, crabs, pufferfish: hundreds share a phone
+    # Added 2026-10-31 for the vehicles, gear and giants (user: "you can also edit the budgets if you want"):
+    "projectile": dict(tris=400, texture=256),  # torpedoes, missiles, spears: dozens in flight at once
+    "prop": dict(tris=1500, texture=256),       # gear avatars wear or hold, mines, creatures seen by the dozen
+    "vehicle": dict(tris=5000, texture=512),    # boats, subs, aircraft, mythic folk: a few per server, like a shark
+    "boss": dict(tris=10000, texture=1024),     # giants past XXL, big ships, planets: one or two in view at a time
 }
 
 

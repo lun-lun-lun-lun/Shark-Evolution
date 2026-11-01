@@ -30,6 +30,10 @@ reports/Shark character design appeal.md (the juvenile band):
   the back between a lid and a smug raised lower lid, with two glints in the
   violet iris round a lilac ring; low brows in a sly V, the near one cocked
   up, each with a flick.
+- Mouth (v8): a deep mouth with light gums: a thin pink gum line and one
+  spare row behind small, curved hooks that all lean toward the corners and
+  into the mouth, a trickster's sly blades; a trough of a lower jaw, fleshy
+  corners and a ridged throat into black.
 
 Size (proposed): 4.50 times the lemon shark's drawing, 43.2 studs with the
 tail. Axes: the shark faces -Y, +Z is up, and its left side is +X.
@@ -73,10 +77,11 @@ PALETTE = {
     "brow": (52, 60, 80),
     "lid": (104, 116, 142),
     "lash": (44, 50, 66),
-    "gum": (92, 26, 40),
+    "gum": (200, 118, 128),      # a thin, duller flesh-pink gum line (light gums)
+    "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow", "lid",
-                 "lash", "mouth", "tongue", "gum", "gill_slit"]
+                 "lash", "mouth", "tongue", "gum", "gill_slit", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "flash", "jaw", "fin", "fin_tip"],
                   variants=3, seed=SEED, ngons=True)
 
@@ -142,6 +147,27 @@ STATIONS = bend(sculpt(_squeeze(_REAL, -2.0, SQUEEZE), [("top", -1.10, 1.30, 0.1
                                                          ("top", 1.10, 1.10, -0.08), ("bottom", 1.00, 1.00, -0.05)]),
                 RISE)
 MOUTH = [(-3.00, -0.16), (-2.70, -0.22), (-2.40, -0.22), (-2.25, -0.18)]
+# A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
+# 2026-10-31: "I want the mouths and interior on creatures to be more accurate
+# to the specific animal and menacing"): the lower jaw a trough, fleshy
+# corners, and a ridged throat into black. Light gums, a thin pink gum line and
+# one spare row: the fox is a trickster, not a villain ("doesnt need to have
+# gums or thick gums for all sharks").
+# Painted darker the deeper it goes (DEEP_PARTS), as on the great white: red at
+# the lips, then dark, then black, so the open mouth reads as a hole ringed by
+# pink gums and white teeth, even on phones that draw no shadows.
+# The skin walls from the palate's back edge down to the throat at each
+# corner showed as pale slivers in the open mouth in big bites, and nothing
+# opens where they were: side_walls=False leaves them out.
+DEEP = dict(gums="light", side_walls=False,
+            parts=dict(palate=("bag", "gullet"), gum_in=("mouth", "bag"), ridge=("mouth", "bag"),
+                       wall=("mouth", "bag", "gullet"), floor=("bag", "gullet"), tongue="bag", lining="gullet",
+                       arch="bag", throat="gullet", gullet="gullet", fold="gum"))
+# Small curved hooks (user, 2026-10-31: "teeth shapes specifc to the shark"): a
+# thresher's teeth are small, smooth, curved blades. Each leans toward its
+# corner (rake) and tips back into the mouth (hook), so the rows read as sly,
+# oblique blades all leaning one way (style.md, "Personality": sly).
+HOOKS = dict(rake=22, hook=18)
 # Eyes and brows (user, 2026-10-31: "I wanna see the eyes changed per shark"): the fox's big, clever eyes. Wide
 # almonds tipped up hard at the back, narrowed by a lid above and a smug raised lower lid, both sloping with the
 # slant; medium pupils with two glints in the violet iris round a lilac ring. Brows low over the eyes in a sly V,
@@ -155,7 +181,7 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.40, eye=(-2.88, 0.21, 0.25), joints=[-2
               brow_cock_side="R", rest_smile=(0.6, 0.1), gape=60, lid_park=0.30, eye_aspect=1.38, eye_slant=14.0,
               eye_round=0.38, sparkle=2, iris_ring=0.78, brow_curve=0.06, brow_end=0.14, brow_taper=0.55,
               brow_turn=6.0,  # against the eye: the near brow cocked up about 15 degrees, the far one a V of about 19
-              eye_turn=(-0.10, -0.08))
+              eye_turn=(-0.10, -0.08), deep_mouth=DEEP)
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.15
@@ -247,7 +273,10 @@ def _fins(mb):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.08, 0.13), lower=(0.08, 0.13), bite='overbite')
+    # The fox's sly grin (v8): small curved hooks (HOOKS), a little longer than
+    # v7's plain points (0.08 by 0.13), so the lean reads.
+    SHARK.build_head(mb, part, upper=(0.09, 0.16), lower=(0.08, 0.15), bite='overbite', upper_style=HOOKS,
+                      lower_style=HOOKS)
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five short slits, the last two over the pectoral fin.
@@ -300,6 +329,15 @@ DETAILS = [
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.7, -0.05),
          camera=cam(5.8, 0.6)),
     dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -2.9, -0.15), camera=cam(4.8, 0.3)),
+    # The deep mouth, wide open (studkit.shark, deep_mouth).
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.65, -0.22),
+         camera=cam(6.3, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.65, -0.22),
+         camera=cam(6.3, 0.5)),
+    # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
+    # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.20, -0.22),
+         camera=cam(6.5, 0.15)),
     dict(label="THE SCYTHE", pose={"Root": (0, 0, 90)}, focus=at(0, 3.5, 1.3), camera=cam(7.8, 0.6)),
     dict(label="TAIL WHIP", pose=pose({"Root": (0, 0, 90)}, WHIP), focus=at(0, -0.6, 2.1), camera=cam(12.5, 0.6)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 1.05, 0.6), camera=cam(15.5, 0.3)),

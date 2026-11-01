@@ -1,14 +1,14 @@
 {
   "model": "great-hammerhead",
-  "approved": "2026-10-31",
-  "note": "v8: scaled up to 4.50 (L, user: 'make the size difference between the biggest and smallest sharks 3.2x bigger'), 38.9 studs; 1.9-stud tiles, 3 variants, small faces tiled, built gill slits; spine, belly, jaw and fin-edge strips cut to tile size; not yet reviewed",
+  "approved": "2026-11-01",
+  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
   "fingerprint": {
-    "mesh": "6920f23e9bb2237f",
-    "weights": "3a79635b98d260da",
-    "uvs": "8ecbbf8acde51a9d",
-    "rig": "b17078fd50ff008b",
-    "texture": "409d7c1b4edbc282"
+    "mesh": "b3073e8e8a42a5d5",
+    "weights": "ba576b924cf95653",
+    "uvs": "b0074320fff8c7a9",
+    "rig": "b9507f58d09d5557",
+    "texture": "8970450c8e0ce932"
   },
-  "triangles": 4136,
+  "triangles": 4728,
   "bones": 32
 }

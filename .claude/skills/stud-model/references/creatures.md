@@ -10,10 +10,14 @@ Each kind's section belongs to the session that builds it. Add what you learn th
 |---|---|---|---|---|---|
 | `"player"` (default) | Player sharks, every size tier | ≤ 5,000 | 512² | The shark rig in [rig-and-export.md](rig-and-export.md), with the same bone names on every tier | `<name>.fbx`, skinned |
 | `"npc"` | Fish, pufferfish, crabs and other wildlife | ≤ 600 | 256² | Root plus a few bones. The game moves only 1–3 of them per frame | `<name>.fbx`, skinned, for the 20–30 nearest; `<name>_rigid.fbx`, with no bones, for the anchored pool |
+| `"projectile"` | Torpedoes, missiles, spears: dozens in flight at once | ≤ 400 | 256² | Root plus a propeller at most | `<name>.fbx` |
+| `"prop"` | Gear avatars wear or hold (scuba kits, surfboards, spearguns), mines, and creatures seen a few dozen at a time (turtles, merfolk, lionfish) | ≤ 1,500 | 256² | As the thing needs | `<name>.fbx`, plus one per accessory piece through `EXPORTS` |
+| `"vehicle"` | Boats, subs, aircraft and mini-bosses: a few per server, like a player shark | ≤ 5,000 | 512² | Root plus moving parts (rotors, propellers, booms, cages) | `<name>.fbx`, and `<name>_glass.fbx` for see-through canopies |
+| `"boss"` | Giants past XXL, the big ships, planets and stars: one or two in view at a time | ≤ 10,000 | 1,024² | As the creature needs; long bodies take bone chains | `<name>.fbx` |
 
 **Why NPCs need two files:** "skinned meshes appear not to instance (one test went from about 300 to over 1,000 draw calls). Only player sharks and the 20–30 nearest fish are skinned" ([rendering](../../../../wiki/systems/rendering.md#fish-rendering-decided), [D9](../../../../wiki/decisions.md#d9-fish-and-shark-rendering)). Every NPC recipe sets `EXPORTS = [dict(suffix="_rigid")]`. The rigid file has the same faces and colour map, minus any `drop_parts`, such as lids parked inside the head that can't move without bones.
 
-AI predators and bosses aren't designed yet. Pick their class with the user: there are only a few of them, but they're big and animated.
+The last four classes were added on 2026-10-31 for the vehicles, gear and giants the user asked for overnight (the user: "you can also edit the budgets if you want"). They are sized by how many share a phone's screen, and a boss's 1,024² map and 10,000 triangles assume only one or two are in view; the game has to keep it that way. Each is waiting for a measurement on a real phone ([testing-and-performance](../../../../wiki/systems/testing-and-performance.md)). Pick the cheapest class that fits.
 
 ## Scale
 
@@ -276,3 +280,214 @@ The rest of the release food chain ([food-chain](../../../../wiki/systems/food-c
   - The upper teeth hang from the palate's edge and the lower teeth stand on the jaw. Each set hides inside the other piece until the jaw opens.
   - The corner needs blended weights (rig-and-export.md, "Weights").
 - **Budget:** 1,032 triangles, with `TRI_BUDGET` raised to 1,200, since a server has only a few pods.
+
+## Vehicles and gear for avatars (2026-10-31)
+
+This section and the six after it cover the 42 models that nine helper sessions built on the night of 2026-10-31 from the user's list: "I need these modelled. You decide the size/tier of each. Can even be much bigger than the biggest sharks. I'll go to sleep while you work on each. Do the same stylization and exaggeration and personality for each, but also think about materials and surfaces too." **The user hasn't reviewed any of them yet**; a few changed after the coordinator's review. Each folder's `feedback.md` holds its decisions and open questions, and each recipe's docstring its design. The studkit gaps the helpers hit and the code they share in `art/models/_kits/` are in toolkit.md, "Known gaps" and "Kits".
+
+People are avatars, so these are the vehicles and gear around them. `studkit.standin` figures show the riders, crews and wearers in the renders and never export.
+
+| Folder | Archetype | Signature | Size (studs) | Class | Triangles (+ glass) |
+|---|---|---|---|---|---|
+| `surfer` | The Beach Bum | A bite out of the rail: five tooth scallops over the foam core | Board 7 | prop | 1,146 |
+| `diver` | The Curious Tourist | A coral-orange camera rig with a glowing strobe | Kit for one avatar, 8.3 with fins | prop | 1,154 + 10 |
+| `spear-diver` | The Hunter | The speargun; its spear rides its own bone | 12 overall (gun 4.1, spear 3) | prop | 1,144 |
+| `shark-cage` | Shark Tours | The cage, a corner caved in by a bite | Boat 30, 35 with the cage | vehicle | 4,614 |
+| `fishing-boat` | The Old Tub | The wheelhouse's weary face under a sagging visor | 32 | vehicle | 3,805 + 6 |
+| `mini-sub` | The Curious Bubble | A bubble dome wider than the sub, the driver inside | 11.8 | vehicle | 2,372 + 156 |
+| `attack-sub` | The Hunter-Killer | A shark's outline (flat chined hull, swept dorsal, manta wings) and red slit eyes | 40.9 | vehicle | 2,532 + 168 |
+| `helicopter` | The Pest | Two glass bug-eye domes, the crew as pupils | 38 (rotor 28) | vehicle | 3,352 + 232 |
+| `fighter-jet` | The Hotshot | Shark-mouth nose art | 47.8 (span 34) | vehicle | 3,854 + 164 |
+| `airliner` | The Big Cheerful Bus | Windscreen eyes with the pilots behind them, a painted smile | 152 (span 131) | vehicle | 4,688 + 40 |
+| `big-sub` | The Iron Leviathan | One burning sonar eye under a steel brow; missile hatches on bones | 232 | boss | 9,114 |
+| `cruise-ship` | The Party Host | A rainbow waterslide corkscrewing off the top deck | 340 | boss | 9,452 |
+| `aircraft-carrier` | The Iron Warden | The island's bridge windows scowling under a V visor | 420 | boss | 6,188 |
+
+- **Class, tiles and K:** gear is `prop` (1,500 triangles, 256²), with one FBX per accessory through `EXPORTS`. Boats, subs and aircraft are `vehicle`; the big sub, cruise ship and carrier are `boss`. K is 1 up to the fighter jet; the airliner, big sub, cruise ship and carrier have macro studs ("Giants past XXL", below). Tile the big surfaces (hull, deck, cabin walls, roof, net) at 1.2–2.2 studs and make every small part a palette part (rails, rings, windows, bars, ropes), then cut every tiled face to the tile and run `stretch.py`. The divers' kits are untiled; a 7-stud surfboard fits 256² only on 0.8-stud tiles.
+- **Size it to the stand-ins.** Every seat, deck, rail, door and cockpit fits the 5.2-stud figures: that's what shows the scale. A seated figure stands 3.7 studs above its seat (hip pivot 0.5, torso 2, head 1.2) and is 4 studs across the arms. Under a narrow canopy, sink the seat until the shoulders are inside the hull and hang the arms (`limbs=dict(right_arm=(4, -4), …)`), and leave 0.1–0.15 more headroom than the smooth curve says, since flat facets cut inside it. Colour the figures' shirts and trousers (`torso_part`, `legs_part`), or they read as part of a grey hull.
+- **A face from real parts** (style.md, "Personality for things that aren't animals"): windows and domes as eyes with the crew as pupils, a grin of bridge windows, a V visor for a scowl, nose art on the jet. Bunting that frames the face beat a rope across it. Two round lamps at a bubble's upper corners read head-on as a famous cartoon mouse's ears: keep paired lights close together, overlapping the main outline.
+- **Paint as geometry** (`decal` in `c_subs` and `d_air_ships`): convex shapes clipped to the faces and laid on them as palette parts, so nose art, windows, deck lines, balconies, portholes and logos cost no map space. Lift them 0.03–0.08 off the surface at K 1 and 0.3–0.7 on the big ships, or far cameras z-fight.
+- **Glass** (`GLASS_PARTS`): clear acrylic at opacity 0.16 (0.22 read milky in the studio world); smoked at rgb (64, 74, 90) and 0.42 still shows heads. Glass inside an opaque hull doesn't show, so a canopy can be a whole ellipsoid sunk halfway in. Glass is a palette part and takes no painted glint: lay two thin white strips just outside it (`streak`). A painted glint also repeats on every plate of a curved part (chevrons on the surfboard's nose), so keep it for single big faces: tank facets, a lens cap, opaque bridge windows.
+- **Cockpits seen through glass** need an inside that faces in (`d_air_ships.loft_in`), since Roblox draws one side of a face. The renders draw both, so a wall between the glass and the pilots hides them in the sheets but not in the game: build nothing in front of them. Pick a window's hole faces by their outline seen from the front, not by depth; a y-range missed the nose's front faces, which then hid the eyes.
+- **Drop hidden faces** (part None): the carrier's hull top under its deck saved about 1,700 triangles, and leaving out each cruise-ship deck under the next tier kept it under 10,000.
+- **Swept fins** stretch tiles past their cut, because their plates are sheared: pass `geo.fin(tile=TILE * 0.72)` to `0.8`, and put the thin tip caps on a flat palette part. Choose a ring section whose arcs come just under the tile: the airliner's 8-point section refined to 30 edges, a 10-point one to 20.
+- **Moving parts get bones.** The cage swings under the A-frame like a pendulum (counter-rotate it against its parent's tilt so it hangs plumb), the winch cable is three overlapping lengths on two bones (it pays out 11 studs without scaling), the jet's flames are parked inside the nozzles and slide out, and hatch lids are built open on a bone whose head sits on the hinge. Signs on a leaning bone are easy to get backwards (the A-frame first tilted out): check every pose in `poses.png`.
+- **Gear on an avatar** rides bones named after the R6 parts (Torso, Head, RightArm…), with the stand-in on `Standin*` children, so a kick swings the fins (`b_surface.figure`; studkit's figure rides one bone). Each accessory is its own export from the one map, and two can't share a part name. The kits are built where they sit on the swimming stand-in, so each needs its attachment set once in Studio. The R6 swim pose nods the head back 60°, into a tank's valve: set the tank low (the valve's top about 1.7 studs up the torso) or nod less (the spear-diver's −52).
+- **A bite reads on the outline:** the surfboard's crescent from above and below, the cage's only once it caved in a corner post.
+- **Hero cameras:** the signature nearest the camera and in profile (the cage boat from a rear three-quarter); the surfer from steeply below, as a shark sees it.
+- **No text and no real liveries:** no names, numbers, flags or roundels (the trawler's bow is plain, the carrier's deck markings are lines only), and logos are plain shapes: a fin, a yellow fish, a smiling sun. The helicopter's sunshade brows read as a floating bar and its side windows floated off the facets, so both went.
+
+## Projectiles and mines (2026-10-31)
+
+None reviewed by the user yet. Dozens can be in view at once, so they take the cheapest classes that fit, and each ships a bone-free `_rigid` copy. K is 1. The spear-diver's spear (92 triangles) is an export of that kit.
+
+| Folder | Archetype | Signature | Size (studs) | Class | Triangles |
+|---|---|---|---|---|---|
+| `torpedo` | The Grinning Fish | Nose art: a wide grin with a zip of teeth, lazy-lidded eyes | 7.1 | projectile | 394 |
+| `missile` | The Screamer | An angry face on a blunt nose: chevron brows, red seeker eyes, a screaming scoop | 12.2 with the flame | projectile | 380 |
+| `sea-mine` | The Grump | A red warning-lamp eye under an iron brow on its own bone, in a crown of brass horns | Ball 6, 19.2 tall with chain and sinker | prop | 1,368 |
+
+- **Studs at 256²:** a 7-stud torpedo holds fixed-size studs untiled if only its body carries them: with the nose under flat decals and flat-coloured fins, its studs went from 3.5 to 5.0 px. A 12-stud missile needs tiles (2.6 studs). Tile slots quantise: three 2-stud slots fit a row of a 256² map, so 3 variants of 2 parts capped the missile's studs at 4.7 px, and 2 variants gave 6.1. The mine tiles its ball, flange and sinker at 1.2 studs.
+- **A face that reads head-on and side-on:** paint on a long pointed cone shows only from the side, so the missile's brows vanished head-on until its nose went blunt, a bullet that looks forward. Brows that make a V head-on and a scowl in profile run from low near the tip to high and back.
+- **Paint on a revolved body** (`c_subs.decal`): convex polygons in (y, angle), clipped to each facet. Split crescents into quads (`strip`), and keep the paint between the first and last ring, since a cone tip's fan isn't covered.
+- **Count triangles before adding a part:** a lamp with 8 sides and a lens is 56 (two seeker lamps pushed the missile past 400), a decal disc 6–8, a 6-sided horn 30, a chain link 32, a 9-blade rotor 162.
+- **Rust in patches, not a pattern:** a regular plate pattern read as a disco ball on the mine; a few patch centres with ragged edges, bigger low down, read as rust.
+- **Rigs:** the torpedo's two propellers turn opposite ways on bones of their own; the missile's flame rides a bone for a flicker (bones can't scale, so the game jiggles it or swaps it for an effect). The mine's Root is the ball's centre, so the game moves it by its ball; three chain bones sway the chain, Anchor rides its end, and the brow drops on its own bone as a shark comes near.
+- No warning text or numbers. Wakes, smoke trails and explosions are game effects, not mesh.
+- **Open questions** (feedback.md): flames as particles instead of mesh, and whether the mine's sinker should sit on the seabed with the chain rigged up from it.
+
+## Giants past XXL (2026-10-31)
+
+None reviewed by the user yet. Every model past XXL (about 80 studs) has macro studs, K times the usual size, which is still a proposal waiting for the user's go-ahead (style.md, "Giants past XXL"; toolkit.md, "Macro studs"). This section gives every giant's K, then covers the whales, the ancient turtle and the mythic giants; the big vehicles, the SCPs and the ??? tier have sections of their own.
+
+| Model | Size (studs) | Class, map | K: brief → built | Why it moved, or what it costs |
+|---|---|---|---|---|
+| `cachalot` | 116 long | vehicle, 512² | 1.4 → 1.4 | At K 1 (2.4-stud tiles) it came to 6,800 triangles |
+| `ancient-turtle` | 141 long, 152 across | boss, 1,024² | 1.4 → 1.4 | 9,354, once the plastron went palette |
+| `airliner` | 152 | vehicle, 512² | 1.9 → 1.9 | 95% of its triangles |
+| `big-sub` | 232 | boss, 1,024² | 2.1 → 1.5 | A body of revolution is cheap per area: 9,114 (K 1.6 gives 7,906) |
+| `moby` | 249 | boss, 1,024² | 2.2 → 1.9 | The smallest that fits: 9,928 |
+| `cruise-ship` | 340 | boss, 1,024² | 3.1 → 3.1 | 95% |
+| `aircraft-carrier` | 420 | boss, 1,024² | 3.8 → 3.8 | 62%, so a smaller K would fit (untried) |
+| `umibozu` | 431 tall | boss, 512² | 3.8 → 5 | Its huge round body |
+| `kraken` | 503 across | boss, 512² | 4.5 → 5.5 | Eight long arms, suckers and a reef |
+| `scp-3700-1` | 548 | boss, 1,024² | 4.5 → 4.5 | 8,109 |
+| `lyngbakr` | 655 | boss, 512² | 6 → 6.5 | Its round body |
+| `cthulhu` | 664 tall | boss, 1,024² | 6 → 6 | K 5 fitted only while plates stretched tiles up to 11 times; cut to the tile, it cost 10,216 |
+| `scp-1128` | 752 | boss, 1,024² | 6.4 → 6.4 | 7,752 |
+| `leviathan` | 798 | boss, 1,024² | 7.3 → 7.3 | K 6 cost 10,670 and K 7 8,790 |
+| `jormungandr` | 1,375 | boss, 512² | 12.7 → 10 | A thin serpent costs few triangles for its length |
+| `goldfish` | 1,552 | player, 512² | 20 → 22 | Its double tail |
+| `scp-3000` | 1,605 | boss, 1,024² | 14.5 → 14.5 | Kept to match its tier; the map had room for about 6 |
+| `scp-3700-2` | 1,900 | boss, 1,024² | 17 → 17 | Kept to match its tier |
+| `scp-169` | 2,000 | boss, 1,024² | 18 → 18 | 8,535 |
+| `planets` | 140–1,900 | boss, 1,024² | per body → 20 or 27 | 20 on the Moon, Mars and Earth; 27 on Jupiter and Saturn, to fit the map |
+| `stars` | 316–1,867 | boss, 1,024² | per body → 24 | 6,912 for all three |
+
+- **Choosing K.** Length ÷ 80 (5,000 triangles) and length ÷ 110 (10,000) are starting points. A K costs the triangles of plates cut to its tile, so run `stretch.py` before trusting a count (Cthulhu). Thin serpents and bodies of revolution fit a smaller K; round, bulky bodies need a bigger one. On a fully tiled model the smallest stud's px is the same at any K (the big sub's stayed 16.55 from K 1.3 to 1.8): triangles set K, not the map. `estimate.py` has no K option, so edit K in the recipe (`--tile` swaps the TILE line). Explicit stamps' sizes take K too.
+- **One K per tier, or the smallest that fits?** The brief asked for the smallest K the budget allows, and the cachalot, Moby and the big sub went below its suggestion. The SCP helper kept the brief's K on thin bodies with room for much less, so their studs match their tier's (creatures that swim together carry studs of one size). Nobody has decided: ask the user.
+- **512² or 1,024²:** with macro studs the limit was always triangles. The kraken, Jormungandr, Lyngbakr and umibozu draw 5.4–8 px studs on 512², a quarter of the texture memory, and the same saving again on each MATERIALS and GLOW map. Try 512² first on any boss. The 1,024² giants with studs over 10 px (Moby, the big sub, the ancient turtle, Cthulhu, the cruise ship and every SCP but SCP-169) would probably still pass at 512² with studs half as wide; that's untried (`estimate.py --texture 512`).
+- **Bones:** the kraken has 56 (four per arm, five per hunting tentacle, ten for the face), Jormungandr 47 (28 in its spine), Cthulhu 40, the leviathan 39, Lyngbakr 30, the ancient turtle 17, and the umibozu, cachalot and Moby 15. A player shark has 31–35. Roblox publishes no bone limit ([animation](../../../../wiki/systems/animation.md), open questions), and only one or two bosses should be in view, but measure it.
+
+| Folder | Archetype | Signature | Size (studs) | Class | Triangles |
+|---|---|---|---|---|---|
+| `cachalot` | The Grumpy Bruiser | A battering-ram head 40% of its length over a narrow peg-toothed jaw | 116 long | vehicle | 4,896 |
+| `moby` | The Legend | A forest of rusted harpoons trailing ropes, a crooked jaw, a pyramid hump | 249 long | boss | 9,928 |
+| `ancient-turtle` | The Elder | A reef and a crumbling shrine on its back, sized for avatars | 141 long, 152 across | boss | 9,354 |
+| `kraken` | The Ancient Schemer | An island on its back; two hunting tentacles raised like hooks | 503 across | boss | 8,752 |
+| `jormungandr` | The World Serpent | A gold two-strand interlace down its back; it can bite its own tail | 1,375 long | boss | 6,294 |
+| `lyngbakr` | The Sleeping Island | Heather, pines, a hut and a campfire on its back | 655 long | boss | 7,869 |
+| `umibozu` | The Silent Monk | The giant ladle, and pale glowing eyes in a bald dome | 431 tall | boss | 9,158 |
+| `leviathan` | The Armoured Wrath | Rows of keeled bronze shields; fire behind its teeth | 798 long | boss | 8,702 |
+| `cthulhu` | The Dreamer Awakening | An octopus head whose face is a mass of feelers | 664 tall | boss | 9,528 |
+
+- **studkit.shark carries more than sharks.** Lyngbakr is a `Shark` on whale stations: its baleen is an upper tooth row (`bite="closed"`, thin `tip=0.5` plates in a dark colour) that shows when it yawns, and `lower=(0.05, 0.01)` leaves the lower row out. Its horizontal flukes are two `curved_fin` lobes with `hint=(0, 0, 1)` on FlukeL and FlukeR. Jormungandr and the leviathan are Shark subclasses on a long spine chain (`Serpent` in `e_mythic` and `f_mythic`): keep the base's first six joints for the jaw and throat, override `weights()` and `bones()`, and pass `belly=`. On a head of its own, `e_mythic.Face` puts Shark's eyes, lids and brows on any surface.
+- **One soft mass has no seams.** The umibozu's first head, a ball on narrower shoulders, shaded as a visor ring, and squarish sections gave it a box of a chest (the coordinator: "reads as a black robot in a helmet"). Now every station from the belly up is a little narrower than the one below, the sections are round (sq 2), the lean comes from tilted rings, and the arms are rooted deep inside and capped.
+- **Plates on curves stretch:** a leaning body lofted from level rings, the outside of a bend and a bulging dome all shear or lengthen plates past their cut. Space rings by the longest distance on the skin, turn them square to the lean, and close round ends with shrinking rings, not an n-gon cap (toolkit.md, "Known gaps"). Cthulhu still has 22% of its mantle stretched 1.4–2 times, and the leviathan's ribbed fins up to 1.6.
+- **Small parts read at boss scale when thick and flat-coloured:** barnacle clusters, hex suckers, coral, pines, hanging drops. Moby's harpoons only showed at 96 px once they went from 1.2 to about 3 studs thick. A stud tile on a 4-stud barnacle reads as noise.
+- **Faces:** eyes past about 30 studs need more than `geo.eye`'s eight sides, or they read as goggles (`e_mythic.round_eye`, `round_lid`). Lids parked behind eyes high on a long flat head poked into the open mouth: the leviathan's `lid_park` is 0.16, not 0.42. On a sloped head start brow tilts near 0; the kraken's −16° stood its brows on end. A side-eyed giant's expressions need a `base_pose` turn that shows the eye.
+- **Surfaces:** wet (0.35) and slime (0.18) mirror the studio world's horizon as white patches on big round bodies; roughness 0.5 reads as an old whale, 0.32 as glossy black. A pale strip down one side of each ink stream reads as wet gloss in any light. The leviathan's furnace glows on the gums, throat ridges and gullet, with the jaw's floor kept dark: glowing, it read as a yellow plank of a tongue.
+- **Framing.** POSE_TESTS share one camera, so move a long pose to the origin with Root `"loc"` and push it back to fit; `e_mythic.unpose` finds a moved pose's focus. Flukes seen edge-on read as a spike or a tusk: give them thickness at the root and a deep tail stock that ends blunt between them, and pose the hero mid-stroke (flukes about 30° up; for a bone pointing +Y, rx > 0 lifts its end) with the camera about 25° above and 50° off head-on, and the follow camera high behind. A flat coil reads as a swim ring: show a serpent as a long S receding on a diagonal ("SCP creatures", below). Avatar-sized things on a giant (a hut, sailors, a rowboat) are specks in a whole-body shot, so give them their own DETAILS close-up.
+
+## Merfolk (2026-10-31)
+
+Neither reviewed by the user yet. Two characters for ages 8–15, not pin-ups (the brief): the mermaid wears a fitted top of scales and the siren a dark scale bodice, from the neck to the waist. Both are `prop` (1,500 triangles, 256²) at K 1, with 31 bones: hips, spine, chest, neck, head, five tail bones and a fluke, arms and hands, three hair bones and the face. Variants are tints of the tail, fins and top, plus golden prey; the hair and skin keep their colours (more skin tones would need a second map or tint mask, an open question).
+
+| Folder | Archetype | Signature | Size (studs) | Class | Triangles |
+|---|---|---|---|---|---|
+| `mermaid` | The Playful Explorer (sunny trickster) | An iridescent checkered tail to a scalloped fan fluke, and coral-pink brick hair | 5.9, crown to fluke | prop | 1,448 |
+| `siren` | The Lure (eerie trickster) | The song: glowing chevrons down the throat and glowing ringed eyes, over a jaw that drops much too wide | 6.8, crown to barbs | prop | 1,496 |
+
+- **Tile every textured part, even at 6 studs.** Untiled, about 700 small islands with 3 px of padding each filled the 256² map, though the faces total only 20 square studs: 2 px studs. With every textured part on 0.9-stud tiles (2 variants, `ngons=True`) they're 5.5 px, with no stretch.
+- **Glossy hair** can't take a painted `glint` on tiled parts, so each strand gets one thin highlight quad in a palette part (`hair_hi`).
+- **Eyes on a budget:** `geo.eye` costs about 150 triangles an eye and `geo.eyelid` about 40, a quarter of a prop's budget for two eyes. `f_mythic.flat_eye` (about 50) and `flat_lid` (about 16) look the same in every sheet.
+- **A smile that runs too far round:** split the head loft at a mouth ring whose points rise with their angle round the head (`f_mythic.HeadLoft`), so the cranium and jaw are two lofts sharing it, and inset flat two-sided needle teeth (`flat_tooth`, 2 triangles each) in each rim, hidden until the jaw drops. Trace the lip line on the real faceted ring, not an ellipse, which runs inside the facets and vanishes.
+- **Marks on a faceted limb** follow its facets (the song chevrons): a straight quad cut under the chamfer's corner, and only its ends showed.
+- **Spines along a body** are a fin whose stations run along the body, alternating tall and short: the siren's lionfish crest. `geo.fin(section="diamond")` is a third cheaper than "slab" and right for spines.
+- **No whites:** dark sclera with a dark rim read as goggles again (the sixgill lesson), on the siren and on Cthulhu. Use a big iris (0.9 of the eye) or resting lids that cut the outline, and keep any rim thin (0.07).
+- **A tall figure in a landscape hero:** the 800 × 560 frame at 50 mm shows about 28° vertically, so 13 studs back it holds 6.5 studs of height; the siren lost her head and read as a thin line at 48 px. Stand the camera back about 1.2 × height ÷ 0.5, and give the pose shape: a diagonal lean, an S through the body in the plane the camera sees, and a limb reaching out of the outline 25–35° off the camera's axis (straight at it, a limb foreshortens to nothing).
+- **Open questions** (feedback.md): a shell top instead of scales, and how wide the siren's jaw may open for ages 8–15.
+
+## The ??? tier (2026-10-31)
+
+None reviewed by the user yet. The secret top tier is a goldfish that eats planets and then stars (the user: "The Goldfish (Tasty Blue, its so big it could eat earth)"). Tasty Blue is another game: nobody looked at its goldfish, and ours is drawn from real fancy goldfish (an oranda: a round body, a bumpy hood, a double tail). The tier is 1,575 studs (1.457 × U), and everything stays under the 2,000-stud part limit. Real ratios hold for the Moon, Mars and Earth; the gas giants are squeezed so the one tier can eat them all (Jupiter is really 11 Earths across).
+
+| Folder | Archetype | Signature | Size (studs) | Class | Triangles |
+|---|---|---|---|---|---|
+| `goldfish` | The Bottomless Appetite (foodie) | A bumpy raspberry crown (an oranda's wen), and a gape wider than Earth | 1,552 long | player | 4,842 |
+| `planets` | Food, no face | One idea a planet: the Moon's seas and craters, Mars's canyon and volcanoes, Earth's continents standing on the ocean, Jupiter's stepped bands and Red Spot, Saturn's hexagon and ring gaps | Moon 140, Mars 280, Earth 520, Saturn 900 (rings 1,900), Jupiter 1,100 | boss | 9,970 for all five |
+| `stars` | Food, no face | The Sun's corona of broad gold flames; a calm red dwarf; a blue star in thin spikes | Sun 1,560 (1,867 with flames), red dwarf 500, blue star 316 | boss | 6,912 for all three |
+
+- **The goldfish rides the shark rig** (`studkit.shark`, the same 32 bones), so the sharks' animations drive it. A terminal mouth is a tiny snout station just ahead of the mouth, with `nose=0`, `snout_lift=0` and the snout's faces in the mouth's colour. For a tiny pout over a huge gape, keep the shark's long mouth cut, with `chin=1.0` and the jaw close to the head's colour so the shut seam reads as a cheek line, and add a ring of lips split into halves on UpperJaw and Jaw, their sides weighted up to 60% to the corner bones. Moving the four corner bones out (`"loc"`) opens far past `chomp()`: GULP is 120° between the jaws with the corners 160 studs out, a mouth about 620 studs wide. Parts in the throat (a goldfish's teeth are there) copy the throat's own weights, or they float out of its floor.
+- **Studs per plate set the map, not plate size.** A tile needs about 6.4 px per stud across (0.17 pitch ÷ 0.12 stud × 4.5 px), and a plate shows plate ÷ (0.17 K) studs across. The goldfish's 84-stud plates at K 22 fit 512² on 8 tiled parts with one variant each (162 px tiles): 5.09 px.
+- **Per-part macro studs from one tile** (`g_cosmic.stud_rules`): uvpack shrinks a whole tile onto a bigger plate by its longest side, so with one 8-stud tile and each part's studs painted K × tile ÷ plate as big, five planets with plates from 16 to 80 studs share one 1,024² map and each shows studs of its own size (about 41 across the Moon, 150 across Earth, 240 across Jupiter). Keep each part's plates about one size. `stretch.py` reports them as stretched, by design.
+- **Cube spheres** (`g_cosmic.sphere`): plates on an equal-angle cube read better than a UV sphere's slivers at the poles and stay within 0.8–1.0 of one size. A height per plate, with walls where neighbours differ, makes raised continents, sunk canyons and stepped bands. Keep heights for real features: random heights everywhere (the Sun's first granules) walled nearly every edge and doubled its triangles.
+- **Several bodies in one recipe:** build each round the origin on a bone of its own, and give each an `EXPORTS` entry that drops the others' parts. Review poses `"loc"` them into a lineup, or send the rest 100,000 studs down, out of the clip range (`g_cosmic.solo`). The game uses the per-body files; the main FBX is for the renders.
+- **Food has no face:** two sunspots side by side read as eyes, so spread them unevenly. Thin, pale, even spikes read as a sea mine; broad gold flames, long and short in turn, blaze at the rim (the blue star keeps thin spikes on purpose). Continents at about 9° a plate still read as Earth at 48 px if their outlines are right, and brown cliff walls under green plates read as land. The stars are plasma: no MATERIALS, the glow mask is their surface, and `GLOW_STRENGTH` 0.6 keeps their colours.
+- **Scales, not a chessboard:** a checkerboard of lighter plates read as a chessboard on the goldfish; single lighter plates on every other ring, shifting each time, read as scales.
+- **Stations:** `body.refine` cuts each gap into ceil(gap ÷ tile) pieces, so space body stations just under the tile (0.5 apart on a 0.42 tile became 0.25 apart; 0.40 saved about 300 triangles). Put a custom station key on every station, or `Body.params_at` returns None. `Shark.gills(cover=True)` builds a straight flap in the skin's tiled part, which stretches the goldfish's tile 2.3 times; a curved, untiled cover would suit a fish.
+- **Open questions** (feedback.md): a more cosmic goldfish, the pout opening on small bites, Saturn's tilt, and whether stars sit under water (the grade turns the Sun green).
+
+## SCP creatures (2026-10-31)
+
+None reviewed by the user yet. Five bosses from SCP Wiki articles, designed from the articles' words, never from their images, which carry licences of their own (style.md, "Originality"). Each is `boss` (1,024²) at the brief's K ("Giants past XXL"). The hostile ones may menace: SCP-3000 and SCP-3700-2 have no whites, and SCP-1128's eyes are blank. The benign ones (SCP-169, SCP-3700-1) keep white sclera and one glint.
+
+| Folder | Archetype | Signature | Size (studs) | Class | Triangles |
+|---|---|---|---|---|---|
+| `scp-169` | The Sleeping Continent (sage) | Its back an island chain: a rocky, wooded peak on each of twelve plates | 2,000 long | boss | 8,535 |
+| `scp-3000` | The Forgetting Deep (hunter) | A small moray head on a titanic coiled body, its eyes ringed in a pale glow | 1,605 long (about 600 across coiled) | boss | 3,926 |
+| `scp-3700-1` | The Weary Guardian (sage) | The face on its back, crossed by old scars | 548 | boss | 8,109 |
+| `scp-3700-2` | The Storm-Bringer (villain) | Pelican-eel jaws with blue fire in the throat; a face of light scowling on each flank | 1,900 | boss | 6,700 |
+| `scp-1128` | The Unseen (dread) | A silhouette of torn shadow fins | 752 (body 620) | boss | 7,752 |
+
+**Credits** (CC BY-SA 3.0; also in each `feedback.md` and in `art/PROVENANCE.md`):
+- "SCP-169 - The Leviathan" by Unknown Author (the page's citation box and the wiki's attribution table): https://scp-wiki.wikidot.com/scp-169
+- "SCP-3000 - Anantashesha" by A Random Day, djkaktus and Joreth (the attribution table): https://scp-wiki.wikidot.com/scp-3000
+- "SCP-3700 - Tides Of War" (SCP-3700-1 and SCP-3700-2) by DrBleep: the Seas of Orcadia hub lists it under DrBleep's name, and the wiki's attribution-metadata page has no other credit for it (checked 2026-10-31): https://scp-wiki.wikidot.com/scp-3700
+- "SCP-1128 - Aquatic Horror" by MrCobalt (the citation box): https://scp-wiki.wikidot.com/scp-1128
+
+**The licence question, for the user.** Each model adapts CC BY-SA 3.0 text. An adaptation needs the credit (title, author, URL, licence) wherever the game lists its sources, and share-alike means the model itself may have to be released under CC BY-SA 3.0 too. Nothing is decided: ship them on those terms, rework them into original creatures, or leave them out. Ask the user before an SCP model goes into the game.
+
+- **Design from the words, and say what's ours.** The docstring and feedback quote what the article says. Where it says nothing (SCP-169 has no eye, face, legs or colours; SCP-1128's look is kept secret by design), the design is ours and the feedback says so. Push what wouldn't read: SCP-3700-2's torso is a ninth of its length tall, not the article's thirtieth, and SCP-3000's head is over half the body's height, where the article's is a quarter of its width.
+- **Size:** SCP-169 is at the 2,000-stud cap, so anything ahead of the head pushed it over, and its antennae trail back. SCP-3000 is 1,605 straight but usually seen coiled, about 600 across.
+- **Lofts along X:** `body` and `studkit.shark` loft along Y only, so SCP-3700-1's crescent, whose horns sweep back, is a `geo.loft` along X with rings square to its curved centreline and points spaced by arc length: its stretch fell from 1.8 to 1.12 times.
+- **Flat colour where tiles stretch:** `geo.limb` segments are long quads that stretched tiles 4 times, so limbs and legs are palette parts, as on the giant crab. SCP-1128's fins are flat colour too: they're its shadow.
+- **Markings on curved skin** (`h_scp`): a flat strip sank under a convex dome between its corners. `decal` drops a fan onto a height function, `ribbon` lays a ladder of quads every few studs for scars, `decal_on` takes any surface's point and normal, and `HeightField` looks heights up in a loft's own quads.
+- **Islands:** crags with green lower slopes under rocky peaks read as islands, plain cones as spires and flat tops as towers. Trees at true size (18–28 studs) and one stand-in on a hill sell the scale in a close-up.
+- **A segmented back in one loft:** three extra stations per joint (full, shrunk, shrunk, nearly full) make a dark rim step and a band of flesh between the plates, and each plate rides its own bone.
+- **Eyes on a dome** sit in it, front flush, with the dome big enough to hide the parked lids (about 1.05 × the eye's size inside).
+- **Moray spots:** whole-plate blotches read as pixel camouflage; dark stud fields read as speckles.
+- **Torn fins:** `curved_fin` with a wide `tip_chord` and every other station's trailing edge pulled in 35–75% (`h_scp.ragged`) reads as tattered cloth; narrow tips read as quills.
+- **Pelican-eel jaws:** an upper-jaw loft with its palate underneath, and a lower-jaw loft whose pouch sags far below the mouth line; the gape swings Jaw down and Head up a third as much.
+- **Serpent heroes:** SCP-3000's flat coil read as "an inflatable swim ring with a snake head on it" (the coordinator's review). A long S receding on a diagonal reads as a colossal eel. Drive it by heading (yaw = the change in a bounded sine heading): turning each spine bone by a sine added the turns up and swung the body round.
+- **A face on a carapace reads one way up.** SCP-3700-1's reads to whoever meets it head-on, and upside down from the follow camera (an open question); lifting the front to present it shows the belly instead.
+- Glossy dark parts read white in the studio world (a black eye, the Y-909 film): keep dark parts at roughness 0.3 or more. A recipe with its own head copies `finish()`'s resting gape, and its sign is easy to flip.
+
+## New creatures (2026-10-31)
+
+None reviewed by the user yet. Sea life and creatures seen by the dozen. The volt-jelly, lionfish and shark brute take roles from the Roblox game Deepwoken (an electric jellyfish, a lionfish that fires a beam, a bipedal shark monster). Nobody looked at Deepwoken's creatures, and the designs and names are ours (style.md, "Originality"): the brute is Gnasher, with no pale skin and no coral spikes.
+
+| Folder | Archetype | Signature | Size (studs) | Class | Triangles |
+|---|---|---|---|---|---|
+| `seagull` | The Chip Thief (trickster) | A chunky yellow bill with a red spot, on a big white head | 2.5 long, 5.3 across the wings | npc (allowed 800) | 776 |
+| `sea-turtle` | The Chill Drifter (chill) | A high dome of raised scutes; long front flippers | 6.5 long (shell 5), 7.4 across | prop | 1,498 |
+| `volt-jelly` | The Live Wire | Lightning: zig-zag veins, bolt tentacles and coiled phone-wire arms | Bell 5.3, 15.9 tall | prop | 1,480 |
+| `electric-eel` | The Short Fuse | Glowing yellow charge bands down each flank | 8.3 | npc | 570 |
+| `stingray` | The Gentle Glider | The smile underneath, its nostrils as eyes | Disc 6, 12 with the tail | npc | 570 |
+| `lionfish` | The Diva | A mohawk crest of banded spines; a hot-pink beam charging between its lips | 9.2 long, 8 tall | prop | 1,472 |
+| `shark-brute` | The Bully (Gnasher) | A massive shark head on a hunched gorilla's body, a torn dorsal like a battle flag | 13 tall | vehicle | 2,093 |
+
+- **Class, tiles and K:** NPCs for what crowds a screen (the gull at a raised 800 triangles), props for what's seen by the dozen, vehicle for the mini-boss, aimed under 3,000. K is 1. All have MATERIALS and tints with a metal golden version, and all but the brute ship a `_rigid` copy. The gull is untiled. The turtle tiles only its scutes (1.2 studs, 2 variants), so the small scales on its head and flippers keep their islands and outlines; the rest tile at 1.0–1.5 studs in 3 variants. The ray's underside round its face stays untiled for its gill stamps, and the brute's big fins are an untiled part of their own (tiled with `ngons=True`, a 13-gon took one tile and stretched its studs 2.7 times).
+- **Faces on an NPC budget:** `i_creatures.plate_eye` (36–76 triangles an eye, against `geo.eye`'s 96–108) and `rest_lid` fit faces with lids into 600; `sea_life.resting_lid` is 20 triangles to the Shark's 42. A resting lid in the gull's orbital-ring colour reads on a white head without a lash.
+- **An NPC rests in its commonest state,** since the `_rigid` copy is its rest pose: the gull rests folded, floating, and its flying poses unfold the wings through rotations worked out from target frames (`sea_life.turn`, `moved`). A slab fin's underside gets its own colour if the faces whose normal points down are recoloured before the part moves (the pale underwing).
+- **Snouts seen head-on:** a loft tapering to a dark point read as a nozzle, and a dome with two dark nostrils on a tan disc as a pig. The turtle's reads with a round front, a horn band only along the jaws' edges, the mouth line carried round the front with a hook in the middle, and tiny nostrils on the skin above (after the coordinator's review). A FACE, FRONT close-up catches it.
+- **Raised plates on a curve** (the scutes): a fan of facets from each plate's middle, its corners on the surface plus a raise, walls into the surface and no bottom. Long edges need a point every 0.6 studs or their chords dip under the dome; a flat plate across a strongly curved region sank and hid. On untiled parts, SHADE contact 0.35 outlines every plate dark for free (the turtle's scales), but SHADE is global.
+- **Flush on facets:** compute points on the flat facets, not on the round surface they're cut from (`on_bell` in the volt-jelly's recipe); a zig-zag between ring corners and chord midpoints keeps each stroke inside one facet. Lightning is long leaning strokes with short jogs back (`i_creatures.zigzag`), not a wave, and concave outlines (a bolt, a zig-zag grin, a serrated barb) need `i_creatures.plate`, whose walls are wound from the outline.
+- **Split heads at the mouth** (eel, brute): an upper-head loft whose bottom is the palate and a jaw loft whose top is its floor. A dark band on both lips' edges reads as the mouth line from the side; either alone hid under the overhang.
+- **Free glow:** the eel's dashes are body plates alternating between the glowing band and the skin, stepped ring by ring so they slant.
+- **Keep apart from the neighbours:** the volt-jelly is a tall 12-sided bulb, not the jellyfish's low 1.5-stud pastel dome.
+- **Roughness:** big flat facets glared white at slime 0.18, then 0.32, then wet 0.35 in the studio world; about 0.42 keeps a sheen.
+- **Stretch:** two-ring fans, crest webs under a tile high and a tile of 1.15 instead of 1.0 took the lionfish from 1.85 to 1.08 times.
+- **The brute** has R15 bone names (LowerTorso, UpperTorso, …, Root at the hips), so Roblox's tools understand it. A stand-in beside it comes up to its chest; keep it clear of the silhouette, since it shows in readability.png.
+- **Traps:** coloured stud fields (the turtle's mottling, the ray's freckles) vanish in tinted variants, and variants.png uses the hero pose, so the ray's from-below hero shows mostly its untinted belly (toolkit.md, "Known gaps"). `body.ring_edge` gives k = −1 for top and bottom faces, so test `kind` first.
+- **Open questions** (feedback.md): the eel's bands compete with its tiny eyes at 48 px, and the sizes of the volt-jelly (16 studs against 25-stud M sharks) and the 13-stud brute.
