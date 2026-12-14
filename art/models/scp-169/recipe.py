@@ -540,3 +540,12 @@ DETAILS = [
     dict(label="UNDERSIDE", pose={"Root": (0, 0, 30)}, focus=(0, 0, -200), camera=dict(distance=2400.0,
                                                                                          height=-1200.0)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'whale',
+ 'skull_end': 0.2,
+ 'jaw_width': 0.5,
+ 'flesh': 'dark_hide',
+ 'palette': {'bone': (216, 210, 190), 'bone_dark': (158, 152, 132)}}

@@ -1,0 +1,27 @@
+{
+  "name": "TagBench",
+  "tree": {
+    "$className": "DataModel",
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "PlayerModule": { "$path": "../../src/stubs/PlayerModule.luau" },
+        "PlayerScriptsLoader": { "$path": "../../src/stubs/PlayerScriptsLoader.client.luau" }
+      }
+    },
+    "Players": { "$properties": { "CharacterAutoLoads": false } },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false },
+      "Ground": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Locked": true,
+          "Size": [2048, 4, 2048],
+          "Position": [0, -40, 0],
+          "Color": [0.16, 0.22, 0.28],
+          "Material": "SmoothPlastic"
+        }
+      }
+    }
+  }
+}

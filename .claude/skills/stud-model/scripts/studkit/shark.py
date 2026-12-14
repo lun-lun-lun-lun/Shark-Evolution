@@ -21,6 +21,8 @@ from . import body, geo
 from . import weights as W
 
 SPINE = ["Head", "Chest", "Spine1", "Spine2", "Spine3", "Spine4", "Tail"]
+SPINE_BLEND = 0.22  # the body weights' blend either side of each spine joint, in drawn studs (Shark(spine_blend=))
+SMOOTH_BLEND = 0.45  # spine_blend="smooth": each joint behind the neck blends over this share of its shorter bone
 TAIL_BONES = ("Spine1", "Spine2", "Spine3", "Spine4", "Tail")
 UP = (0.0, 0.0, 1.0)
 FWD = (0.0, -1.0, 0.0)
@@ -103,18 +105,22 @@ def sculpt(stations, bumps):
     y, fading out over `reach` either side. A raised top over the head is a
     heavy brow or forehead, behind it a hump or hunch; a lowered bottom under
     the head is a heavy jaw, further back a pot belly. A negative amount
-    slims it instead."""
+    slims it instead. "width" widens the half width the same way (2026-11-24):
+    shoulders and jaw muscles seen from above, or, negative, a wasp waist and
+    a thin tail stock."""
     out = []
     for st in stations:
-        top, bottom = st["zc"] + st["h"], st["zc"] - st["h"]
+        top, bottom, w = st["zc"] + st["h"], st["zc"] - st["h"], st["w"]
         for edge, y, reach, amount in bumps:
             t = max(0.0, 1.0 - abs(st["y"] - y) / reach)
             push = amount * t * t * (3.0 - 2.0 * t)  # smooth
             if edge == "top":
                 top += push
+            elif edge == "width":
+                w = max(0.02, w + push)
             else:
                 bottom -= push
-        out.append(dict(st, h=(top - bottom) * 0.5, zc=(top + bottom) * 0.5))
+        out.append(dict(st, w=w, h=(top - bottom) * 0.5, zc=(top + bottom) * 0.5))
     return out
 
 
@@ -205,6 +211,41 @@ def curved_fin(root_le, root_te, tip, n=5, bow=0.0, hollow=0.0, tip_chord=0.06, 
                              te=geo.add(_bezier(root_te, c_te, tip_te, t), shift),
                              t=thick[0] + (thick[1] - thick[0]) * t))
     return stations
+
+
+def torn(stations, notches):
+    """A fin with bites out of its trailing edge (user, 2026-11-24, on why the
+    sharks read alike: ragged fins are one of the things that make a design a
+    character). notches: (s, depth, width) each, a notch at span s whose point
+    is cut in toward the leading edge by `depth` of the chord there, `width`
+    of the span wide. Stations are added at each notch and either side of it;
+    the fin keeps its outline between them."""
+    def at(s):
+        for a, b in zip(stations, stations[1:]):
+            if s <= b["s"] + 1e-9:
+                t = max(0.0, min(1.0, (s - a["s"]) / max(1e-9, b["s"] - a["s"])))
+                return dict(s=s, le=geo.lerp(a["le"], b["le"], t), te=geo.lerp(a["te"], b["te"], t),
+                            t=a["t"] + (b["t"] - a["t"]) * t)
+        return dict(stations[-1], s=s)
+
+    out = {round(st["s"], 5): dict(st) for st in stations}
+    lo, hi = stations[0]["s"], stations[-1]["s"]
+    for s, depth, width in notches:
+        for q, d in ((s - 0.5 * width, 0.0), (s, depth), (s + 0.5 * width, 0.0)):
+            q = max(lo, min(hi, q))
+            st = at(q)
+            if d:
+                st["te"] = geo.lerp(st["te"], st["le"], d)
+            key = round(q, 5)
+            if d or key not in out:
+                out[key] = st
+    # a station that falls inside a notch would bridge it: drop those
+    keep = []
+    for key in sorted(out):
+        inside = any(abs(key - s) < 0.5 * width - 1e-6 and abs(key - s) > 1e-6 for s, _d, width in notches)
+        if not inside:
+            keep.append(out[key])
+    return keep
 
 
 def fin_bone(name, stations, parent, span=(0.0, 1.0)):
@@ -612,8 +653,27 @@ def corner_mix(w, p, corner, reach, tie=0.5):
 # leaves that share of the row's ends bare, at the corners, as gap does its
 # front: the last upper tooth at the far corner of some small sharks' big
 # bites stood out past the stretched cheek.
+#
+# Solid teeth (user, 2026-11-24: "the teeth and jaw are a bit lacking for a lot
+# of sharks"). The wedge is a flat plate: side-on it is a sliver, and at the
+# sides of a big bite the rows shrank to bristles. form picks the solid:
+# "wedge", the plate, as before; "blade", a pyramid on a diamond base, ridged
+# down its front and back so it has a root with thickness and two facets that
+# catch the light (4 triangles to the wedge with 8); "dagger", a slender fang in
+# two lengths that curves in toward the throat by `bend` of its height (9
+# triangles). thick is a solid tooth depth front to back as a share of its
+# width, where that is more than depth. profile is the row size curve:
+# (place, size) points from the front of the mouth (0) to its corner (1), the
+# size multiplying each tooth height and width there, since the biggest teeth
+# of a real jaw stand a little way round from its front and its last ones are
+# small. A showing tooth is never taller than the resting slot where it stands,
+# so big teeth want a mouth built for them: a deep jaw under the front of the
+# mouth (the slot takes at most half the jaw's depth), lips parted nearly to
+# the corner (Shark(slot_close=)), and a corner set well back.
 TOOTH_STYLE = dict(rake=0.0, crooked=0.0, cusps=1, cusp_heights=None, fangs=0, fang_scale=1.4, tip=0.0,
-                   tip_front=None, gap=0.0, depth=0.05, hook=0.0, square=False, stand=1.0, end=0.0)
+                   tip_front=None, gap=0.0, depth=0.05, hook=0.0, square=False, stand=1.0, end=0.0,
+                   form="wedge", thick=0.0, bend=0.25, profile=None)
+FORMS = ("wedge", "blade", "dagger")
 
 # How a closed mouth shows its teeth: both rows meshing in its resting slot
 # ("grin"); the same with the slot set lower, the upper row long and the lower
@@ -651,23 +711,102 @@ def _rotate(v, k, angle):
     return geo.add(geo.add(geo.mul(v, c), geo.mul(geo.cross(k, v), s)), geo.mul(k, geo.dot(k, v) * (1.0 - c)))
 
 
+def _tooth_depth(style, width):
+    """How far a tooth stands out from its root line and how far in behind it,
+    (front, back): the plate's (half its `depth` out, 0.35 of it in), and on a
+    solid form with `thick` the same front with the rest of thick * width
+    behind it. The thickness goes in toward the mouth: out toward the lip it
+    pushed the whole tooth up behind the gum (teeth(clear=))."""
+    front = style["depth"] * 0.5
+    back = style["depth"] * 0.35
+    if style.get("form", "wedge") != "wedge" and style.get("thick"):
+        back = max(back, style["thick"] * width - front)
+    return front, back
+
+
+def _profile(style, c):
+    """A row size at c (0 at the front of the mouth, 1 at its corner), from
+    the style `profile` points; 1 without one."""
+    pts = style.get("profile")
+    if not pts:
+        return 1.0
+    if c <= pts[0][0]:
+        return pts[0][1]
+    for (c1, k1), (c2, k2) in zip(pts, pts[1:]):
+        if c1 <= c <= c2:
+            return k1 + (k2 - k1) * (c - c1) / max(1e-9, c2 - c1)
+    return pts[-1][1]
+
+
+def solid_tooth(mb, root, along, down, out, width, height, depth, weights, form="blade", bend=0.25,
+                parts=("tooth", "tooth_side")):  # depth: (out from the root line, in behind it)
+    """A tooth with thickness at its root (TOOTH_STYLE `form`). "blade": a
+    pyramid on a diamond base `width` along the lip and `depth` across it,
+    ridged down its front and its back, the two front facets in parts[0] and
+    the back ones in parts[1]. "dagger": a slender fang of triangular section
+    in two lengths, its front a ridge, curving in (against `out`) by `bend` of
+    its height. Neither has a base: it is rooted in the gum."""
+    a, d, o = geo.norm(along), geo.norm(down), geo.norm(out)
+    w = weights if callable(weights) else (lambda q: weights)
+    left = geo.sub(root, geo.mul(a, width * 0.5))
+    right = geo.add(root, geo.mul(a, width * 0.5))
+    front = geo.add(root, geo.mul(o, depth[0]))
+    inside = geo.sub(geo.add(root, geo.mul(d, height / 3.0)), geo.mul(o, 0.3 * (depth[1] - depth[0])))
+    if form == "dagger":
+        mid_c = geo.sub(geo.add(root, geo.mul(d, height * 0.55)), geo.mul(o, bend * height * 0.3))
+        tip = geo.sub(geo.add(root, geo.mul(d, height)), geo.mul(o, bend * height))
+        k = 0.58
+        ring0 = [geo.sub(left, geo.mul(o, depth[1])), front, geo.sub(right, geo.mul(o, depth[1]))]
+        ring1 = [geo.add(mid_c, geo.mul(geo.sub(q, root), k)) for q in ring0]
+        i0 = [mb.vert(q, w(q)) for q in ring0]
+        i1 = [mb.vert(q, w(q)) for q in ring1]
+        it = mb.vert(tip, w(tip))
+        inside2 = geo.lerp(mid_c, tip, 0.3)
+        for j in range(3):
+            n = (j + 1) % 3
+            part = parts[0] if j < 2 else parts[1]  # the two front facets, then the flat back
+            mb.face([i0[j], i0[n], i1[n], i1[j]], part, inside=inside, prism="tooth")
+            mb.face([i1[j], i1[n], it], part, inside=inside2, prism="tooth")
+        return
+    back = geo.sub(root, geo.mul(o, depth[1]))
+    tip = geo.add(root, geo.mul(d, height))
+    il, ifr, ir, ib, it = (mb.vert(q, w(q)) for q in (left, front, right, back, tip))
+    mb.face([il, ifr, it], parts[0], inside=inside, prism="tooth")
+    mb.face([ifr, ir, it], parts[1], inside=inside, prism="tooth")
+    mb.face([ir, ib, it], parts[1], inside=inside, prism="tooth")
+    mb.face([ib, il, it], parts[1], inside=inside, prism="tooth")
+
+
 def _tooth(mb, root, along, down, out, width, height, style, weights, tip):
     cusps = style["cusps"]
+    form = style.get("form", "wedge")
+    if form not in FORMS:
+        raise ValueError("a tooth form must be one of %s" % ", ".join(FORMS))
+    depth = _tooth_depth(style, width)
+
+    def one(c, w, h):
+        if form == "wedge" or tip > 0:  # a squared end (crushers, pegs) is the plate
+            geo.tooth(mb, c, along, down, out, w, h, style["depth"], weights, tip=tip)
+        else:
+            solid_tooth(mb, c, along, down, out, w, h, depth, weights, form=form, bend=style.get("bend", 0.25))
+
     if cusps <= 1:
-        geo.tooth(mb, root, along, down, out, width, height, style["depth"], weights, tip=tip)
+        one(root, width, height)
         return
     hs = style["cusp_heights"] or [1.0 if k == cusps // 2 else 0.62 for k in range(cusps)]
     w = width / cusps
     for k in range(cusps):
         c = geo.add(root, geo.mul(along, (k - (cusps - 1) / 2.0) * w))
-        geo.tooth(mb, c, along, down, out, w * 0.98, height * hs[k], style["depth"], weights, tip=tip)
+        one(c, w * 0.98, height * hs[k])
 
 
 def _tooth_points(root, along, down, out, width, height, style, tip):
-    """Where _tooth puts a tooth's corners, cusp by cusp, each on its front and
-    back face: (its base's ends, its tips)."""
+    """Where _tooth puts a tooth corners, cusp by cusp, each on its front and
+    back face: (its base ends, its tips). A solid form has the plate of its
+    depth, which holds it."""
     cusps = style["cusps"]
-    faces = (style["depth"] * 0.5, -style["depth"] * 0.35)
+    depth = _tooth_depth(style, width)
+    faces = (depth[0], -depth[1])
     if cusps <= 1:
         spots = [(root, width, height)]
     else:
@@ -846,7 +985,7 @@ def teeth(mb, top, jaw, head_x, jaw_x_at, upper=(0.13, 0.18), lower=(0.13, 0.20)
             i, t, pt, tan, o, pj = lip_at(s)
             side = abs(o[0]) > 0.7
             big = k in fang
-            f = size(s) * scale * (style["fang_scale"] if big else 1.0)
+            f = size(s) * scale * (style["fang_scale"] if big else 1.0) * _profile(style, cs[k])
             w, h = min(wh[0] * f, pitch * size(s) * (1.3 if big else 0.95)), wh[1] * f
             if style["crooked"]:
                 h *= rng.uniform(0.85, 1.15)
@@ -1413,6 +1552,17 @@ class Shark:
               when positive. brow_tilt turns it before it's laid on the head,
               so a head sloping under the brow flattens that tilt away;
               brow_turn reads against the eye as given
+    slot_close: the share of the mouth's length, back from its corner, over
+              which the resting slot of a grin or an overbite closes (0.4):
+              less keeps the lips parted on the teeth nearly to the corner, a
+              long grin
+    spine_blend: how far the body's weights blend across each spine joint
+              (SPINE_BLEND): None keeps every joint at 0.22 studs either side;
+              "smooth" blends each joint behind the neck over SMOOTH_BLEND of
+              the shorter bone beside it, so the swimming body (the swim viewer,
+              wiki animation.md) bends in a curve instead of at elbows. The
+              neck keeps 0.22, so the face and jaws keep their weights. A
+              number or a list (one per joint) sets the half-widths directly.
     """
 
     def __init__(self, stations, mouth, corner, eye, joints, tail_end, half_fn=None,
@@ -1424,7 +1574,8 @@ class Shark:
                  rest_smile=(0.0, 0.0), nose=0.8, snout_lift=1.0, lip=None, front_round=0.45, belly=1.0,
                  eye_aspect=1.0, eye_round=0.42, eye_slant=0.0, sparkle=1, eye_rim=0.0, iris_ring=0.0,
                  brow_curve=0.0, brow_end=0.0, brow_taper=1.0, brow_tufts=0, brow_cock_side="L", brow_turn=0.0,
-                 deep_mouth=None, lid_shift=(0.0, 0.0, 0.0)):
+                 deep_mouth=None, lid_shift=(0.0, 0.0, 0.0), spine_blend=None, slot_close=0.4):
+        self.slot_close = slot_close  # the share of the mouth, back from its corner, the resting slot closes over
         self.brow_cock_side = brow_cock_side
         self.brow_turn = brow_turn
         self.eye_aspect = eye_aspect
@@ -1470,6 +1621,7 @@ class Shark:
         self.eye_y, self.eye_z, self.eye_size = eye
         self.joints = joints
         self.tail_end = tail_end
+        self.spine_blend = spine_blend
         self.eye_turn = eye_turn
         self.iris = iris
         self.brow_half = brow_half
@@ -1514,6 +1666,20 @@ class Shark:
 
     # ------------------------------------------------------------ queries
 
+    @property
+    def spine_blends(self):
+        """The blend half-width at each spine joint, as spine_blend sets them."""
+        sb = self.spine_blend
+        if sb is None:
+            return SPINE_BLEND
+        if sb == "smooth":
+            front = min(st["y"] for st in self.stations)
+            ends = [front] + list(self.joints) + [self.tail_end]
+            lens = [b - a for a, b in zip(ends, ends[1:])]  # Head, Chest, Spine1-4, Tail along Y
+            return [SPINE_BLEND] + [max(SPINE_BLEND, SMOOTH_BLEND * min(lens[i], lens[i + 1]))
+                                    for i in range(1, len(self.joints))]
+        return sb
+
     def at(self, x, y, z):
         """A drawn point at the built size, for focus points and camera targets."""
         return (x * self.scale, y * self.scale, z * self.scale)
@@ -1524,7 +1690,7 @@ class Shark:
     def weights(self, p, *_):
         """The body's weights: the spine chain, the head's share split onto the
         jaws (jaw_mix), then the mouth corners."""
-        return self.corner_mix(self.jaw_mix(W.chain(p[1], SPINE, self.joints, blend=0.22), p), p)
+        return self.corner_mix(self.jaw_mix(W.chain(p[1], SPINE, self.joints, blend=self.spine_blends), p), p)
 
     # How the head opens. The jaws pivot behind the mouth's corner, the upper
     # jaw's up in the head and the lower jaw's down in the throat, and the
@@ -1652,7 +1818,7 @@ class Shark:
         drops at most half its depth; each takes what the other can't."""
         if not self.slot0:
             return 0.0, 0.0
-        t = max(0.0, min(1.0, (self.corner - y) / (0.4 * (self.corner - self.front))))
+        t = max(0.0, min(1.0, (self.corner - y) / (self.slot_close * (self.corner - self.front))))
         s = self.slot0 * t * t * (3.0 - 2.0 * t)
         zm = self.mouth_z(y)
         p = self.body.params_at(y)
@@ -1923,8 +2089,8 @@ class Shark:
             if p[1] <= self.corner + 1e-6:
                 return self.corner_mix({"Jaw": 1.0}, p)
             t = 1.0 - W.smoothstep((p[1] - self.corner) / (self.hinges[1][0] - self.corner))
-            return self.corner_mix(W.mix((W.chain(p[1], SPINE, self.joints, blend=0.22), 1.0 - t), ({"Jaw": 1.0}, t)),
-                                   p)
+            w = W.chain(p[1], SPINE, self.joints, blend=self.spine_blends)
+            return self.corner_mix(W.mix((w, 1.0 - t), ({"Jaw": 1.0}, t)), p)
 
         rows = geo.loft(mb, rings, weights, name, caps=(r <= 0, True), name="jaw")
         if r > 0:
@@ -1975,7 +2141,7 @@ class Shark:
         st = self.body.params_at(self.corner)
 
         def weights(p, share, floor):  # the floor follows the jaw by its share, the roof the upper jaw
-            w = W.chain(p[1], SPINE, self.joints, blend=0.22)
+            w = W.chain(p[1], SPINE, self.joints, blend=self.spine_blends)
             roof = self.jaw_mix(w, p, split=False)
             return self.corner_mix(W.mix((roof, 1.0 - floor), (w, floor * (1.0 - share)), ({"Jaw": 1.0}, floor * share)),
                                    p)
@@ -2259,7 +2425,7 @@ class Shark:
                 z = (z + (ez - z) * round_) * scale
                 p = (x, y, c[2] + z)
                 w0 = W.mix((wa, 1.0 - u), (wb, u))
-                w = W.mix((w0, 1.0 - still), (W.chain(y, SPINE, self.joints, blend=0.22), still))
+                w = W.mix((w0, 1.0 - still), (W.chain(y, SPINE, self.joints, blend=self.spine_blends), still))
                 ids.append(mb.vert(p, w))
             if k == 0:
                 stitch(mb, prev, prev_t, ids, tj, part)
@@ -2678,6 +2844,18 @@ class Shark:
                               lean, s, self.weights(p), slit)
                 if flap:
                     gill_flap(mb, p, n, size, width, lean, s, flap, self.weights(p), self.skin_part(y, zz))
+
+    def scars(self, mb, marks, side=1, width=0.035, part="scar"):
+        """Scars on one side (user, 2026-11-24: each shark more its own): each
+        of `marks`, (y, z, length, lean), a thin plate on the skin in palette
+        part `part`, as a built gill slit is (gill_slit), `length` long and
+        leaning `lean` degrees back from upright. Two or three side by side
+        read as a rake of claws or teeth; one long one as a cut. Keep them
+        pale on a dark shark and dark on a pale one, and off skin tones."""
+        for y, z, length, lean in marks:
+            pt, n = self.body.surface_frame(y, z, side=side)
+            gill_slit(mb, lambda yy, zz: self.body.surface_frame(yy, zz, side=side), pt, n, length, width, lean,
+                      side, self.weights(pt), part)
 
     def skin_part(self, y, z):
         """The part the body's own skin takes at (y, z) on its side, from the

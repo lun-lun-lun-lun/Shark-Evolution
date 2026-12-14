@@ -25,6 +25,17 @@ Following reports/Shark character design appeal.md (the juvenile band):
 - Mouth (v10): a deep mouth with realistic gums, the Jaws look: thick pink
   gums carrying the triangles, two spare rows folded behind each, a trough of
   a lower jaw, fleshy corners and a ridged throat into black.
+- v16 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): a heavy jaw, deep under the
+  front of the mouth, so the resting slot has room for big teeth; the mouth
+  runs back under the eye and its lips stay parted nearly to the corner, a
+  long grin; 29 solid triangles (blades, thick at the root), the biggest a
+  little way round from the front; the chest humped higher and wider over a
+  thinner tail stock; a taller dorsal with two notches out of its trailing
+  edge (real great whites are told apart by theirs); a bigger crescent; and
+  old scars, a rake of three on the left cheek and a cut on the right flank.
 
 Size (proposed): 36.1 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
@@ -34,7 +45,7 @@ import random
 
 from studkit import geo
 from studkit import weights as W
-from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, station
+from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, station, torn
 
 NAME = "great-white"
 OBJECT_NAME = "GreatWhite"
@@ -43,7 +54,8 @@ PERSONALITY = ("The Curious Champion (leader): a fierce, focused stare under a f
                " up with one glint, and a wide grin of big interlocking triangles")
 TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
-SEED = 109
+SEED = 1109  # new stud patches: its old map was flagged (the user, 2026-11-06: "fix the flagged sharks and remaining risks"; AGENTS.md, "Uploading to Roblox")
+FIXED_SEED = 109  # what its shape and chunks keep, so the mesh and SectionData stay as they were
 SCALE = 4.502893  # L: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
 TILE = 2.25  # shared stud tile size in built studs: bigger plates on a bigger shark, for fewer triangles
 
@@ -70,13 +82,14 @@ PALETTE = {
     "brow": (60, 68, 82),
     "lid": (118, 130, 146),
     "lash": (44, 50, 62),
+    "scar": (206, 214, 224),     # old scars, pale on the slate: a champion has been in fights
     "gum": (222, 110, 124),      # thick, wet, flesh-pink gums: the Jaws look (realistic gums)
     "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow", "lid",
-                 "lash", "mouth", "tongue", "gum", "gill_slit", "gullet"]
+                 "lash", "mouth", "tongue", "gum", "gill_slit", "gullet", "scar"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "white", "jaw", "fin", "fin_tip", "keel"],
-                  variants=3, seed=SEED, ngons=True)
+                  variants=2, seed=SEED, ngons=True)
 
 _FIELD = dict(size=0.12, gap=0.05, fill=(0.5, 1.0), drop=0.12)
 _FIN_FIELD = dict(_FIELD, size=0.11)
@@ -99,15 +112,16 @@ STAMPS = {
 # (y, half width, top, bottom), at the drawing's scale: a thick conical snout
 # and a robust, deep middle.
 _REAL = [
-    station(-3.95, 0.10, 0.08, -0.08),  # snout tip
-    station(-3.78, 0.30, 0.24, -0.20),
-    station(-3.55, 0.50, 0.42, -0.34),
-    station(-3.28, 0.68, 0.58, -0.46),  # front of the mouth
-    station(-2.98, 0.82, 0.72, -0.58),
-    station(-2.66, 0.94, 0.84, -0.68),
-    station(-2.34, 1.02, 0.94, -0.76),  # mouth corner
-    station(-2.00, 1.08, 1.02, -0.82),
-    station(-1.40, 1.14, 1.12, -0.88),
+    station(-3.95, 0.10, 0.09, -0.07),  # snout tip
+    station(-3.78, 0.30, 0.25, -0.20),
+    station(-3.55, 0.50, 0.42, -0.36),
+    station(-3.28, 0.70, 0.58, -0.60),  # front of the mouth: a deep, heavy chin under it
+    station(-2.98, 0.86, 0.72, -0.72),
+    station(-2.66, 0.98, 0.84, -0.80),
+    station(-2.40, 1.05, 0.93, -0.85),
+    station(-2.14, 1.09, 1.00, -0.88),  # mouth corner, well back under the eye
+    station(-1.90, 1.11, 1.05, -0.89),
+    station(-1.40, 1.14, 1.12, -0.90),
     station(-0.75, 1.14, 1.14, -0.88),  # the deep, robust middle
     station(-0.10, 1.04, 1.06, -0.80),
     station(0.55, 0.86, 0.90, -0.66),
@@ -122,10 +136,11 @@ _REAL = [
 # The champion's build, pushed past the real shark (style.md, "Silhouettes"):
 # the back arched high over a deep chest, a narrow waist, and the tail stock
 # sweeping up into the crescent. The head is left as it was.
-RISE = curve([(-1.6, 0.0), (-0.6, 0.06), (0.8, 0.0), (2.0, 0.06), (2.96, 0.20)])
-STATIONS = bend(sculpt(_REAL, [("top", -0.9, 1.6, 0.30), ("bottom", -1.0, 1.4, 0.22),
-                               ("top", 1.2, 1.0, -0.12), ("bottom", 1.0, 1.0, -0.10)]), RISE)
-MOUTH = [(-3.28, -0.22), (-2.98, -0.31), (-2.66, -0.36), (-2.34, -0.29), (-2.18, -0.23)]
+RISE = curve([(-1.6, 0.0), (-0.6, 0.08), (0.8, 0.0), (2.0, 0.08), (2.96, 0.26)])
+STATIONS = bend(sculpt(_REAL, [("top", -0.9, 1.5, 0.42), ("bottom", -0.9, 1.4, 0.20), ("width", -0.9, 1.6, 0.10),
+                               ("top", 1.3, 1.0, -0.16), ("bottom", 1.1, 1.0, -0.12), ("width", 1.4, 1.2, -0.06)]),
+                RISE)
+MOUTH = [(-3.28, -0.26), (-2.98, -0.38), (-2.66, -0.44), (-2.40, -0.40), (-2.14, -0.26), (-1.98, -0.18)]
 # A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
 # 2026-10-31: "I want the mouths and interior on creatures to be more accurate
 # to the specific animal and menacing"): the lower jaw a trough under thick,
@@ -151,11 +166,12 @@ DEEP = dict(gums="realistic", side_walls="gullet",
 # eyes tipped up at the back under a heavy, focused upper lid; smaller pupils with
 # one hard glint in the famous dark eye; thick, low brows set in a firm V with a
 # flick at the back.
-SHARK = Shark(STATIONS, MOUTH, corner=-2.34, eye=(-2.86, 0.22, 0.20), joints=[-2.00, -0.60, 0.40, 1.15, 1.75, 2.30],
+SHARK = Shark(STATIONS, MOUTH, corner=-2.14, eye=(-2.86, 0.22, 0.20), joints=[-2.00, -0.60, 0.40, 1.15, 1.75, 2.30],
               tail_end=2.82, brow_half=(0.24, 0.062, 0.065), brow_lift=0.03, brow_tilt=-12.0, scale=SCALE, tile=TILE,
               pupil=0.34, gaze=(0.5, 0.0), lid_rest=(0.30, 0.0), lid_tilt=(14.0, 0.0), chin=0.95, palate_lip="gum",
               gape=75, eye_aspect=1.2, eye_round=0.30, eye_slant=8.0, sparkle=1, iris_ring=0.80, brow_end=0.12,
-              brow_taper=0.75, deep_mouth=DEEP)
+              brow_taper=0.75, deep_mouth=DEEP, slot_close=0.2, hinge=(0.55, 0.5, 0.5),
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.05
@@ -171,7 +187,7 @@ def part(kind, k, y, i, j):
     # tooth fills one gap between drawn stations, as it did before the scale-up
     # (2026-10-31), so the extra stations the tiles cut in keep it as wide.
     gap = bisect.bisect_right(DRAWN_YS, y) - 1
-    tooth = -2.6 < y < 2.2 and random.Random(SEED * 31 + gap).random() < 0.45
+    tooth = -2.6 < y < 2.2 and random.Random(FIXED_SEED * 31 + gap).random() < 0.45
     if kind == "side" and k == 5 and tooth:
         return "back"
     if kind == "bottom" or k >= 5:
@@ -200,8 +216,8 @@ def _under(y, inset=0.04):
 # The signature fins are pushed, the small ones kept small (style.md, "Silhouettes").
 PECTORAL = curved_fin(_side(-1.98, -0.50), _side(-1.12, -0.62), (2.80, -0.52, -1.66), bow=0.08, hollow=0.20,
                       tip_chord=0.05, thick=(0.19, 0.05), arc=(0.0, 0.0, -0.10))  # left (+X): long swept arms
-DORSAL = curved_fin(_top(-1.12), _top(0.16), (0, 0.12, 3.24), bow=0.05, hollow=0.10, tip_chord=0.06,
-                    thick=(0.22, 0.05))  # the tall triangle, its back edge a little hollow
+DORSAL = torn(curved_fin(_top(-1.16), _top(0.22), (0, 0.30, 3.70), n=6, bow=0.05, hollow=0.12, tip_chord=0.06,
+                         thick=(0.22, 0.05)), [(0.42, 0.34, 0.16), (0.70, 0.30, 0.12)])  # the tall triangle, its back edge a little hollow
 DORSAL2 = curved_fin(_top(1.66, 0.04), _top(1.96, 0.04), (0, 1.90, BODY.top_z(1.86) + 0.24), n=3, bow=0.04,
                      hollow=0.15, tip_chord=0.04, thick=(0.09, 0.04))  # tiny
 PELVIC = curved_fin(_side(0.94, BODY.bottom_z(0.94) + 0.10), _side(1.30, BODY.bottom_z(1.30) + 0.10),
@@ -213,9 +229,9 @@ KEEL = lift([  # left keel (+X), mirrored for the right
     dict(s=0.00, le=(0.18, 2.02, 0.10), te=(0.10, 2.85, 0.10), t=0.08),
     dict(s=1.00, le=(0.34, 2.25, 0.10), te=(0.26, 2.72, 0.10), t=0.04),
 ], RISE)
-CAUDAL_UPPER = curved_fin(_top(2.30, 0.02), (0, 2.86, RISE(2.86) + 0.12), (0, 4.02, 2.34), bow=0.08, hollow=0.22,
+CAUDAL_UPPER = curved_fin(_top(2.30, 0.02), (0, 2.86, RISE(2.86) + 0.12), (0, 4.20, 2.80), bow=0.08, hollow=0.24,
                           tip_chord=0.06, thick=(0.15, 0.04))  # a bigger crescent
-CAUDAL_LOWER = curved_fin(_under(2.38, 0.02), (0, 2.88, RISE(2.88) + 0.10), (0, 3.86, -1.56), bow=0.08,
+CAUDAL_LOWER = curved_fin(_under(2.38, 0.02), (0, 2.88, RISE(2.88) + 0.10), (0, 3.96, -1.90), bow=0.08,
                           hollow=0.20, tip_chord=0.06, thick=(0.14, 0.04))
 
 
@@ -262,14 +278,20 @@ def build(mb):
     # broad as they're tall like a great white's, leaning a little into the mouth.
     # The lower row stands up from its lip, square to it (2026-11-01): leaning all the way out to the upper
     # lip, the side teeth lay on the gum as slanted sticks, as the megalodon's did.
-    SHARK.build_head(mb, part, upper=(0.22, 0.33), lower=(0.21, 0.30), bite='grin', upper_style=dict(hook=8),
-                      lower_style=dict(hook=8, square=True, stand=0.35))
+    # v16: solid blades, thick at the root (TOOTH_STYLE form), the biggest a little way round from the front
+    # (profile), on a jaw deep enough for them, with the lips parted nearly to the corner (slot_close).
+    T = dict(form="blade", thick=0.5, profile=[(0.0, 0.85), (0.2, 1.0), (0.75, 0.8), (1.0, 0.5)])
+    SHARK.build_head(mb, part, upper=(0.20, 0.36), lower=(0.18, 0.30), bite="grin", shrink=0.15,
+                      upper_style=dict(T, hook=8), lower_style=dict(T, hook=8, square=True, stand=0.35))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five long slits, all ahead of the pectoral fin, the middle ones longest.
     SHARK.gills(mb, (-1.97, -1.84, -1.71, -1.58, -1.47), z=0.14, length=0.40,
                 sizes=(0.9, 1.0, 1.0, 0.95, 0.85), lean=6, flap=0.026,
                 stamp=False, slit="gill_slit")  # built slits: stamped ones need untiled plates, too big at L
+    # Scars: a rake of three across the left cheek and one long cut on the right flank.
+    SHARK.scars(mb, [(-2.52, 0.62, 0.42, 38), (-2.38, 0.66, 0.50, 38), (-2.24, 0.62, 0.40, 38)], side=1)
+    SHARK.scars(mb, [(-0.2, 0.45, 0.9, 62)], side=-1)
     SHARK.finish(mb)
 
 
@@ -307,24 +329,29 @@ POSE_TESTS = [
                      {"PectoralL2": (0, -18, 0), "PectoralR2": (0, 18, 0)})),
 ]
 HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6)}, swing(18, False)),
-            focus=at(0, -0.6, 0.3), camera=cam(11.0, 0.8), phone_px=(96, 48))
+            focus=at(0, -0.6, 0.55), camera=cam(12.5, 0.8), phone_px=(96, 48))
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.0, 0.5), camera=cam(10.0, 3.2))
 EXPRESSIONS = SHARK.expressions(focus=at(0, -2.9, 0.2), camera=cam(4.4, 0.4))
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.1, 0.1), camera=cam(5.2, 0.5)),
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.8, 0.1),
          camera=cam(6.0, 0.6)),
-    dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -2.9, -0.2), camera=cam(5.2, 0.8)),
+    dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -2.9, -0.5), camera=cam(8.0, 0.8)),
     # The deep mouth, wide open (studkit.shark, deep_mouth).
-    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.6, -0.40),
-         camera=cam(7.2, 0.25)),
-    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.6, -0.40),
-         camera=cam(7.2, 0.5)),
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.6, -0.50),
+         camera=cam(9.5, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.6, -0.50),
+         camera=cam(9.5, 0.5)),
     # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
     # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
-    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.14, -0.24),
-         camera=cam(8.0, 0.15)),
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.14, -0.40),
+         camera=cam(10.0, 0.15)),
     dict(label="JAGGED LINE", pose={"Root": (0, 0, 90)}, focus=at(0, -0.6, -0.1), camera=cam(6.0, 0.2)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.6, 0.3), camera=cam(6.6, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.3), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'seed': FIXED_SEED}

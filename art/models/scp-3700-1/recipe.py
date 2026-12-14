@@ -597,3 +597,11 @@ DETAILS = [
     dict(label="FROM BELOW", pose={"Root": (0, 0, 30)}, focus=(0, -40, -40), camera=dict(distance=640.0,
                                                                                           height=-420.0)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'turtle',
+ 'flesh': 'pearl',
+ 'palette': {'bone': (217, 227, 200), 'bone_dark': (191, 163, 106)},
+ 'view': {'turn': (22, 0, 30), 'back': (22, 0, -60), 'height': 0.2}}

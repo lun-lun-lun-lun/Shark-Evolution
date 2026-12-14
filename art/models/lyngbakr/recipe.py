@@ -432,3 +432,8 @@ DETAILS = [
          camera=cam(4.4, 0.5)),
     dict(label="FLUKES FROM ABOVE", pose={"Root": (60, 0, 160)}, focus=at(0, 4.0, 0.15), camera=cam(3.8, 1.0)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'whale', 'skull_end': 0.26, 'jaw_width': 0.5, 'skull_top': 0.08, 'vertebrae': 18, 'ribs': 10}

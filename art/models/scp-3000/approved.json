@@ -1,13 +1,13 @@
 {
   "model": "scp-3000",
-  "approved": "2026-10-31",
-  "note": "v3: retopo, one shared stud tile 2 times as wide, 8663 -> 7474 triangles (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v4: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "caa7fdd70f7caa4a",
     "weights": "13f1bb6b9d9d95f2",
     "uvs": "fcf33d66e01ba7dc",
     "rig": "41cf927ea10315c3",
-    "texture": "f86c1d0f29c87db0",
+    "texture": "f3a2c0c3f000a7ed",
     "materials": "38e7306c771d53db"
   },
   "triangles": 7474,

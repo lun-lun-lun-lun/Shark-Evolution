@@ -1,13 +1,13 @@
 {
   "model": "dwarf-lanternshark",
   "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "note": "v12: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "9f3a40043d03af40",
-    "weights": "8d71de411f76a5a0",
+    "weights": "d413fc2de3bc8467",
     "uvs": "f27ad14d133f57c2",
     "rig": "a986f08debe58a43",
-    "texture": "0d6a5af0bd9a987a"
+    "texture": "9518ac6829fd0e46"
   },
   "triangles": 3552,
   "bones": 32

@@ -1,4 +1,4 @@
-"""Hermit crab: small seabed prey for Tiny and Extra Small sharks.
+"""Hermit crab: small seabed prey for Small sharks.
 
 A stud-style hermit crab, built from what the animal looks like rather than a
 photo: a red crab poking out of a chunky spiral shell, one big claw and one
@@ -25,13 +25,13 @@ SEED = 23
 EXPORTS = [dict(suffix="_rigid")]
 
 PALETTE = {
-    "shell": (232, 170, 112),
-    "shell_band": (196, 118, 78),
-    "shell_lip": (128, 74, 66),     # the dark inside of the opening, so it reads as a hole
-    "crab": (226, 92, 70),
-    "claw": (232, 104, 78),
-    "claw_tip": (70, 42, 40),
-    "leg": (236, 124, 92),
+    "shell": (190, 0, 255),  # violet, which holds on pale sand and in the water
+    "shell_band": (255, 215, 0),
+    "shell_lip": (70, 0, 130),  # the dark inside of the opening, so it reads as a hole
+    "crab": (255, 40, 0),
+    "claw": (255, 40, 0),
+    "claw_tip": (12, 12, 16),
+    "leg": (255, 70, 0),
     "eye_white": (250, 248, 240),
     "eye_pupil": (20, 18, 26),
     "eye_hi": (246, 244, 236),
@@ -182,3 +182,12 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-4, 0, 32)}, scuttle(8)), focus=(0, 0.0, 0.18),
             camera=dict(distance=2.8, height=0.9), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'crab',
+ 'no_head': True,
+ 'sections': 3,
+ 'flesh': 'crab',
+ 'view': {'turn': (26, 0, 30), 'back': (26, 0, -60), 'height': 0.2}}

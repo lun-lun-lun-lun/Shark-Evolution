@@ -1,0 +1,267 @@
+<title>Shark Evolution Sounds</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Every sound effect in the game, by family, for listening on a phone before anything is uploaded. Each plays at the
+   level the game plays it, so they compare as they will in the game. */
+:root {
+  --bg: #e9f1f2;
+  --surface: #ffffff;
+  --ink: #0e2830;
+  --muted: #4f6c74;
+  --line: #c9dadd;
+  --accent: #10707c;
+  --stud: #c98a00;
+  --warn: #b5532f;
+  --on-color: #ffffff;
+  --display: "Fredoka", "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1a20; --surface: #11292f; --ink: #e2f0f2; --muted: #93b2b9; --line: #22424a;
+    --accent: #3fb6c4; --stud: #f0b437; --warn: #ee8a62; --on-color: #08161a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1a20; --surface: #11292f; --ink: #e2f0f2; --muted: #93b2b9; --line: #22424a;
+  --accent: #3fb6c4; --stud: #f0b437; --warn: #ee8a62; --on-color: #08161a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+main { max-width: 620px; margin: 0 auto; display: grid; gap: 16px; }
+h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; line-height: 1.1; }
+h2 { font-size: 1.15rem; line-height: 1.25; }
+p { margin: 0; }
+.lede { color: var(--muted); }
+
+.tabs {
+  display: flex; flex-wrap: nowrap; gap: 6px; position: sticky; top: 0; z-index: 2; background: var(--bg);
+  padding-block: 8px; overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; }
+.tabs button {
+  font: inherit; font-size: 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  color: var(--ink); padding: 6px 12px; min-height: 38px; cursor: pointer;
+}
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tabs .count { opacity: 0.7; font-variant-numeric: tabular-nums; }
+
+.family { display: grid; gap: 10px; }
+.family-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.family-head p { color: var(--muted); font-size: 0.9rem; flex-basis: 100%; }
+.all {
+  font: inherit; font-weight: 700; font-size: 0.9rem; border: 1px solid var(--line); border-radius: 10px;
+  background: transparent; color: var(--ink); padding: 6px 12px; min-height: 40px; cursor: pointer;
+}
+.all.on { border-color: var(--stud); color: var(--stud); }
+
+.fx {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center;
+}
+.fx.lit { border-color: var(--stud); box-shadow: 0 0 0 1px var(--stud) inset; }
+.fx .note { font-size: 0.95rem; text-wrap: pretty; }
+.fx .key { font: 500 0.72rem/1.4 var(--mono); color: var(--muted); grid-column: 1; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.fx .key .flag { border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; }
+.fx .key .bad { color: var(--warn); border-color: currentColor; }
+.fx .play {
+  grid-row: 1 / span 2; grid-column: 2;
+  font: inherit; font-weight: 700; min-width: 64px; min-height: 52px; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--accent); color: var(--accent); background: transparent; padding: 4px 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15;
+}
+.fx .play small { font-weight: 400; font-size: 0.72rem; opacity: 0.85; white-space: nowrap; }
+.fx .play.on { background: var(--accent); color: var(--on-color); }
+button:focus-visible { outline: 3px solid var(--stud); outline-offset: 2px; }
+
+.notes { display: grid; gap: 8px; color: var(--muted); font-size: 0.9rem; }
+.notes ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.status { font: 0.8rem var(--mono); color: var(--muted); min-height: 1.2em; }
+</style>
+
+<main>
+  <header style="display:grid;gap:8px">
+    <h1>Shark Evolution sounds</h1>
+    <p class="lede">Every sound effect the game plays now, all made by code. Each plays at the level the game gives it, so they compare as they will in the game. Tap a sound to hear it; tap again for its next take. Nothing here is uploaded.</p>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Families"></nav>
+  <p class="status" id="status" role="status">Loading the sounds…</p>
+  <div id="families" style="display:grid;gap:22px"></div>
+  <section class="notes">
+    <h2 style="color:var(--ink)">Listen for</h2>
+    <ul>
+      <li>Anything harsh, shrill, buzzy or sharp on your ears.</li>
+      <li>Anything that sounds like a voice, a scream or a growl. Roblox bans for those, and none should be there.</li>
+      <li>Anything too loud or too quiet next to the bites, which are the loudest sounds in the game.</li>
+      <li>Sounds that would get tiring heard over and over, like the hover tick, the slurp and the coin.</li>
+    </ul>
+    <p>Sounds marked "by size" play higher for small sharks and lower for big ones in the game; here they're at a mid-size shark's pitch. Loops play for a few seconds here; in the game they run as long as the thing does.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  const status = document.getElementById("status");
+  const NAMES = {
+    bite: ["Biting and eating", "The bites, tears by material, gulps, the hold and its thrash, nicks and the throw.", "Bites"],
+    hunted: ["Hunted, hurt and bones", "Being charged, gripped and torn, hunters' engines and pings, and bones landing.", "Hunted"],
+    body: ["Swimming and the surface", "The water rush, boosts, rolls, leaps, splashes, going under and on land.", "Swimming"],
+    world: ["Creatures, vehicles and the sea", "Schools, whales, giants, crabs, divers, boats and aircraft, and the beds under and above the water.", "World"],
+    ui: ["The HUD", "Clicks, windows, confirms, refusals, items, alerts, quests and coins. Every note is from G major pentatonic.", "HUD"],
+  };
+  const files = new Map();
+  let data = null;
+  let current = null;  // { source, button, card, all }
+  const nextTake = new Map();
+
+  function load(file) {
+    if (!files.has(file)) {
+      files.set(file, fetch(file).then((r) => {
+        if (!r.ok) throw new Error(file + " didn't load (" + r.status + ")");
+        return r.arrayBuffer();
+      }).then((b) => new Promise((ok, fail) => ctx.decodeAudioData(b, ok, fail))));
+    }
+    return files.get(file);
+  }
+
+  function stop() {
+    if (!current) return;
+    try { current.source.stop(); } catch (e) {}
+    current.button && current.button.classList.remove("on");
+    current.card && current.card.classList.remove("lit");
+    current = null;
+  }
+
+  async function playTake(fx, index, button, card) {
+    if (ctx.state !== "running") await ctx.resume();
+    const buf = await load(fx.file);
+    stop();
+    const [at, length] = fx.takes[index];
+    const source = ctx.createBufferSource();
+    source.buffer = buf;
+    source.connect(ctx.destination);
+    source.start(ctx.currentTime + 0.03, Math.max(0, at - 0.02), length + 0.05);
+    const me = { source, button, card };
+    current = me;
+    button && button.classList.add("on");
+    card && card.classList.add("lit");
+    return new Promise((done) => {
+      source.onended = () => { if (current === me) stop(); done(); };
+    });
+  }
+
+  function label(fx, button) {
+    const n = fx.takes.length;
+    const next = nextTake.get(fx.key) || 0;
+    button.innerHTML = "▶" + (n > 1 ? "<small>take " + (next + 1) + " of " + n + "</small>" : fx.loop ? "<small>loop</small>" : "");
+  }
+
+  function card(fx) {
+    const el = document.createElement("article");
+    el.className = "fx";
+    el.id = "fx-" + fx.key.replace(/\./g, "-");
+    const flags = [];
+    if (fx.sized) flags.push("by size");
+    if (fx.space === "world") flags.push("3D");
+    if (fx.above) flags.push("above water");
+    if (fx.loop) flags.push("loop");
+    const bad = (fx.problems || []).map((p) => '<span class="flag bad">' + p + "</span>").join("");
+    el.innerHTML = '<p class="note"></p><div class="key"><span></span>' +
+      flags.map((f) => '<span class="flag">' + f + "</span>").join("") + bad + "</div>";
+    el.querySelector(".note").textContent = fx.note;
+    el.querySelector(".key span").textContent = fx.key;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "play";
+    b.setAttribute("aria-label", "Play " + fx.key);
+    label(fx, b);
+    b.onclick = () => {
+      if (current && current.button === b) { stop(); return; }
+      const i = nextTake.get(fx.key) || 0;
+      nextTake.set(fx.key, (i + 1) % fx.takes.length);
+      label(fx, b);
+      playTake(fx, i, b, el).catch(fail);
+    };
+    el.appendChild(b);
+    return el;
+  }
+
+  function render() {
+    const tabs = document.getElementById("tabs");
+    const host = document.getElementById("families");
+    const sections = {};
+    data.families.forEach((fam) => {
+      const list = data.effects.filter((e) => e.family === fam);
+      if (!list.length) return;
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.dataset.family = fam;
+      tab.setAttribute("aria-pressed", "false");
+      tab.innerHTML = NAMES[fam][2] + ' <span class="count">' + list.length + "</span>";
+      tab.onclick = () => {
+        document.querySelectorAll("#tabs button").forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+        sections[fam].scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      tabs.appendChild(tab);
+      const sec = document.createElement("section");
+      sec.className = "family";
+      sec.id = "family-" + fam;
+      sec.style.scrollMarginTop = "60px";
+      sec.innerHTML = '<div class="family-head"><h2>' + NAMES[fam][0] + "</h2></div>";
+      const head = sec.querySelector(".family-head");
+      const all = document.createElement("button");
+      all.type = "button";
+      all.className = "all";
+      all.id = "all-" + fam;
+      all.textContent = "Play all " + list.length;
+      head.appendChild(all);
+      const blurb = document.createElement("p");
+      blurb.textContent = NAMES[fam][1];
+      head.appendChild(blurb);
+      const cards = list.map((fx) => { const c = card(fx); sec.appendChild(c); return c; });
+      let playing = false;
+      all.onclick = async () => {
+        if (playing) { playing = false; stop(); all.classList.remove("on"); all.textContent = "Play all " + list.length; return; }
+        playing = true;
+        all.classList.add("on");
+        all.textContent = "Stop";
+        for (let i = 0; i < list.length && playing; i++) {
+          cards[i].scrollIntoView({ behavior: "smooth", block: "center" });
+          await playTake(list[i], 0, cards[i].querySelector(".play"), cards[i]).catch(fail);
+          await new Promise((r) => setTimeout(r, 500));
+        }
+        playing = false;
+        all.classList.remove("on");
+        all.textContent = "Play all " + list.length;
+      };
+      sections[fam] = sec;
+      host.appendChild(sec);
+    });
+  }
+
+  function fail(err) {
+    status.textContent = "Couldn't play that: " + err.message + ". Reload the page and try again.";
+  }
+
+  fetch("effects.json").then((r) => r.json()).then((d) => {
+    data = d;
+    render();
+    status.textContent = data.effects.length + " sounds.";
+  }).catch(() => {
+    status.textContent = "The sounds didn't load. Reload the page to try again.";
+  });
+})();
+</script>

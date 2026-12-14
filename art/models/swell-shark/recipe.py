@@ -1,4 +1,4 @@
-"""Swell shark: an Extra Small (XS) player shark, in the advanced stud style.
+"""Swell shark: a Small (S) player shark, at the middle one of S's sizes, in the advanced stud style.
 
 Built from the animal's general shape, with no references downloaded, on the
 lemon shark's rig through studkit.shark (the same bones, face rig and mouth
@@ -28,7 +28,7 @@ reports/Shark character design appeal.md (the pup band):
 - Eyes and brows (v6): scared. Huge, round gold eyes, wide open, with tiny
   pupils in a pale ring and two wet glints, glancing back over its shoulder;
   thin, worried, arched brows with their inner ends up.
-- Studs and gills (v7): at XS's new size, studs drawn straight into the map
+- Studs and gills (v7): at this new size, studs drawn straight into the map
   fell under 4.5 px, so every stamped part shares stud tiles of 1.2 studs, 3
   variants each, its small faces (nose dome, fin tips, caps) on the tiles
   too; the pale spots are the tiles' studs, and the saddles, whole plates,
@@ -38,6 +38,19 @@ reports/Shark character design appeal.md (the pup band):
   the timid scaredy-puff, but a trough of a lower jaw, fleshy corners and a
   ridged throat running from red at the lips into a black gullet, like every
   shark's. Its nervous little grimace of small teeth stays as it was.
+- v12 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): a tadpole from above. The
+  head is a third wider, a frog's, as wide as the belly and twice as wide as
+  it is deep; the belly hangs deeper; and everything behind the belly is
+  three quarters of its length and a quarter narrower, a short thin tail with
+  the dorsals far back on it. The mouth runs right round the wide head (the
+  corner a station further back, a flatter arch, a broader chin) with 63
+  small solid needles, wide rather than tall. The puff: the ring behind the
+  mouth corner carries the jaw's seam, so the swell starts a ring further
+  back than the corner, and it runs further along the belly, a rounder
+  balloon.
 
 Size (proposed): 11.9 studs (9.8 in v6, at 1.2 times the drawing), 1.46 times
 the lemon shark's drawing: each tier is 1.2 x 3.2^(1/6) times the one below
@@ -56,7 +69,7 @@ PERSONALITY = ("The Scaredy-Puff (gentle): huge, wide, wet gold eyes with tiny p
 TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
 SEED = 167
-SCALE = 1.456709  # XS: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
+SCALE = 1.456709  # S, its middle size: 1.2 x 3.2^(1/6) times the lemon shark's (user, 2026-10-31)
 TILE = 1.2  # shared stud tile size in built studs
 
 PALETTE = {
@@ -89,7 +102,7 @@ PALETTE = {
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
                  "lid", "lash", "gum", "mouth", "tongue", "gill_slit", "gullet"]
-# Shared stud tiles for every stamped skin part (toolkit.md, STUD_TILES): at XS's
+# Shared stud tiles for every stamped skin part (toolkit.md, STUD_TILES): at this
 # size the studs drawn straight into the map fell under 4.5 px. The pale spots
 # are the tiles' studs, so they ride the tiles; the saddles are whole plates,
 # so they get tiles of their own.
@@ -128,27 +141,40 @@ STAMPS = {
 # (y, half width, top, bottom), at the drawing's size: a broad, flat head, a
 # round pot belly, and a tail that thins out fast behind it.
 _REAL = [
-    station(-3.80, 0.24, 0.10, -0.08),  # a broad, rounded, flat snout
-    station(-3.66, 0.46, 0.20, -0.16),
-    station(-3.46, 0.62, 0.30, -0.24),  # front of the mouth: wide
-    station(-3.20, 0.72, 0.38, -0.32),
-    station(-2.90, 0.78, 0.45, -0.38),  # mouth corner
-    station(-2.55, 0.82, 0.52, -0.46),
-    station(-2.00, 0.84, 0.60, -0.58),
-    station(-1.40, 0.84, 0.64, -0.66),  # the round belly
+    # v12: the head a third wider, a frog's, as wide as the belly behind it and twice as wide as it is deep, with
+    # a little more jaw under the mouth; and the tail a quarter narrower, so the pear ends in a thin stalk.
+    station(-3.80, 0.34, 0.10, -0.08),  # a broad, rounded, flat snout
+    station(-3.66, 0.62, 0.20, -0.16),
+    station(-3.46, 0.82, 0.30, -0.27),  # front of the mouth: very wide
+    station(-3.20, 0.94, 0.38, -0.36),
+    station(-2.90, 1.00, 0.45, -0.43),
+    station(-2.55, 1.02, 0.52, -0.50),  # mouth corner (v12: it was at -2.90)
+    station(-2.28, 1.00, 0.56, -0.54),  # the ring behind the corner, which carries the jaw's seam: it doesn't swell
+    station(-2.00, 0.96, 0.60, -0.58),
+    station(-1.40, 0.90, 0.64, -0.66),  # the round belly
     station(-0.80, 0.80, 0.64, -0.66),
-    station(-0.20, 0.72, 0.60, -0.58),
-    station(0.40, 0.60, 0.52, -0.46),
-    station(1.00, 0.46, 0.43, -0.33),
-    station(1.60, 0.34, 0.35, -0.22),
-    station(2.15, 0.24, 0.28, -0.14),
-    station(2.65, 0.17, 0.23, -0.08),
-    station(3.05, 0.12, 0.20, -0.03),
+    station(-0.20, 0.70, 0.60, -0.58),
+    station(0.40, 0.52, 0.52, -0.46),
+    station(1.00, 0.36, 0.43, -0.33),
+    station(1.60, 0.26, 0.35, -0.22),
+    station(2.15, 0.19, 0.28, -0.14),
+    station(2.65, 0.14, 0.23, -0.08),
+    station(3.05, 0.11, 0.20, -0.03),
     # The tail runs on into the low tail fin and tapers out inside it.
     station(3.35, 0.07, 0.17, 0.00),
     station(3.55, 0.03, 0.17, 0.01),
 ]
 BELLY_Y = -1.15  # where the pear is fattest
+# v12: short and stout. Everything behind the belly is three quarters of its length, so the pear ends in a short
+# tail.
+TUCK = (-0.20, 0.75)
+
+
+def tuck(y):
+    return y if y <= TUCK[0] else TUCK[0] + (y - TUCK[0]) * TUCK[1]
+
+
+_REAL = [dict(st, y=tuck(st["y"])) for st in _REAL]
 
 
 def _round(stations, y, reach, amount):
@@ -165,15 +191,15 @@ def _round(stations, y, reach, amount):
 # "Silhouettes"): a pear even unpuffed, its belly swelling deep and round from
 # just behind the broad, flat head, under a rounded back; it curls up shyly,
 # the head tucked a little and the tail stock tucked down behind the belly.
-RISE = curve([(-3.80, -0.08), (-2.70, 0.0), (-1.20, 0.04), (0.20, 0.0), (1.40, -0.12), (2.60, -0.24),
-              (3.55, -0.28)])
+RISE = curve([(-3.80, -0.08), (-2.70, 0.0), (-1.20, 0.04), (tuck(0.20), 0.0), (tuck(1.40), -0.12),
+              (tuck(2.60), -0.24), (tuck(3.55), -0.28)])
 STATIONS = bend(sculpt(_round(_REAL, BELLY_Y, 1.8, 0.10),
-                       [("bottom", BELLY_Y, 1.75, 0.30),  # the pear belly, eased in behind the head
+                       [("bottom", BELLY_Y, 1.75, 0.40),  # the pear belly, eased in behind the head
                         ("top", -1.30, 1.50, 0.08),  # a rounded back
-                        ("top", 1.6, 1.3, -0.05), ("bottom", 1.5, 1.3, -0.05)]), RISE)  # a thin tail behind it
+                        ("top", tuck(1.6), 1.1, -0.05), ("bottom", tuck(1.5), 1.1, -0.05)]), RISE)  # a thin tail
 # A wide mouth across the front of the flat head.
-MOUTH = lift([(-3.46, -0.10), (-3.20, -0.18), (-2.90, -0.19), (-2.74, -0.15)], RISE)
-JOINTS = [-2.70, -0.60, 0.40, 1.30, 2.10, 2.90]  # a long Chest: the stretch that swells bends as one
+MOUTH = lift([(-3.46, -0.10), (-3.20, -0.19), (-2.90, -0.23), (-2.55, -0.19), (-2.40, -0.15)], RISE)
+JOINTS = [-2.45, -0.60] + [tuck(y) for y in (0.40, 1.30, 2.10, 2.90)]  # a long Chest: the swell bends as one
 # The eyes sit a little lower than v4's, so their lids wait inside the head
 # (they poked out under it), and the brows lie on the head (they floated
 # above the flat head).
@@ -205,20 +231,22 @@ DEEP = dict(gums="none", side_walls="gullet",
 # they wait further back and higher (lid_shift, drawn studs: inward, back, up),
 # and close as before.
 LIDS = (0.1, 0.15, 0.15)
-SHARK = Shark(STATIONS, MOUTH, corner=-2.90, eye=(-3.12, 0.20 + RISE(-3.12), 0.25), joints=JOINTS, tail_end=3.40,
+SHARK = Shark(STATIONS, MOUTH, corner=-2.55, eye=(-3.12, 0.20 + RISE(-3.12), 0.25), joints=JOINTS, tail_end=tuck(3.40),
               eye_turn=(-0.10, 0.20), brow_half=(0.19, 0.03, 0.045), brow_lift=-0.06, scale=SCALE, tile=TILE,
-              arch=0.3, chin=0.92, pupil=0.18, pupil_aspect=0.75, gaze=(-0.6, 0.05), brow_tilt=66.0, palate_lip="gum",
+              arch=0.24, chin=0.97, pupil=0.18, pupil_aspect=0.75, gaze=(-0.6, 0.05), brow_tilt=66.0, palate_lip="gum",
               gape=55, lid_park=0.40, eye_aspect=0.94, eye_round=0.56, eye_slant=-4.0, sparkle=2, iris_ring=0.55,
-              brow_curve=0.12, brow_taper=0.7, deep_mouth=DEEP, lid_shift=LIDS)
+              brow_curve=0.12, brow_taper=0.7, deep_mouth=DEEP, lid_shift=LIDS, slot_close=0.25,
+              hinge=(0.5, 0.5, 0.5),
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
-HEAD_END = -2.75  # body faces in front of this are "head": fewer stamps
-SADDLES = (6, 8, 10, 12, 14)  # loft gaps with a dark saddle over the back
-END = 3.55  # where the body ends, inside the tail fin
+HEAD_END = -2.48  # body faces in front of this are "head": fewer stamps
+SADDLES = (7, 9, 11, 13, 15)  # loft gaps with a dark saddle over the back
+END = tuck(3.55)  # where the body ends, inside the tail fin
 
 # The stretch of body that swells: ramping in, full, then ramping out, all
 # inside Chest, so bones that ride on Chest can push it out.
-PUFF_ZONE = (-2.60, -2.10, -1.10, -0.75)
+PUFF_ZONE = (-2.28, -2.02, -0.95, -0.45)
 
 
 def _swell_weights(p, *_):
@@ -285,22 +313,24 @@ def _mid(y, dz=0.0):
 # small, round, timid fins held close to the body, the pectorals tucked back
 # along the belly, two small round dorsals far back on the tucked tail, and a
 # broad, low, rounded tail fin.
-PECTORAL = curved_fin(_low(-2.46, 0.20), _low(-1.92, 0.20), (BODY.surface_x(-1.80, BODY.bottom_z(-1.8) + 0.1) + 0.42,
+PECTORAL = curved_fin(_low(-2.30, 0.20), _low(-1.78, 0.20), (BODY.surface_x(-1.80, BODY.bottom_z(-1.8) + 0.1) + 0.42,
                                                               -1.70, BODY.bottom_z(-1.8) - 0.04), n=4, bow=0.06,
                       hollow=-0.18, tip_chord=0.18, thick=(0.15, 0.05), arc=(0.04, 0.0, 0.0))  # left (+X)
-PELVIC = curved_fin(_low(0.02, 0.10), _low(0.46, 0.10), (BODY.surface_x(0.5, BODY.bottom_z(0.5) + 0.1) + 0.30, 0.56,
-                                                         BODY.bottom_z(0.40) - 0.10), n=3, bow=0.05, hollow=-0.14,
+PELVIC = curved_fin(_low(tuck(0.02), 0.10), _low(tuck(0.46), 0.10),
+                    (BODY.surface_x(tuck(0.5), BODY.bottom_z(tuck(0.5)) + 0.1) + 0.30, tuck(0.56),
+                     BODY.bottom_z(tuck(0.40)) - 0.10), n=3, bow=0.05, hollow=-0.14,
                     tip_chord=0.12, thick=(0.11, 0.04))  # left fin (+X): small and round
-DORSAL = curved_fin(_top(0.54), _top(1.22), (0, 1.06, BODY.top_z(0.88) + 0.30), n=4, bow=0.14, hollow=-0.24,
-                    tip_chord=0.20, thick=(0.15, 0.05))  # a low, soft hump, far back
-DORSAL2 = curved_fin(_top(1.88, 0.04), _top(2.26, 0.04), (0, 2.18, BODY.top_z(2.07) + 0.22), n=3, bow=0.12,
-                     hollow=-0.18, tip_chord=0.10, thick=(0.12, 0.04))  # smaller, further back
-ANAL = curved_fin(_under(1.66, 0.03), _under(2.02, 0.03), (0, 1.96, BODY.bottom_z(1.84) - 0.20), n=3, bow=0.05,
-                  hollow=-0.10, tip_chord=0.08, thick=(0.10, 0.04))
+DORSAL = curved_fin(_top(tuck(0.72)), _top(tuck(1.38)), (0, tuck(1.24), BODY.top_z(tuck(1.05)) + 0.30), n=4, bow=0.14,
+                    hollow=-0.24, tip_chord=0.20, thick=(0.15, 0.05))  # a low, soft hump, far back
+DORSAL2 = curved_fin(_top(tuck(1.88), 0.04), _top(tuck(2.26), 0.04), (0, tuck(2.18), BODY.top_z(tuck(2.07)) + 0.22),
+                     n=3, bow=0.12, hollow=-0.18, tip_chord=0.10, thick=(0.12, 0.04))  # smaller, further back
+ANAL = curved_fin(_under(tuck(1.66), 0.03), _under(tuck(2.02), 0.03),
+                  (0, tuck(1.96), BODY.bottom_z(tuck(1.84)) - 0.20), n=3, bow=0.05, hollow=-0.10, tip_chord=0.08,
+                  thick=(0.10, 0.04))
 # A broad, low tail fin, its long upper lobe notched near the end as on a catshark.
-CAUDAL_UPPER = curved_fin(_top(2.72, 0.02), _mid(END - 0.08, 0.03), (0, END + 0.52, RISE(END) + 0.30), bow=0.08,
+CAUDAL_UPPER = curved_fin(_top(tuck(2.72), 0.02), _mid(END - 0.08, 0.03), (0, END + 0.52, RISE(END) + 0.30), bow=0.08,
                           hollow=-0.16, tip_chord=0.30, thick=(0.12, 0.05))
-CAUDAL_LOWER = curved_fin(_under(2.86, 0.02), _mid(END - 0.06, -0.02), (0, END + 0.16, RISE(END) - 0.34), n=4,
+CAUDAL_LOWER = curved_fin(_under(tuck(2.86), 0.02), _mid(END - 0.06, -0.02), (0, END + 0.16, RISE(END) - 0.34), n=4,
                           bow=0.06, hollow=-0.16, tip_chord=0.24, thick=(0.11, 0.05))
 
 
@@ -340,13 +370,16 @@ def _fins(mb):
 def build(mb):
     # The last upper teeth at each corner are left out (end, 2026-11-01): in BIG BITE 3/4 the far corner's stood
     # out past the stretched cheek.
-    SHARK.build_head(mb, part, upper=(0.07, 0.10), lower=(0.07, 0.10), bite='grin',
-                     upper_style=dict(end=0.12))
+    # v12: the frog's mouth, wide rather than tall: many small solid needles (blades, thick at the root) right
+    # round the wide jaw, where it had flat ones.
+    T = dict(form="blade", thick=0.55)
+    SHARK.build_head(mb, part, upper=(0.085, 0.14), lower=(0.085, 0.13), bite="grin", shrink=0.25,
+                     upper_style=dict(T, end=0.12), lower_style=dict(T))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five small slits, the last two over the pectoral fin, built as thin
     # dark plates on the skin so the plates under them can share the stud tiles.
-    SHARK.gills(mb, (-2.62, -2.52, -2.42, -2.32, -2.22), z=0.02 + RISE(-2.42), length=0.24, width=0.035,
+    SHARK.gills(mb, (-2.42, -2.32, -2.22, -2.12, -2.02), z=0.02 + RISE(-2.22), length=0.24, width=0.035,
                 sizes=(0.8, 0.85, 0.85, 0.8, 0.7), lean=6, flap=0.016, drop=0.06, stamp=False, slit="gill_slit")
     SHARK.finish(mb)
 
@@ -406,21 +439,26 @@ HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (4, 0, -6), "Jaw": (10, 0, 
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, -0.3, 0.1), camera=cam(10.0, 3.2))
 EXPRESSIONS = SHARK.expressions(focus=at(0, -3.1, 0.05), camera=cam(4.0, 0.6))
 DETAILS = [
-    dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.3, 0.0), camera=cam(4.6, 0.6)),
+    dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.3, 0.0), camera=cam(5.6, 0.6)),
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -3.0, 0.0),
-         camera=cam(5.4, 0.8)),
-    dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.2, -0.15), camera=cam(4.4, 0.3)),
+         camera=cam(6.2, 0.8)),
+    dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.2, -0.45), camera=cam(6.4, 0.3)),
     # The deep mouth, wide open (studkit.shark, deep_mouth). These focus points are on the bent body as built
     # (SHARK.at), since the mouth line already bends with it.
     dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY),
-         focus=SHARK.at(0, -3.15, -0.22), camera=cam(5.4, 0.25)),
+         focus=SHARK.at(0, -3.1, -0.30), camera=cam(7.0, 0.25)),
     dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY),
-         focus=SHARK.at(0, -3.15, -0.22), camera=cam(5.4, 0.5)),
+         focus=SHARK.at(0, -3.1, -0.30), camera=cam(7.0, 0.5)),
     # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
     # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
     dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY),
-         focus=SHARK.at(0, -2.80, -0.15), camera=cam(5.4, 0.15)),
+         focus=SHARK.at(0, -2.70, -0.30), camera=cam(7.0, 0.15)),
     dict(label="PUFFED, FRONT", pose=pose({"Root": (0, 0, 0)}, PUFF), focus=at(0, -1.6, 0.0), camera=cam(7.0, 0.4)),
     dict(label="SADDLES FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=at(0, -0.4, 0.1), camera=cam(6.0, 7.0)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.0), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark'}

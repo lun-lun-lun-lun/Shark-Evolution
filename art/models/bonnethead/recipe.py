@@ -1,9 +1,9 @@
-"""Bonnethead: an Extra Small (XS) player shark, in the advanced stud style.
+"""Bonnethead: a Small (S) player shark, at the middle one of S's sizes, in the advanced stud style.
 
 Built from the animal's general shape, with no references downloaded, on the
 lemon shark's rig through studkit.shark: the same bones, face rig and mouth
 machinery, on a body of its own (the user, 2026-10-31: sharks must differ in
-shape). Drawn at the template's scale and built at 1.46 times it for XS, on
+shape). Drawn at the template's scale and built at 1.46 times it, on
 shared stud tiles (STUD_TILES) since v8.
 
 The real bonnethead (Sphyrna tiburo) is the smallest hammerhead: its head is a
@@ -26,7 +26,7 @@ following reports/Shark character design appeal.md (the pup band):
   medium-large pupils and two glints, a relaxed upper lid drooping a little at
   the back and the lower lid raised a touch, as if after a good meal; a warm
   tangerine iris with a light peach ring; soft, thin brows.
-- Studs and gills (v8): at XS's new size, studs drawn straight into the map
+- Studs and gills (v8): at this new size, studs drawn straight into the map
   fell under 4.5 px, so every stamped part shares stud tiles of 1.2 studs, 3
   variants each, its small faces (nose dome, fin tips, caps) on the tiles
   too. The gill slits are built as thin dark plates on the skin, so the
@@ -36,6 +36,17 @@ following reports/Shark character design appeal.md (the pup band):
   the mellow beachcomber, but a trough of a lower jaw, fleshy corners and a
   ridged throat running from red at the lips into a black gullet, like every
   shark's. Its nibbling teeth with crushers behind stay as they were.
+- v13 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): a wider, rounder shovel.
+  The bonnet's front edge is half an ellipse, a fifth wider and two thirds
+  deeper front to back, so from above it is a round spade (the great
+  hammerhead keeps the straight bar); the body behind it is slimmer; and the
+  dorsal is a third taller, with its soft tip. The small mouth stays small,
+  under the bonnet: its pointed teeth are solid and a little bigger (45,
+  where it had 59 flat ones), with the flat crushers behind them in the lower
+  row, on a jaw a little deeper.
 
 Size (proposed): 12.1 studs (9.9 in v7, at 1.2 times the drawing; 9.5 before
 v6's longer tail lobe), 1.46 times the lemon shark's drawing: each tier is
@@ -54,7 +65,7 @@ PERSONALITY = ("The Beachcomber (foodie): mellow and friendly, soft half-lidded 
 TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
 SEED = 79
-SCALE = 1.456709  # XS: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
+SCALE = 1.456709  # S, its middle size: 1.2 x 3.2^(1/6) times the lemon shark's (user, 2026-10-31)
 TILE = 1.2  # shared stud tile size in built studs
 
 PALETTE = {
@@ -87,7 +98,7 @@ PALETTE = {
 # Smooth, flat-colour parts: no stamps, no bevel (style.md, "Smooth parts").
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
                  "lid", "lash", "gum", "mouth", "tongue", "gill_slit", "gullet"]
-# Shared stud tiles for every stamped skin part (toolkit.md, STUD_TILES): at XS's
+# Shared stud tiles for every stamped skin part (toolkit.md, STUD_TILES): at this
 # size the studs drawn straight into the map fell under 4.5 px.
 STUD_TILES = dict(size=TILE, parts=["back", "head_top", "body", "head", "belly", "jaw", "fin", "fin_tip"],
                   variants=3, seed=SEED, ngons=True)
@@ -127,20 +138,22 @@ STAMPS = {
 # round spade much wider than the body; then a neck where the mouth sits, and a
 # sleek body.
 _REAL = [
-    station(-3.95, 0.40, 0.07, -0.07),  # the bonnet's round front edge
-    station(-3.90, 0.70, 0.11, -0.11),
-    station(-3.82, 0.92, 0.15, -0.15),
-    station(-3.70, 1.10, 0.19, -0.19),
-    station(-3.55, 1.22, 0.25, -0.25),
+    # v13: a wider, rounder shovel. The front edge is half an ellipse 1.52 across each way and 0.94 deep (it was
+    # 1.28 and 0.55, nearer a bar), so from above it is a round spade and not a small hammer.
+    station(-4.42, 0.34, 0.06, -0.06),  # the bonnet's round front edge
+    station(-4.36, 0.62, 0.10, -0.10),
+    station(-4.24, 0.90, 0.14, -0.14),
+    station(-4.06, 1.16, 0.19, -0.19),
+    station(-3.80, 1.38, 0.24, -0.24),
     # Its widest, with the eyes on the tips. The lids wait well inside the
     # bonnet (lid_park), where it's thick enough to hide them.
-    station(-3.40, 1.28, 0.28, -0.28),
-    station(-3.20, 1.22, 0.29, -0.29),
-    station(-3.02, 1.04, 0.26, -0.26),  # its back edge sweeps in to the neck
-    station(-2.84, 0.78, 0.34, -0.34),  # front of the mouth
-    station(-2.62, 0.68, 0.44, -0.42),
-    station(-2.40, 0.66, 0.52, -0.48),
-    station(-2.20, 0.67, 0.58, -0.52),  # mouth corner
+    station(-3.48, 1.52, 0.28, -0.28),
+    station(-3.24, 1.44, 0.29, -0.29),
+    station(-3.03, 1.14, 0.26, -0.26),  # its back edge sweeps in to the neck
+    station(-2.84, 0.78, 0.34, -0.37),  # front of the mouth
+    station(-2.62, 0.68, 0.44, -0.46),
+    station(-2.40, 0.66, 0.52, -0.51),
+    station(-2.20, 0.67, 0.58, -0.54),  # mouth corner
     station(-1.90, 0.70, 0.62, -0.55),
     station(-1.20, 0.72, 0.66, -0.56),
     station(-0.50, 0.68, 0.64, -0.52),
@@ -165,12 +178,12 @@ def _slim(stations, y0, k):
 # "Silhouettes"): the bonnet kept as it is, on a slender body bent into a
 # gentle, relaxed arch, highest under the dorsal; the head tips down toward
 # the sand in front of it and the tail sinks lazily behind.
-RISE = curve([(-3.95, -0.34), (-3.0, -0.22), (-2.2, -0.08), (-0.8, 0.10), (0.6, 0.06), (2.0, -0.06),
+RISE = curve([(-4.42, -0.40), (-3.0, -0.22), (-2.2, -0.08), (-0.8, 0.10), (0.6, 0.06), (2.0, -0.06),
               (3.2, -0.10)])
-STATIONS = bend(sculpt(_slim(_REAL, -2.0, 0.86),
-                       [("bottom", -3.05, 0.32, 0.07),  # thicker where the lids wait, under the tipped bonnet
-                        ("top", -0.7, 1.8, -0.07), ("bottom", -0.7, 1.8, -0.10),  # slender
-                        ("top", 1.6, 1.4, -0.03), ("bottom", 1.6, 1.4, -0.04)]), RISE)
+STATIONS = bend(sculpt(_slim(_REAL, -2.0, 0.80),
+                       [("bottom", -3.10, 0.34, 0.07),  # thicker where the lids wait, under the tipped bonnet
+                        ("top", -0.7, 1.8, -0.09), ("bottom", -0.7, 1.8, -0.12),  # slender
+                        ("top", 1.6, 1.4, -0.04), ("bottom", 1.6, 1.4, -0.05)]), RISE)
 # The mouth sits underneath, behind the bonnet, as on a real hammerhead.
 MOUTH = lift([(-2.84, -0.16), (-2.62, -0.21), (-2.40, -0.22), (-2.20, -0.15), (-2.05, -0.11)], RISE)
 # The eyes face out from the bonnet's tips, turned well forward so both show
@@ -199,12 +212,13 @@ MOUTH = lift([(-2.84, -0.16), (-2.62, -0.21), (-2.40, -0.22), (-2.20, -0.15), (-
 # its outer half, the skin closing the jaw's seam at rest, stays skin.
 DEEP = dict(gums="none", side_walls="gullet",
             parts=dict(tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet"))
-SHARK = Shark(STATIONS, MOUTH, corner=-2.20, eye=(-3.40, 0.0 + RISE(-3.40), 0.17),
+SHARK = Shark(STATIONS, MOUTH, corner=-2.20, eye=(-3.48, 0.0 + RISE(-3.48), 0.18),
               joints=[-1.90, -0.60, 0.30, 1.10, 1.80, 2.40], tail_end=2.95, eye_turn=(-0.45, 0.0),
               brow_half=(0.17, 0.03, 0.045), brow_lift=0.02, brow_sink=0.06, lid_park=0.70, scale=SCALE, tile=TILE,
               arch=0.45, pupil=0.46, gaze=(0.3, 0.05), lid_rest=(0.26, 0.08), lid_tilt=(-4.0, 0.0), brow_tilt=8.0,
               gape=55, snout_lift=0,  # the bonnet, not a nose, is the front: it stays flat
-              eye_round=0.55, eye_slant=-3.0, sparkle=2, iris_ring=0.88, deep_mouth=DEEP)
+              eye_round=0.55, eye_slant=-3.0, sparkle=2, iris_ring=0.88, deep_mouth=DEEP,
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.00  # body faces in front of this are "head": fewer stamps
@@ -251,8 +265,8 @@ def _mid(y, dz=0.0):
 # hammerhead dorsal with a soft, rounded tip, leaning back at ease; small
 # pectorals, pelvics, anal fin and second dorsal; and a long, lazy upper tail
 # lobe, low and drooping at its tip.
-DORSAL = curved_fin(_top(-1.06), _top(-0.12), (0, 0.06, BODY.top_z(-0.50) + 1.46), n=6, bow=0.15, hollow=0.15,
-                    tip_chord=0.13, thick=(0.19, 0.05))
+DORSAL = curved_fin(_top(-1.08), _top(-0.14), (0, 0.16, BODY.top_z(-0.50) + 1.92), n=6, bow=0.15, hollow=0.17,
+                    tip_chord=0.13, thick=(0.19, 0.05))  # v13: a third taller
 DORSAL2 = curved_fin(_top(1.56, 0.04), _top(1.96, 0.04), (0, 1.98, BODY.top_z(1.76) + 0.30), n=3, bow=0.06,
                      hollow=0.10, tip_chord=0.07, thick=(0.11, 0.04))  # small
 PECTORAL = curved_fin(_low(-1.70), _low(-1.16), (0.98, -0.98, BODY.bottom_z(-1.4) - 0.36), n=4, bow=0.08,
@@ -302,8 +316,11 @@ def _fins(mb):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.08, 0.12), lower=(0.08, 0.12), bite='overbite',
-                      lower_style=dict(tip=0.6, tip_front=0.0))
+    # v13: the small mouth stays small. Its pointed teeth are solid (blades, thick at the root) and a little
+    # bigger; the lower row's crushers behind them are squared, so they stay flat plates.
+    T = dict(form="blade", thick=0.5)
+    SHARK.build_head(mb, part, upper=(0.10, 0.13), lower=(0.10, 0.12), bite="overbite", shrink=0.25,
+                     upper_style=dict(T), lower_style=dict(T, tip=0.6, tip_front=0.0))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five slits, the last over the pectoral fin, built as thin dark
@@ -359,26 +376,31 @@ HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6), "Jaw": (10, 0, 
 # The gameplay camera follows behind the player's own shark: the bonnet sticks
 # out past the body, so it reads from here.
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, -0.6, 0.3), camera=cam(10.0, 3.2))
-EXPRESSIONS = SHARK.expressions(focus=at(0, -3.3, 0.0), camera=cam(4.8, 0.8), base_pose={"Root": (-6, 0, 30)})
+EXPRESSIONS = SHARK.expressions(focus=at(0, -3.4, 0.0), camera=cam(5.6, 0.8), base_pose={"Root": (-6, 0, 30)})
 DETAILS = [
-    dict(label="FACE", pose={"Root": (-4, 0, 6), "Jaw": (8, 0, 0)}, focus=at(0, -3.2, -0.1), camera=cam(5.4, 0.8)),
-    dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -3.0, 0.0),
-         camera=cam(6.0, 1.0)),
-    dict(label="BONNET FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=at(0, -2.8, 0.2), camera=cam(4.4, 5.0)),
-    dict(label="UNDER THE BONNET", pose={"Root": (-10, 0, 30), "Jaw": (30, 0, 0)}, focus=at(0, -2.8, -0.3),
-         camera=cam(5.0, -1.6)),
+    dict(label="FACE", pose={"Root": (-4, 0, 6), "Jaw": (8, 0, 0)}, focus=at(0, -3.3, -0.2), camera=cam(6.4, 0.15)),
+    dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -3.2, 0.0),
+         camera=cam(6.8, 1.0)),
+    dict(label="BONNET FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=at(0, -3.2, 0.2), camera=cam(5.0, 6.0)),
+    dict(label="UNDER THE BONNET", pose={"Root": (-10, 0, 30), "Jaw": (30, 0, 0)}, focus=at(0, -3.0, -0.3),
+         camera=cam(6.0, -1.6)),
     # The deep mouth, wide open (studkit.shark, deep_mouth). These focus points are on the bent body as built
     # (SHARK.at), since the mouth line already bends with it; the cameras stand back far enough for the bonnet,
     # which the upper jaw lifts over the open mouth.
     dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY),
-         focus=SHARK.at(0, -2.45, -0.08), camera=cam(7.4, 0.25)),
+         focus=SHARK.at(0, -2.55, -0.08), camera=cam(8.4, 0.25)),
     dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY),
-         focus=SHARK.at(0, -2.60, -0.08), camera=cam(7.4, 0.5)),
+         focus=SHARK.at(0, -2.70, -0.08), camera=cam(8.4, 0.5)),
     # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
     # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
     dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY),
-         focus=SHARK.at(0, -2.40, -0.10), camera=cam(6.6, 0.15)),
-    dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=at(0, -0.6, 0.4), camera=cam(6.4, 0.6)),
+         focus=SHARK.at(0, -2.60, -0.10), camera=cam(7.4, 0.15)),
+    dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=at(0, -0.6, 0.7), camera=cam(7.4, 0.6)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.6, 0.3), camera=cam(7.0, 0.9)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.2), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'skull_scale': 0.6}

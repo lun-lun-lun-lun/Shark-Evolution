@@ -1,13 +1,13 @@
 {
   "model": "blue-shark",
-  "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v13: rounded pieces off its flat map (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "fc6257e8fbde425b",
-    "weights": "11d98d7d057b08ec",
-    "uvs": "7c6bf4e827ae63be",
+    "weights": "19672f6673a30406",
+    "uvs": "da50784f1ce61bf5",
     "rig": "0e2155babbc24c89",
-    "texture": "23b7c99cd232328d"
+    "texture": "c49d6e162d20b9d9"
   },
   "triangles": 3580,
   "bones": 32

@@ -1,0 +1,33 @@
+{
+ "date": "2026-11-03 13:05",
+ "before": {
+  "sampleNearNs": 43.4000015957281,
+  "frames": 429,
+  "nearUs": 0.03300025127828121,
+  "frameP50": 6.98052579537034,
+  "frameP95": 8.99716466665268,
+  "heightNs": 327.2100002504885,
+  "on": false,
+  "waves": 0
+ },
+ "wave": {
+  "x": 0.0,
+  "z": -808.0,
+  "dirX": -0.0,
+  "dirZ": 1.0,
+  "peak": 1793729181.958555
+ },
+ "peak": {
+  "sampleNearNs": 114.229999599047,
+  "frames": 417,
+  "nearUs": 0.10500021744519472,
+  "frameP50": 6.983248982578516,
+  "frameP95": 9.992060251533985,
+  "heightNs": 591.6349997278303,
+  "on": true,
+  "waves": 1
+ },
+ "leap": false,
+ "dropletsInFlight": 0,
+ "errors": []
+}

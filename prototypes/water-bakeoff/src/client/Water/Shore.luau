@@ -260,10 +260,10 @@ end
 
 -- Where the drawn surface meets the island at point `index`: the band's middle, out to sea from the
 -- waterline by EDGE of its half width, and the surface's height there.
-local function waterline(island: Island, index: number, now: number, cameraPosition: Vector3): (Vector3, number)
+local function waterline(island: Island, index: number, now: number): (Vector3, number)
 	local centre = island.centre
 	local radial = island.radials[index]
-	local height = Surface.drawnHeight(island.seaX[index], island.seaZ[index], now, cameraPosition)
+	local height = Surface.drawnHeight(island.seaX[index], island.seaZ[index], now)
 	local out = across(island, height) + EDGE * WIDTH / 2
 	return Vector3.new(centre.X + out * radial.X, height + LIFT, centre.Z + out * radial.Z), height
 end
@@ -298,10 +298,12 @@ function Shore.update(now: number, cameraPosition: Vector3, surfaceY: number)
 		return
 	end
 	slice = slice % SLICES + 1
+	local centreX, centreZ = Surface.centre()
 	for _, island in islands do
 		-- Out where the swell is drawn flat, place the whole line once and leave it.
-		local offset = island.centre - cameraPosition
-		local reach = math.sqrt(offset.X * offset.X + offset.Z * offset.Z) - island.radius - WIDTH
+		local offsetX = island.centre.X - centreX
+		local offsetZ = island.centre.Z - centreZ
+		local reach = math.sqrt(offsetX * offsetX + offsetZ * offsetZ) - island.radius - WIDTH
 		local flat = reach > FLAT_BEYOND
 		if flat and island.flat then
 			continue
@@ -310,7 +312,7 @@ function Shore.update(now: number, cameraPosition: Vector3, surfaceY: number)
 		local first = if flat then 1 else slice
 		local step = if flat then 1 else SLICES
 		for index = first, SEGMENTS, step do
-			local point, height = waterline(island, index, now, cameraPosition)
+			local point, height = waterline(island, index, now)
 			local radial = island.radials[index]
 			island.points[index].WorldCFrame = CFrame.fromMatrix(point, island.tangents[index], island.sides[index])
 			local rising = height >= island.heights[index]
@@ -336,12 +338,12 @@ function Shore.update(now: number, cameraPosition: Vector3, surfaceY: number)
 	table.clear(ringCFrames)
 	for index = slice, #rings, SLICES do
 		local ring = rings[index]
-		local dx = ring.x - cameraPosition.X
-		local dz = ring.z - cameraPosition.Z
+		local dx = ring.x - centreX
+		local dz = ring.z - centreZ
 		local flat = dx * dx + dz * dz > FLAT_BEYOND * FLAT_BEYOND
 		if not (flat and ring.flat) then
 			ring.flat = flat
-			local height = Surface.drawnHeight(ring.x, ring.z, now, cameraPosition)
+			local height = Surface.drawnHeight(ring.x, ring.z, now)
 			table.insert(ringParts, ring.part)
 			table.insert(ringCFrames, CFrame.new(ring.x, height + LIFT, ring.z))
 		end

@@ -1,0 +1,21 @@
+# Built places and Rojo output
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+sourcemap.json
+
+# Wally packages (wally.toml is the source of truth)
+Packages/
+ServerPackages/
+DevPackages/
+
+# Downloaded type definitions and selene's generated Roblox standard library
+.cache/
+roblox.yml
+
+# Playtest screenshots
+tools/shots/
+tools/perf/*.png
+
+# Models gathered for Studio's 3D Importer (tools/gather_imports.py)
+art/import/

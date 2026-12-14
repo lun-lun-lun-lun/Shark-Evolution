@@ -1,13 +1,13 @@
 {
   "model": "moby",
-  "approved": "2026-10-31",
-  "note": "v3: retopo, one shared stud tile 3 times as wide, 9928 -> 4328 triangles (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v4: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "1e5b7d7d742ad5b3",
     "weights": "c822947f3f27a85c",
     "uvs": "ea4752e68b16321a",
     "rig": "b1d9422d33a3f7ca",
-    "texture": "8b37a0d229a3491f",
+    "texture": "caf7fabc04a93e5e",
     "materials": "1158ddd6040fdd98"
   },
   "triangles": 4328,

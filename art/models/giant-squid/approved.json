@@ -1,14 +1,14 @@
 {
   "model": "giant-squid",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "approved": "2026-11-06",
+  "note": "v3: the mantle ends are flat swatches (the user, 2026-11-06: \"Yes, redraw them\"); not yet reviewed",
   "fingerprint": {
-    "mesh": "290e49ed846861e6",
+    "mesh": "5873649eb3b4ef45",
     "weights": "ffd9064bb1132c81",
-    "uvs": "8b5a2bb54ac1499a",
+    "uvs": "09f000db86fe33af",
     "rig": "63a5e2e0c05f7636",
-    "texture": "9e2ab677e90533bf",
-    "tint": "75688257ff22db4a"
+    "texture": "83896ffc798ecc36",
+    "tint": "b031d65a4e00fc6a"
   },
   "triangles": 924,
   "bones": 6

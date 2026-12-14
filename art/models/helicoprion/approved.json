@@ -1,13 +1,13 @@
 {
   "model": "helicoprion",
-  "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v13: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "e8693c87041027a5",
-    "weights": "fea41d6c42e59d44",
-    "uvs": "cb1b6ac18f43e6d2",
+    "weights": "27ab490fd167f3b6",
+    "uvs": "6e774387b98921e1",
     "rig": "7cd1eb21a2f996aa",
-    "texture": "f4fa2a180bf415be"
+    "texture": "48789bc0e3d30e8d"
   },
   "triangles": 4662,
   "bones": 32

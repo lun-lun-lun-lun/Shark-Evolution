@@ -1,0 +1,242 @@
+[
+ {
+  "version": "0.747.0.7471481",
+  "job": "start"
+ },
+ {
+  "parts": 2472,
+  "kinds": {
+   "cylinderAsBox": 145,
+   "sphere": 16,
+   "slope": 4,
+   "box": 2452
+  },
+  "native": 7.691200007684529,
+  "unit": "ms once",
+  "job": "map: build the tree"
+ },
+ {
+  "roblox": 3.686349999043159,
+  "hitShare": 0.94625,
+  "agree": 0.9815,
+  "worst": 15.448641859982327,
+  "plain": 6.873000005725771,
+  "native": 1.2781500117853284,
+  "unit": "us a query",
+  "job": "map: ray straight down, 60 studs"
+ },
+ {
+  "roblox": 4.298649990232661,
+  "hitShare": 0.478,
+  "agree": 0.9925,
+  "worst": 38.17784438628879,
+  "plain": 6.713024995406158,
+  "native": 1.3412749976851046,
+  "unit": "us a query",
+  "job": "map: ray any way, 40 studs"
+ },
+ {
+  "roblox": 2.964774990687147,
+  "hitShare": 0.17325,
+  "agree": 0.96825,
+  "worst": 2.255907149597316,
+  "plain": 5.580099998041987,
+  "native": 1.0801499884109944,
+  "unit": "us a query",
+  "job": "map: sphere swept 4 studs (a frame's travel)"
+ },
+ {
+  "roblox": 5.238300000200979,
+  "hitShare": 0.51275,
+  "agree": 0.9285,
+  "worst": 26.139261919550236,
+  "plain": 6.747074992745183,
+  "native": 1.4088000025367364,
+  "unit": "us a query",
+  "job": "map: sphere swept 40 studs"
+ },
+ {
+  "roblox": 1.9103500089840963,
+  "note": "Roblox's is by each part's bounding box, ours by the shape itself",
+  "agree": 1,
+  "plain": 3.106974996626377,
+  "native": 0.7571250025648624,
+  "unit": "us a query",
+  "job": "map: sphere overlap, radius 1.2"
+ },
+ {
+  "roblox": 5.772325006546453,
+  "note": "Roblox's is by each part's bounding box, ours by the shape itself",
+  "agree": 0.99775,
+  "plain": 4.389850000734441,
+  "native": 1.0850749968085438,
+  "unit": "us a query",
+  "job": "map: sphere overlap, radius 6"
+ },
+ {
+  "parts": 1500,
+  "kinds": {
+   "cylinderAsBox": 0,
+   "sphere": 0,
+   "slope": 1500,
+   "box": 0
+  },
+  "native": 2.4102000170387328,
+  "unit": "ms once",
+  "job": "1,500 slopes: build the tree"
+ },
+ {
+  "roblox": 2.9607749893330038,
+  "hitShare": 0.669,
+  "agree": 1,
+  "worst": 0,
+  "plain": 6.1918499995954335,
+  "native": 1.1643000034382567,
+  "unit": "us a query",
+  "job": "1,500 slopes: ray straight down, 60 studs"
+ },
+ {
+  "roblox": 3.936149994842708,
+  "hitShare": 0.56,
+  "agree": 1,
+  "worst": 0,
+  "plain": 7.022274992777966,
+  "native": 1.3998750073369592,
+  "unit": "us a query",
+  "job": "1,500 slopes: ray any way, 40 studs"
+ },
+ {
+  "roblox": 3.1330499914474785,
+  "hitShare": 0.14025,
+  "agree": 0.9705,
+  "worst": 3.1242491585590346,
+  "plain": 5.371549996198155,
+  "native": 1.1607999913394451,
+  "unit": "us a query",
+  "job": "1,500 slopes: sphere swept 4 studs (a frame's travel)"
+ },
+ {
+  "roblox": 6.338299994240515,
+  "hitShare": 0.65825,
+  "agree": 0.87225,
+  "worst": 34.585484651760034,
+  "plain": 7.541250000940636,
+  "native": 1.5331000031437725,
+  "unit": "us a query",
+  "job": "1,500 slopes: sphere swept 40 studs"
+ },
+ {
+  "roblox": 1.7020999948726967,
+  "note": "Roblox's is by each part's bounding box, ours by the shape itself",
+  "agree": 0.8885,
+  "plain": 2.81617499422282,
+  "native": 0.7272500079125166,
+  "unit": "us a query",
+  "job": "1,500 slopes: sphere overlap, radius 1.2"
+ },
+ {
+  "roblox": 5.609799991361797,
+  "note": "Roblox's is by each part's bounding box, ours by the shape itself",
+  "agree": 0.94375,
+  "plain": 4.552975005935878,
+  "native": 1.0823000047821552,
+  "unit": "us a query",
+  "job": "1,500 slopes: sphere overlap, radius 6"
+ },
+ {
+  "robloxBounds": 28.59998494386673,
+  "note": "roblox: a ball part moved to each mouth and GetPartsInPart; robloxBounds: GetPartBoundsInRadius, by bounding boxes",
+  "job": "20 hurtboxes: every mouth against every body",
+  "roblox": 120.99999003112316,
+  "ourHits": 1,
+  "robloxHits": 1,
+  "plain": 14.899997040629387,
+  "native": 3.500026650726795,
+  "unit": "us a tick",
+  "n": 20
+ },
+ {
+  "roblox": 19.599974621087313,
+  "ourHits": 2,
+  "robloxHits": 2,
+  "n": 20,
+  "plain": 29.89999484270811,
+  "native": 7.499998901039362,
+  "unit": "us a tick",
+  "job": "20 hurtboxes: every body against every body"
+ },
+ {
+  "roblox": 56.00001895800233,
+  "note": "roblox: BulkMoveTo on anchored parts; ours: five array writes a box",
+  "n": 20,
+  "plain": 0.700005330145359,
+  "native": 0.400003045797348,
+  "unit": "us a frame",
+  "job": "20 hurtboxes: move them all"
+ },
+ {
+  "robloxBounds": 321.10000029206276,
+  "note": "roblox: a ball part moved to each mouth and GetPartsInPart; robloxBounds: GetPartBoundsInRadius, by bounding boxes",
+  "job": "200 hurtboxes: every mouth against every body",
+  "roblox": 1424.8999650590122,
+  "ourHits": 3,
+  "robloxHits": 3,
+  "plain": 1434.9999837577343,
+  "native": 224.69996474683285,
+  "unit": "us a tick",
+  "n": 200
+ },
+ {
+  "roblox": 201.00001711398363,
+  "ourHits": 8,
+  "robloxHits": 8,
+  "n": 200,
+  "plain": 2544.0999888814986,
+  "native": 651.800015475601,
+  "unit": "us a tick",
+  "job": "200 hurtboxes: every body against every body"
+ },
+ {
+  "roblox": 682.9000194557011,
+  "note": "roblox: BulkMoveTo on anchored parts; ours: five array writes a box",
+  "n": 200,
+  "plain": 6.099988240748644,
+  "native": 2.800021320581436,
+  "unit": "us a frame",
+  "job": "200 hurtboxes: move them all"
+ },
+ {
+  "robloxBounds": 1302.9000256210566,
+  "note": "roblox: a ball part moved to each mouth and GetPartsInPart; robloxBounds: GetPartBoundsInRadius, by bounding boxes",
+  "job": "1000 hurtboxes: every mouth against every body",
+  "roblox": 9178.100037388504,
+  "ourHits": 15,
+  "robloxHits": 15,
+  "plain": 39088.70002487674,
+  "native": 6090.700044296682,
+  "unit": "us a tick",
+  "n": 1000
+ },
+ {
+  "roblox": 1815.3999699279666,
+  "ourHits": 48,
+  "robloxHits": 48,
+  "n": 1000,
+  "plain": 68985.80002598464,
+  "native": 19649.800029583275,
+  "unit": "us a tick",
+  "job": "1000 hurtboxes: every body against every body"
+ },
+ {
+  "roblox": 5543.299950659275,
+  "note": "roblox: BulkMoveTo on anchored parts; ours: five array writes a box",
+  "n": 1000,
+  "plain": 43.79998426884413,
+  "native": 13.399985618889332,
+  "unit": "us a frame",
+  "job": "1000 hurtboxes: move them all"
+ },
+ {
+  "job": "done"
+ }
+]

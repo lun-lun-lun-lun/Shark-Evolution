@@ -49,20 +49,20 @@ studkit makes tint maps (2026-10-31; toolkit.md, `TINT_PARTS` and `TINTS`):
 
 ## Player sharks: the size tiers
 
-- The user's ladder, smallest first: T, XS, S, M, L, XL, XXL, SP (Super), SPL (Super Large), H, MG, G, C, U (∞) and a secret top tier, "???". [size-tiers](../../../../wiki/systems/size-tiers.md) holds it with the picks so far and the open questions: sizes, the rest of the roster and where the lemon shark sits.
-- **Roster** (user, 2026-10-30): for now it stops at XXL, with 34 sharks, 4 to 6 per tier, listed on the size-tiers page with a first wave of three per tier and what each shark is known for. Build the first wave in tier order. Most are well-known real species that Hungry Shark also uses, so each needs our own face, colours and signature, never theirs (style.md, "Originality"). Later, SP gets a monster in the spirit of the one in the game *Iron Lung*: ours takes the role and the dread but gets its own design (D14).
+- The user's ladder, smallest first: S, M, L, XL, XXL, SP (Super), SPL (Super Large), H, MG, G, C, U (∞) and a secret top tier, "???". [size-tiers](../../../../wiki/systems/size-tiers.md) holds it with the picks so far and the open questions: sizes, the rest of the roster and where the lemon shark sits.
+- **Roster** (user, 2026-10-30): for now it stops at XXL, with 34 sharks, 4 to 15 per tier, listed on the size-tiers page with a first wave for each tier and what each shark is known for. Build the first wave in tier order. Most are well-known real species that Hungry Shark also uses, so each needs our own face, colours and signature, never theirs (style.md, "Originality"). Later, SP gets a monster in the spirit of the one in the game *Iron Lung*: ours takes the role and the dread but gets its own design (D14).
 - **Several sharks share a tier**, so make them differ at a glance: by outline first (a hammer head, a saw snout, a giant open mouth), then by colour and markings.
 - Each tier's shark is its own mesh with the shark bone names, so animations carry over between tiers.
 - Proportions and outline by tier: style.md, "Size tiers". Every tier must differ from its neighbours by outline, not only by size (readability test 1).
 - SP and above are bigger than any real shark, so they need designs of their own: prehistoric, mythic, and something cosmic for Unbound. Keep them original (style.md, "Originality").
 - Don't mirror Hungry Shark World's roster, which puts specific species in each of its XS–XXL tiers. Check the roster against it before fixing ours.
-- **Building a tier shark** (2026-10-31, all 34 from T to XXL):
-  - **Each shark gets its own body plan** (user, 2026-10-31: "I feel like the sharks so far have had very similar shapes, I want them to be more different"). Copying the lemon shark's recipe gave the first two its head, mouth line and body in other colours. Start from what the real species looks like and push it: snout length, head shape, cross-section (round, flat or tall), where the thickness sits along the body, fin sizes and places, and the tail. The T and XS sharks show the range: a low dart with a spoon snout (lanternshark), a round-nosed tube (cookiecutter), and a flat, long-tailed walker with leg-like fins (epaulette).
+- **Building a tier shark** (2026-10-31, all 34 from S to XXL):
+  - **Each shark gets its own body plan** (user, 2026-10-31: "I feel like the sharks so far have had very similar shapes, I want them to be more different"). Copying the lemon shark's recipe gave the first two its head, mouth line and body in other colours. Start from what the real species looks like and push it: snout length, head shape, cross-section (round, flat or tall), where the thickness sits along the body, fin sizes and places, and the tail. The smaller S sharks show the range: a low dart with a spoon snout (lanternshark), a round-nosed tube (cookiecutter), and a flat, long-tailed walker with leg-like fins (epaulette).
   - **Build it with `studkit.shark`** (toolkit.md). It holds the lemon shark's bones, face rig, mouth, jaw and pose helpers as functions of a shape, so a recipe is mostly stations, a mouth line, eyes, fins and joints, and animations still carry over. The lemon shark keeps its own recipe.
   - **Exaggerate the outline** (user, 2026-10-31; style.md, "Silhouettes"). Keep the real stations as `_REAL`, then sculpt and bend them. Root every fin on the body with `curved_fin`, and take the fin bones from the fins (`fin_bone`), so fins and bones follow the shape. Anything placed in absolute coordinates moves with a bend (`lift`): the gills' height, the eye, the mouth line, custom parts and camera focus points. Or keep the bend level over the head, so the face stays put. The great white's recipe shows the pattern.
-  - **Compare the shapes** with `scripts/lineup.py`, which draws sharks side by side from the side, from above and head-on, as silhouettes at one scale. Tier-mates must differ there, not only in colour.
-  - **Size:** T sharks share the lemon shark's 7.9 studs, and each tier is 1.2 × 3.2^(1/6) ≈ 1.457 times the one below, so XXL is 9.56 times T (user, 2026-10-31: "make the size difference between the biggest and smallest sharks 3.2x bigger (bigger sharks scale up accordingly, no scaling down)"; it was 1.2 times, XXL 2.99). Draw every shark at the template's scale and pass `scale`: XS 1.456709, S 2.122002, M 3.09114, L 4.502893, XL 6.559406, XXL 9.555149. The wiki's size-tiers page holds the lengths. A `DETAILS` entry labelled "AT SHARK SCALE" (distance 13.5 times the scale, height 0.3) lets `scripts/scale_sheet.py` put the shark beside the lemon shark.
-  - **Stud tiles from XS up:** a shark bigger than about 10 studs can't hold fixed-size studs in its map ("Fixed-size studs on big models", below). Since the tiers were spread out, that's every tier but T. Pass `tile=` to `Shark` with a matching `STUD_TILES`.
+  - **Compare the shapes** with `scripts/lineup.py`, which draws sharks side by side from the side, from above and head-on, as silhouettes at one scale. Tier-mates must differ there, not only in colour. S's sizes are far apart, so line up its sharks of one size.
+  - **Size:** the smallest S sharks share the lemon shark's 7.9 studs, and each step of size is 1.2 × 3.2^(1/6) ≈ 1.457 times the one below, so XXL is 9.56 times the lemon shark (user, 2026-10-31: "make the size difference between the biggest and smallest sharks 3.2x bigger (bigger sharks scale up accordingly, no scaling down)"; it was 1.2 times, XXL 2.99). Draw every shark at the template's scale and pass `scale`: S 1, 1.456709 or 2.122002 (it has three sizes, user, 2026-11-05), M 3.09114, L 4.502893, XL 6.559406, XXL 9.555149. The wiki's size-tiers page holds the lengths. A `DETAILS` entry labelled "AT SHARK SCALE" (distance 13.5 times the scale, height 0.3) lets `scripts/scale_sheet.py` put the shark beside the lemon shark.
+  - **Stud tiles from 10 studs up:** a shark bigger than about 10 studs can't hold fixed-size studs in its map ("Fixed-size studs on big models", below). Since the tiers were spread out, that's every shark but S's smallest size. Pass `tile=` to `Shark` with a matching `STUD_TILES`.
     - Bigger tiles make bigger plates and fewer triangles; each variant costs map room.
     - The first wave used tiles of 1.2 studs at S and M, 1.5 at L and 1.8 at XL and XXL, with 3 variants, cut to 2 where studs fell under the floor.
     - At the spread-out sizes, the megalodon (79 studs) fits only with 3.4-stud tiles and 1 variant: 4,810 triangles, 5.24 px studs. Each recipe's docstring and feedback log give its tiles.
@@ -106,19 +106,19 @@ studkit makes tint maps (2026-10-31; toolkit.md, `TINT_PARTS` and `TINTS`):
 
 ### Personality
 
-Each of the 34 sharks has an archetype drawn from its real behaviour, set in its recipe as `PERSONALITY` (style.md, "Personality"; the research is in `reports/Shark character personality design.md`). No two sharks in a tier share a temperament family:
+Each of the 34 sharks has an archetype drawn from its real behaviour, set in its recipe as `PERSONALITY` (style.md, "Personality"; the research is in `reports/Shark character personality design.md`). No two sharks of one built size share a temperament family:
 
 | Tier | Shark | Archetype | What its face and shape show |
 |---|---|---|---|
-| T | Lemon shark | The Eager Rookie (sunny) | The starter, eyes forward and wide open, eager raised brows, an upturned grin of small pointed teeth |
-| T | Dwarf lanternshark | The Night-Light (gentle) | Shy and wide-eyed, the roster's biggest eyes glancing down and away, worried brows, a small smile of tiny needles |
-| T | Cookiecutter shark | The Cheeky Nibbler (trickster) | A cocked brow, a smug lower lid and a lopsided grin with its lips parted on a saw of huge lower teeth |
-| T | Bamboo shark | The House Cat (chill) | Drowsy half-lidded cat's-slit eyes, whisker barbels, a tiny smile of small pegs |
-| XS | Epaulette shark | The Little Cadet (explorer) | Brave and determined, level brows, a steady focused look ahead and its chin up, the eyespots worn like shoulder badges |
-| XS | Horn shark | The Grouch (tough) | Horn brows in a scowl over half-shut glaring eyes, a downturned mouth and purple-stained teeth, head lowered |
-| XS | Bonnethead | The Beachcomber (foodie) | Mellow and friendly, relaxed lids, an easy smile, nibbling teeth with crushers behind |
-| XS | Swell shark | The Scaredy-Puff (gentle) | Huge round gold cat's eyes with tiny pupils glancing back, pinched worried brows, a nervous little grimace of teeth |
-| XS | Spiny dogfish | The Pack Pup (sunny) | Perky and happy, smiling eyes and raised brows, an open-mouthed pant showing a zigzag of small blades |
+| S | Lemon shark | The Eager Rookie (sunny) | The starter, eyes forward and wide open, eager raised brows, an upturned grin of small pointed teeth |
+| S | Dwarf lanternshark | The Night-Light (gentle) | Shy and wide-eyed, the roster's biggest eyes glancing down and away, worried brows, a small smile of tiny needles |
+| S | Cookiecutter shark | The Cheeky Nibbler (trickster) | A cocked brow, a smug lower lid and a lopsided grin with its lips parted on a saw of huge lower teeth |
+| S | Bamboo shark | The House Cat (chill) | Drowsy half-lidded cat's-slit eyes, whisker barbels, a tiny smile of small pegs |
+| S | Epaulette shark | The Little Cadet (explorer) | Brave and determined, level brows, a steady focused look ahead and its chin up, the eyespots worn like shoulder badges |
+| S | Horn shark | The Grouch (tough) | Horn brows in a scowl over half-shut glaring eyes, a downturned mouth and purple-stained teeth, head lowered |
+| S | Bonnethead | The Beachcomber (foodie) | Mellow and friendly, relaxed lids, an easy smile, nibbling teeth with crushers behind |
+| S | Swell shark | The Scaredy-Puff (gentle) | Huge round gold cat's eyes with tiny pupils glancing back, pinched worried brows, a nervous little grimace of teeth |
+| S | Spiny dogfish | The Pack Pup (sunny) | Perky and happy, smiling eyes and raised brows, an open-mouthed pant showing a zigzag of small blades |
 | S | Blacktip reef shark | The Lookout (gentle) | Jumpy and alert, wide eyes with small pupils, high brows, a small worried mouth, head up |
 | S | Zebra shark | The Yogi (chill) | Serene half-closed eyes, a faint smile, its mouth resting slightly open |
 | S | Wobbegong | The Shaggy Stubborn (tough) | Unimpressed flat lids over slit-pupil ambush eyes, a flat mouth in its beard with two upper and three lower fangs peeking out |
@@ -183,6 +183,20 @@ Lessons from the first pass (2026-10-31):
   - Parked blink lids can poke out of thin parts of the head. Look from below with the mouth open too: the thresher's lids showed through the roof of its open mouth there, and the hammerhead's out of the hammer's underside.
   - On a hammer, resting lids pulled back (SURPRISED, bites) show as thin folds above and below the eye, because the eye is taller than the hammer's tip. That's still open.
   - A glow rim as deep as the white read as goggles on the sixgill shark. `geo.eye`'s rim is now a thin plate behind the white's face.
+- **Each shark its own, 2026-11-24.** Things the round turned up (style.md, "Each shark its own, on jaws built for their teeth"; toolkit.md, "Solid teeth, heavy jaws and marks"):
+  - Count the teeth before rendering: a tooth is three quarters of its spacing, so width and `shrink` set how many fit. A hunter's upper row reads best at 10 to 17.
+  - The front teeth are the hardest to make big. The slot at the front of the mouth is limited by the snout above and by half the jaw's depth below, so a slim snout (the blue shark's, Cretoxyrhina's) keeps short front teeth however deep its chin; the side teeth are the ones that show.
+  - On a round head the lower lip sits well inside the upper one, so the upper side teeth lean in and read smaller than the lower ones from three-quarters (the megalodon's, the sixgill's). A lower tooth's width is capped at the upper row's spacing, so a saw grows taller, not broader (the cookiecutter's).
+  - A fang taller than the resting slot is tipped back into the mouth out of sight. One row takes one tooth form, so dagger fangs can't stand among blade side teeth; `fangs` picks an off-centre pair when the row's count is odd, so tune the width for parity.
+  - A long thin dagger with more `bend` than its root is deep turns its lower faces inside out (the winding check catches it). The goblin shark's nails are `bend=0.18, thick=0.8`.
+  - White teeth on a wide white rim don't read: the tiger shark and the sand tiger paint the lower rim as gum (`gums="realistic"` with `gum=` and `rows=` held at the light level). That makes a face fiercer, so use it where the archetype can take it.
+  - Moving the mouth corner back moves what hangs off it: the eye and its parked lids, the first gill slit (keep it behind the corner and off station seams), barbels, the colour line's dip, `HEAD_END`-style constants in a `part()` function, `joints[0]`, and every bite camera. The swell shark's puff tore at its new corners until a station that doesn't swell went in behind them; the frilled shark's throat came out under its neck until `throat=0.5`.
+  - A snout drawn out to a needle reads as a bill (the mako's first try, shortened on review), and two long snouts in one tier stop being a signature. Compare a tier's outlines with `scripts/lineup.py` before settling one shark's.
+  - Barbels that hang straight down in front of the mouth read as tusks. Sweep them out and back (the bamboo, epaulette and nurse sharks').
+  - `geo.fin` paints two parts, so a fin with a pale band under a dark tip is built in two lengths meeting on one station (the blacktip's). `SHARK.gills` and `SHARK.scars` lay three pieces a mark, 36 triangles; a shark at the limit calls `gill_slit` with two (the megalodon). `torn()` adds three stations a notch, which the megalodon's budget couldn't take: its recipe has its own `_bitten`.
+  - A body's front edge can't be notched: the hammerhead's notch is two flat lobes in the hammer's plane, and reads from above only.
+  - Pointed teeth made the gentle Ptychodus look fierce, so its lip teeth stay blunt plates: solid teeth are for sharks whose archetype shows them.
+  - Lengths moved with the outlines (the thresher 43 to 47 studs, the goblin 27.5 to 31.5, Cretoxyrhina 80 to 84.5 and others). The wiki's size-tiers page, `SharkSeats`, `SharkHulls` and `SectionData` describe the meshes in the game, which are the old ones until these are imported, at the developer's yes.
 - Archetype names and hooks must be original too. The hammerhead was first called "The Lone Ranger", a famous character's name, so it's The Stoic. The great white's hook is its curiosity, an idle that spy-hops to look around, not its grin, which would lean on Finding Nemo's great white.
 
 ### Fixed-size studs on big models
@@ -220,6 +234,7 @@ The reference fish is `art/models/reef-fish/`, approved at v2 (2026-10-31).
 - **Rig:** Root (no weights), a body bone and one or two tail bones. The game sways the tail bones on the nearest fish, and sways rigid fish by CFrame ([animation](../../../../wiki/systems/animation.md)).
 - **Variants:** a species is one recipe; colour variants are tints (above). Different body shapes are different recipes.
 - **Size:** build at the game size. A `DETAILS` entry with the lemon shark's side-view camera (distance 13.5, height 0.3) renders the fish at the shark's scale for a side-by-side check.
+- **Drawn bigger, and vibrant** (user, 2026-11-06): the game draws small fish up to 2.4 times as long as they're built (`drawScale`, [fish-simulation](../../../../wiki/systems/fish-simulation.md#tier-a-calm-schools)), so keep building them at their real size, and give each species a saturated colour of its own that holds in the water (style.md, "Colour"). No silver flanks and no pale bodies: they vanish. A new or changed colour map is a new upload (AGENTS.md).
 - **Big fish:** a 256² map draws fixed-size studs at a readable size only on fish up to about 3.5 studs long (the tuna is 3.1). Bigger fish use shared stud tiles: the ocean sunfish (5.4 studs), the barracuda (10.1) and Leedsichthys (13.3). Tile only a few parts, with 3 variants each, or the studs drop under the 4.5 px floor.
 - **Markings on a tiled body** are thin flat plates or whole plates in another part, not painted stamps. The barracuda's bars started as stamps, which need the flank's own plates in the map, and that pushed its studs under the floor.
 
@@ -230,6 +245,7 @@ The reference fish is `art/models/reef-fish/`, approved at v2 (2026-10-31).
   - **Rejected:** a second, inflated mesh swapped in with a pop (two assets), and tweening the MeshPart's Size (uniform, so the eyes and fins grow too).
 - **Spines cost triangles:** 27 spines came to 836; 14 fit the 700 budget.
 - **Readability:** the puffed silhouette must read at 48 px, so the puffed pose is in `POSE_TESTS` and is the hero shot. It reads as a spiky ball.
+- **The puffed pose as a mesh of its own (2026-11-13):** pooled fish are rigid, so the puff bones can't move them. The recipe also exports the puffed pose baked into a bone-free mesh, `pufferfish_puffed_rigid.fbx` (`EXPORTS` with `pose=puffed()`: the same faces, UVs and colour map, 680 triangles, 1.35 × 1.54 × 1.20 studs against the calm 0.90 × 1.41 × 0.80), which the game swaps in while a pufferfish is puffed ([fish-simulation](../../../../wiki/systems/fish-simulation.md#scatter-decided)). It's an upload of its own: the developer sees it and says yes to it first.
 - It's probably a hazard, but hazards aren't designed yet (wiki "Not designed yet"). Warning cues such as spines and contrasting spots can sit on a friendly face.
 
 ## Crabs
@@ -246,6 +262,15 @@ The reference fish is `art/models/reef-fish/`, approved at v2 (2026-10-31).
 ## People
 
 **Don't build people with this skill.** They're real Roblox avatars, R6 or R15 with their clothing and accessories, taken from the friends of the players in the server or a curated list of 100+ accounts (user, 2026-10-30). The wiki's [people](../../../../wiki/systems/people.md) page has the design. What the skill decides for people is only how their eat effect looks: blocky red bits (style.md, "Colour").
+
+## Sections and skeletons (user, 2026-11-05)
+
+The user: "split sharks and other enemies into around 12 sections (potentially much less or much more depending on size) that can be bit apart to reveal the skeleton. Do research and find references for the flesh and skeletons of each." Each new creature that can be bitten needs an `INSIDES` block ([toolkit.md](toolkit.md#sections-and-skeletons-2026-11-05)), with its anatomy looked up first. The [report](../../../../reports/Shark%20bites%20flesh%20and%20skeletons.md) has what's inside every model built so far, with sources. In short:
+
+- **Sharks:** cartilage, so blocky tile-stamped blue-white, no ribs to speak of, and white flesh with a strip of plum. A shark's skeleton isn't bone: don't draw it like a fish's.
+- **Fish:** real bone, long ribs, spines and rays. **Whales:** cream blubber over plum meat, a huge skull, flukes with no bone beyond the column. **Turtles:** the shell is the skeleton's roof. **Crabs:** the shell is the skeleton, so struts under it. **Squid and jellies:** no bones at all (a pen and a beak, or loops and a core).
+- **Giants and vehicles:** their own kind: dark or glowing bones; hull frames from the hull's real outline, with no blood.
+- **People** have no sections and aren't built here: they lose limbs and parts of limbs as avatars ([people](../../../../wiki/systems/people.md#bitten-decided)).
 
 ## Other release creatures
 

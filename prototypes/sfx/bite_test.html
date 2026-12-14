@@ -1,0 +1,420 @@
+<title>Shark Bite Test</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* One narrow column for a phone held in one hand: each clip is a card with the bite's
+   own timeline drawn to scale, and its versions side by side under it. */
+:root {
+  --bg: #e9f1f2;
+  --surface: #ffffff;
+  --ink: #0e2830;
+  --muted: #4f6c74;
+  --line: #c9dadd;
+  --was: #5d7880;    /* before: the scripted bite as first heard */
+  --a: #10707c;      /* crunchy */
+  --b: #b5532f;      /* meaty */
+  --stud: #c98a00;   /* the moment that matters: the tear, the playhead */
+  --on-color: #ffffff;
+  --display: "Fredoka", "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1a20; --surface: #11292f; --ink: #e2f0f2; --muted: #93b2b9; --line: #22424a;
+    --was: #a7c1c7; --a: #3fb6c4; --b: #ee8a62; --stud: #f0b437; --on-color: #08161a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1a20; --surface: #11292f; --ink: #e2f0f2; --muted: #93b2b9; --line: #22424a;
+  --was: #a7c1c7; --a: #3fb6c4; --b: #ee8a62; --stud: #f0b437; --on-color: #08161a; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+main { max-width: 560px; margin: 0 auto; display: grid; gap: 18px; }
+h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; line-height: 1.1; }
+h2 { font-size: 1.12rem; line-height: 1.25; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 62ch; }
+
+.music {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+}
+.music .label { font-weight: 700; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button {
+  font: inherit; font-size: 0.95rem; border: 0; background: transparent; color: var(--ink);
+  padding: 8px 14px; min-height: 40px; cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.music .hint { color: var(--muted); font-size: 0.85rem; flex-basis: 100%; }
+
+.clip { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 14px; }
+.clip .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+
+.strip { position: relative; height: 62px; }
+.strip .track { position: absolute; left: 0; right: 0; top: 26px; height: 2px; background: var(--line); }
+.strip .hold { position: absolute; top: 21px; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--muted) 28%, transparent); }
+.strip .mark { position: absolute; top: 18px; width: 2px; height: 18px; background: var(--muted); transform: translateX(-1px); }
+.strip .mark.tear { background: var(--stud); width: 4px; transform: translateX(-2px); }
+.strip .name { position: absolute; top: 42px; font: 500 0.72rem/1 var(--mono); color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+.strip .name.first { transform: none; }
+.strip .name.over { top: 4px; }
+.strip .name.tear { color: var(--stud); font-weight: 600; }
+.strip .head { position: absolute; top: 12px; width: 2px; height: 30px; background: var(--stud); opacity: 0; transform: translateX(-1px); }
+.strip .scale { position: absolute; right: 0; top: 4px; font: 0.68rem/1 var(--mono); color: var(--muted); }
+
+.play { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 10px; }
+.play button {
+  font: inherit; font-weight: 700; border-radius: 12px; min-height: 56px; padding: 8px 12px;
+  border: 2px solid currentColor; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; gap: 1px;
+}
+.play button small { font-weight: 400; font-size: 0.8rem; opacity: 0.85; }
+.play button .t { white-space: nowrap; }
+.play button.v { padding-inline: 10px; }
+.play .v-before { --tone: var(--was); }
+.play .v-crunchy { --tone: var(--a); }
+.play .v-meaty { --tone: var(--b); }
+.play .v { color: var(--tone); }
+.play button.v.on { background: var(--tone); color: var(--on-color); border-color: var(--tone); }
+.play button.v.lit:not(.on) { background: color-mix(in srgb, var(--tone) 18%, transparent); }
+.play .both {
+  grid-column: 1 / -1; min-height: 44px; color: var(--ink); border-width: 1px; border-color: var(--line);
+  flex-direction: row; justify-content: center; align-items: center; font-weight: 700;
+}
+.play .both.on { border-color: var(--stud); color: var(--stud); }
+.play.list { grid-template-columns: 1fr; gap: 8px; }
+.play.list button.v { min-height: 60px; padding: 8px 14px; }
+.play.list button small { opacity: 0.9; text-wrap: pretty; }
+.tag {
+  display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; vertical-align: 1px;
+  font: 500 0.68rem/1.5 var(--mono); border: 1px solid currentColor; opacity: 0.85;
+}
+.strip.bar { height: 22px; }
+.strip.bar .track { top: 10px; }
+.strip.bar .head { top: 2px; height: 18px; }
+.section-head { display: grid; gap: 4px; margin-top: 10px; }
+.section-head p { color: var(--muted); font-size: 0.92rem; }
+button:focus-visible { outline: 3px solid var(--stud); outline-offset: 2px; }
+
+details { font-size: 0.85rem; color: var(--muted); }
+summary { cursor: pointer; }
+table { border-collapse: collapse; margin-top: 8px; font: 0.8rem/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+th, td { padding: 2px 10px 2px 0; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+.tablewrap { overflow-x: auto; }
+
+.notes { display: grid; gap: 10px; }
+.notes h2 { font-size: 1.05rem; }
+.notes ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.notes .k { font-weight: 700; }
+.foot { color: var(--muted); font-size: 0.82rem; display: grid; gap: 6px; }
+.foot a { color: inherit; }
+.status { font: 0.8rem var(--mono); color: var(--muted); min-height: 1.2em; }
+@media (prefers-reduced-motion: reduce) { .strip .head { transition: none; } }
+</style>
+
+<main>
+  <header style="display:grid;gap:8px">
+    <h1>Shark bite test</h1>
+    <p class="lede">Which of these sounds most like a bite? Each is one bite, built a different way, with nothing around it. They're matched in loudness, so pick the one that sounds most like a bite, not the loudest one.</p>
+  </header>
+
+  <div id="singles"></div>
+
+  <section class="music" aria-label="Music under the bites">
+    <span class="label">Music under it</span>
+    <span class="seg" role="group" aria-label="Music">
+      <button type="button" id="music-off" data-music="" aria-pressed="true">Off</button>
+      <button type="button" id="music-swim" data-music="swim" aria-pressed="false">Calm</button>
+      <button type="button" id="music-charge" data-music="charge" aria-pressed="false">Fight</button>
+    </span>
+    <span class="hint">Open Water's music, as it plays while swimming (calm) and in a fight.</span>
+  </section>
+
+  <div class="section-head">
+    <h2>The full fights, from before</h2>
+    <p>These still use the earlier layers you said didn't sound like bites. Whichever single bite works goes into them next.</p>
+  </div>
+  <div id="clips" style="display:grid;gap:14px"></div>
+  <p class="status" id="status" role="status">Loading the sounds…</p>
+
+  <section class="notes">
+    <h2>How the single bites are made</h2>
+    <ul>
+      <li><span class="k">Recorded:</span> a real apple bite, there as a reference point. If even this doesn't sound like a bite to you, the trouble is the source and not the method.</li>
+      <li><span class="k">Traced:</span> a new way of making sounds by code. It measures a recording in 22 frequency bands, every fraction of a millisecond, and plays that shape back on fresh noise. None of the recording plays, its room hiss is left out, and every render comes out a little different. <span class="k">Apple, traced</span> is the same bite, to show what tracing keeps.</li>
+      <li><span class="k" style="color:var(--a)">Crunchy:</span> traced celery cracks as the teeth break in, the apple's crunch sped up to a shark's pace, a squish under it, and the jaw thud and low thump from before.</li>
+      <li><span class="k" style="color:var(--b)">Meaty:</span> the jaw thud and a traced squish as the teeth sink in, then a traced chicken carcass ripping, with a crack of bone inside it.</li>
+      <li>They're all at a mid-size shark's pitch, and the great whites are 4 semitones lower. The sea doesn't muffle any of them yet. The earlier bites were cut above 8 kHz for that, and their levelling flattened the cracks, both of which take the edge off a crunch.</li>
+    </ul>
+    <h2>Listen for</h2>
+    <ul>
+      <li>Which one sounds most like a bite? If one is close, what's wrong with it?</li>
+      <li>Does the traced apple sound like the recorded one?</li>
+      <li>Does a shark's bite want to be crunchy, meaty, or both?</li>
+      <li>Is anything harsh, buzzy or sharp on your ears?</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>The fights follow the game's own bite: the snap, the hold and thrash, the tear on the camera kick, and the gulp half a second after it. Each is pitched by the shark's size, about 3.7 semitones lower each time its length doubles.</p>
+    <p>The recordings are free (CC0) ones from <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a>: an apple bite by wadaltmon, celery by feathericci, a wet sponge by breadparticles and a chicken carcass by ProductionNow. Only <span class="k">Apple, recorded</span> plays a recording. Everything else is made by code. Nothing here is uploaded to Roblox.</p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  const master = ctx.createGain();
+  master.connect(ctx.destination);
+  const buffers = new Map();
+  let data = null;
+  let current = null;   // { sources, buttons, card, start, seconds }
+  let music = null;     // { source, gain }
+  const status = document.getElementById("status");
+  const dbToGain = (d) => Math.pow(10, d / 20);
+
+  function buffer(file) {
+    if (!buffers.has(file)) {
+      buffers.set(file, fetch(file).then((r) => {
+        if (!r.ok) throw new Error(file + " didn't load (" + r.status + ")");
+        return r.arrayBuffer();
+      }).then((b) => new Promise((ok, fail) => ctx.decodeAudioData(b, ok, fail))));
+    }
+    return buffers.get(file);
+  }
+
+  function stopClip() {
+    if (!current) return;
+    current.sources.forEach((s) => { try { s.stop(); } catch (e) {} });
+    current.buttons.forEach((b) => b.classList.remove("on"));
+    current.card.querySelectorAll("button.lit").forEach((b) => b.classList.remove("lit"));
+    const head = current.card.querySelector(".head");
+    head.style.opacity = 0;
+    current = null;
+  }
+
+  async function play(card, clip, plan, buttons) {
+    if (ctx.state !== "running") await ctx.resume();
+    stopClip();
+    const bufs = await Promise.all(plan.map((p) => buffer(p.file)));
+    const t0 = ctx.currentTime + 0.06;
+    const sources = [];
+    const starts = [];
+    let t = t0;
+    bufs.forEach((buf, i) => {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(master);
+      src.start(t);
+      sources.push(src);
+      starts.push({ at: t, seconds: buf.duration, button: plan[i].button });
+      t += buf.duration + 0.8;
+    });
+    buttons.forEach((b) => b.classList.add("on"));
+    const me = { sources, buttons, card, starts };
+    current = me;
+    sources[sources.length - 1].onended = () => { if (current === me) stopClip(); };
+    const head = card.querySelector(".head");
+    const tick = () => {
+      if (current !== me) return;
+      const now = ctx.currentTime;
+      const seg = starts.find((s) => now >= s.at && now < s.at + s.seconds);
+      plan.forEach((p) => p.button.classList.toggle("lit", seg && seg.button === p.button));
+      if (seg) {
+        head.style.opacity = 1;
+        head.style.left = (100 * Math.min(1, (now - seg.at) / (clip.seconds || seg.seconds))) + "%";
+      } else {
+        head.style.opacity = 0;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  async function setMusic(state) {
+    document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.music === state)));
+    if (ctx.state !== "running") await ctx.resume();
+    if (music) {
+      const old = music;
+      old.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+      setTimeout(() => { try { old.source.stop(); } catch (e) {} }, 900);
+      music = null;
+    }
+    if (!state) return;
+    status.textContent = "Loading the music…";
+    const buf = await buffer(data.music[state]);
+    status.textContent = "";
+    const source = ctx.createBufferSource();
+    source.buffer = buf;
+    source.loop = true;
+    source.loopEnd = buf.duration - 0.6;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setTargetAtTime(dbToGain(data.musicGainDb), ctx.currentTime, 0.2);
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+    music = { source, gain };
+  }
+
+  function strip(clip) {
+    const el = document.createElement("div");
+    el.className = "strip";
+    el.setAttribute("aria-hidden", "true");
+    const pct = (s) => (100 * s / clip.seconds) + "%";
+    let html = '<div class="track"></div><span class="scale">' + clip.seconds.toFixed(1) + ' s</span>';
+    const named = new Set();
+    clip.events.forEach((e) => {
+      if (e.name === "hold") {
+        html += '<div class="hold" style="left:' + pct(e.at) + ';width:' + pct(e.end - e.at) + '"></div>';
+        html += '<span class="name over" style="left:' + pct((e.at + e.end) / 2) + '">hold and thrash</span>';
+        return;
+      }
+      const cls = e.name === "tear" ? " tear" : "";
+      html += '<div class="mark' + cls + '" style="left:' + pct(e.at) + '"></div>';
+      // in the school, label only the first snap and gulp so the names don't pile up
+      if (!named.has(e.name) || clip.id !== "school") {
+        const edge = e.at / clip.seconds < 0.08 ? " first" : "";
+        html += '<span class="name' + cls + edge + '" style="left:' + pct(e.at) + '">' + e.name + '</span>';
+        named.add(e.name);
+      }
+    });
+    html += '<div class="head"></div>';
+    el.innerHTML = html;
+    return el;
+  }
+
+  const SUBS = {
+    "fight-starter": "Snap, 0.8 s of thrashing, the tear, the throw and the gulp. The sound you'd hear about every two seconds in a fight.",
+    "fight-big": "The same bite from a shark about 4.5 times as long, so every layer is lower and a little longer.",
+    "school": "Unchanged, since this one worked. Five small fish swallowed whole, about 2.5 a second, each a little different.",
+  };
+  const NOTES = { before: "as you heard it", crunchy: "bone leads", meaty: "flesh leads" };
+
+  function render() {
+    const host = document.getElementById("clips");
+    const byId = Object.fromEntries(data.versions.map((v) => [v.id, v]));
+    data.clips.forEach((clip) => {
+      const card = document.createElement("article");
+      card.className = "clip";
+      card.innerHTML = '<div><h2>' + clip.title + '</h2><p class="sub">' + SUBS[clip.id] + '</p></div>';
+      card.appendChild(strip(clip));
+      const row = document.createElement("div");
+      row.className = "play";
+      const versions = clip.versions.map((id) => byId[id]);
+      const plan = versions.map((v) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "v v-" + v.id;
+        b.id = "play-" + v.id + "-" + clip.id;
+        b.innerHTML = '<span class="t">▶ ' + (versions.length > 1 ? v.label : "Play") + "</span>" + (versions.length > 1 ? "<small>" + NOTES[v.id] + "</small>" : "");
+        row.appendChild(b);
+        const step = { file: v.clips[clip.id].file, button: b };
+        b.onclick = () => play(card, clip, [step], [b]).catch(fail);
+        return step;
+      });
+      if (plan.length > 1) {
+        const all = document.createElement("button");
+        all.type = "button";
+        all.className = "both";
+        all.id = "play-all-" + clip.id;
+        all.textContent = "Play all " + plan.length + " in a row";
+        all.onclick = () => play(card, clip, plan, [all]).catch(fail);
+        row.appendChild(all);
+      }
+      card.appendChild(row);
+      const rows = [
+        ["Loudest 400 ms", (x) => x.lufs.toFixed(1) + " LUFS"],
+        ["Lost on a phone speaker", (x) => x.phoneLoss.toFixed(1) + " LU"],
+        ["Energy at 2–5 kHz", (x) => Math.round(100 * x.bright) + "%"],
+        ["Peak", (x) => x.truePeak.toFixed(1) + " dBTP"],
+      ];
+      const det = document.createElement("details");
+      det.innerHTML = '<summary>Measurements</summary><div class="tablewrap"><table><thead><tr><th></th>' +
+        versions.map((v) => '<th>' + v.label + '</th>').join("") + '</tr></thead><tbody>' +
+        rows.map(([k, f]) => '<tr><td>' + k + '</td>' + versions.map((v) => '<td>' + f(v.clips[clip.id]) + '</td>').join("") + '</tr>').join("") +
+        '</tbody></table></div>';
+      card.appendChild(det);
+      host.appendChild(card);
+    });
+  }
+
+  // The single bites: one card, one button each, coloured by family
+  const TONES = { apple: "var(--was)", crunchy: "var(--a)", meaty: "var(--b)" };
+
+  function renderSingles() {
+    const singles = data.singles || [];
+    if (!singles.length) return;
+    const card = document.createElement("article");
+    card.className = "clip";
+    card.innerHTML = '<div><h2>One bite on its own</h2><p class="sub">About half a second each, at a mid-size shark’s pitch. Two are real recordings, there as reference points. They’re quieter than the fights below, which keeps their cracks sharp, so turn your volume up a notch.</p></div>' +
+      '<div class="strip bar" aria-hidden="true"><div class="track"></div><div class="head"></div></div>';
+    const row = document.createElement("div");
+    row.className = "play list";
+    const plan = singles.map((s) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "v";
+      b.id = "play-single-" + s.id;
+      b.style.setProperty("--tone", TONES[s.id.split("-")[0]] || "var(--ink)");
+      const tag = s.kind === "recording" ? '<span class="tag">recording</span>' : "";
+      b.innerHTML = '<span class="t">▶ ' + s.label + tag + '</span><small>' + s.note + '</small>';
+      row.appendChild(b);
+      const step = { file: s.file, button: b };
+      b.onclick = () => play(card, {}, [step], [b]).catch(fail);
+      return step;
+    });
+    const all = document.createElement("button");
+    all.type = "button";
+    all.className = "both";
+    all.id = "play-all-singles";
+    all.textContent = "Play all " + plan.length + " in a row";
+    all.onclick = () => play(card, {}, plan, [all]).catch(fail);
+    row.appendChild(all);
+    card.appendChild(row);
+    const det = document.createElement("details");
+    det.innerHTML = '<summary>Measurements</summary><div class="tablewrap"><table><thead><tr><th></th><th>Loudest 50 ms</th><th>Phone loss</th><th>2–5 kHz</th><th>Peak</th><th>Limiter</th></tr></thead><tbody>' +
+      singles.map((s) => '<tr><td>' + s.label + '</td><td>' + s.burst.toFixed(1) + '</td><td>' + s.phoneLoss.toFixed(1) + ' LU</td><td>' +
+        Math.round(100 * s.bright) + '%</td><td>' + s.truePeak.toFixed(1) + '</td><td>' + s.limiterDb.toFixed(1) + ' dB</td></tr>').join("") +
+      '</tbody></table></div><p style="margin-top:6px">Loudness is K-weighted, like LUFS, over the loudest 50 ms. Peaks are in dBTP. The limiter column is the most it had to take off any peak.</p>';
+    card.appendChild(det);
+    document.getElementById("singles").appendChild(card);
+  }
+
+  function fail(err) {
+    status.textContent = "Couldn't play that: " + err.message + ". Reload the page and try again.";
+  }
+
+  document.querySelectorAll(".seg button").forEach((b) => {
+    b.onclick = () => setMusic(b.dataset.music).catch(fail);
+  });
+
+  fetch("bites.json").then((r) => r.json()).then((d) => {
+    data = d;
+    renderSingles();
+    render();
+    status.textContent = "";
+    // decode every clip up front so the first tap plays at once
+    (data.singles || []).forEach((s) => buffer(s.file).catch(() => {}));
+    data.versions.forEach((v) => Object.values(v.clips).forEach((c) => buffer(c.file).catch(() => {})));
+  }).catch(() => {
+    status.textContent = "The sounds didn't load. Reload the page to try again.";
+  });
+})();
+</script>

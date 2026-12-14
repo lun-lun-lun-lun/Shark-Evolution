@@ -1,13 +1,13 @@
 {
   "model": "sixgill-shark",
-  "approved": "2026-11-01",
-  "note": "v9: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v12: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "9c65ded5c9a9295e",
-    "weights": "660804d3edab5cbc",
-    "uvs": "b8cd91e9c79b7b98",
+    "weights": "ea2ef621ad310421",
+    "uvs": "fc8d94953683ea66",
     "rig": "dc4ec10ec7bd1356",
-    "texture": "2a9e09f1de1ef927"
+    "texture": "180af8685b5c4b1f"
   },
   "triangles": 4868,
   "bones": 31

@@ -1,13 +1,13 @@
 {
   "model": "lemon-shark",
   "approved": "2026-11-01",
-  "note": "v15: head moved onto Shark with a clean deep mouth, the rest as v14, not yet reviewed",
+  "note": "v17: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "e32dc0568089cef9",
-    "weights": "c6d2c8745df2305e",
+    "weights": "38ce22d2fad73f2f",
     "uvs": "82c0389a2ccbd9f1",
     "rig": "614dbc526cf6691a",
-    "texture": "2a15304cb09876a8"
+    "texture": "3431ffdabade6060"
   },
   "triangles": 3072,
   "bones": 32

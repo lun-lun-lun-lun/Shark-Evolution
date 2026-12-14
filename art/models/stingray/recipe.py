@@ -1,4 +1,4 @@
-"""Stingray v2, "The Shy Glider": prey from S; its barb stings T and XS sharks.
+"""Stingray v2, "The Shy Glider": prey from M; its barb stings S sharks.
 
 Remade in the coordinator's review (2026-10-31): v1's hero, from below, read as a grey balloon with a smiley
 face on a string. v2 is a blue-spotted maskray (Neotrygon kuhlii, long sold as Kuhl's stingray), from what
@@ -32,8 +32,7 @@ has seen a ray from below remembers. Nothing about it is sharp but the barb.
   the pupils 0.65 (at "gloss", 0.22, and then 0.38, the hero's near iris mirrored the studio sky and
   rendered white, then grey), with painted glints for the shine.
 
-Size (brief, 2026-10-31): a disc 6 studs wide, 12 studs long with the tail. Prey from S; the barb hurts T
-and XS. An NPC: 600 triangles, a 256 map on shared stud tiles, a rigid copy for the pool, tints and a metal
+Size (brief, 2026-10-31): a disc 6 studs wide, 12 studs long with the tail. Prey from M; the barb hurts S. An NPC: 600 triangles, a 256 map on shared stud tiles, a rigid copy for the pool, tints and a metal
 golden version. It rests in its commonest state, gliding with the wingtips curled a little, since the rigid
 copy is its rest pose.
 
@@ -63,7 +62,7 @@ PERSONALITY = ("The Shy Glider: shy and sweet, big soft yellow eyes glancing asi
                "when stepped on")
 
 TILE = 1.5
-STUD_TILES = dict(size=TILE, parts=["back", "belly"], variants=3, seed=SEED)
+STUD_TILES = dict(size=TILE, parts=["back", "belly"], variants=3, seed=SEED, ngons=True)
 
 PALETTE = {
     "back": (144, 126, 72),       # olive-brown (the maskray's back)
@@ -551,3 +550,8 @@ HERO = dict(pose=pose({"Root": (8, -16, 20)}, wings(10, 32), whip(-16)), focus=(
 # The variants from higher still, so the tinted back fills the frame.
 VARIANTS_POSE = dict(pose=pose({"Root": (0, -6, 34)}, wings(5, 16), whip(-10)), focus=(0, 2.1, 0.1),
                      camera=dict(distance=10.0, height=15.5))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'ray', 'radials': 8, 'view': {'turn': (52, 0, 28), 'back': (52, 0, -60), 'height': 0.3}}

@@ -468,3 +468,10 @@ DETAILS = [
     dict(label="BEAK FROM BELOW", pose=pose({"Root": (-80, 0, 0)}, {"Beak": (24, 0, 0)}, GRAB),
          focus=at(0, -0.2, -0.95), camera=cam(2.6, 0.0)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'squid',
+ 'palette': {'bone': (201, 163, 91), 'bone_dark': (169, 121, 63)},
+ 'view': {'turn': (22, 0, 30), 'back': (22, 0, -60), 'height': 0.2}}

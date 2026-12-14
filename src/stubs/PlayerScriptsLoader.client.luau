@@ -1,0 +1,2 @@
+--!strict
+-- Replaces Roblox's default PlayerScriptsLoader, which would load its PlayerModule. See src/stubs/PlayerModule.luau.

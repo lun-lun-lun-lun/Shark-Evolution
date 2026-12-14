@@ -26,7 +26,7 @@ SEED = 29
 EXPORTS = [dict(suffix="_rigid")]
 
 TILE = 1.0
-STUD_TILES = dict(size=TILE, parts=["shell", "under", "claw"], variants=3, seed=29)
+STUD_TILES = dict(size=TILE, parts=["shell", "under", "claw"], variants=3, seed=29, ngons=True)
 
 PALETTE = {
     "shell": (204, 72, 52),       # deep red-orange
@@ -183,3 +183,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-4, 0, 30)}, scuttle(8)), focus=(0, -0.8, 0.2),
             camera=dict(distance=15.0, height=5.0), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'crab', 'no_head': True, 'view': {'turn': (26, 0, 30), 'back': (26, 0, -60), 'height': 0.2}}

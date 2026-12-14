@@ -460,3 +460,12 @@ DETAILS = [
     dict(label="AT THE WATERLINE, FROM BELOW", pose={"Root": (0, 0, 30)}, focus=at(0, -0.6, -0.2),
          camera=cam(6.5, -2.5)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'void',
+ 'axis': 2,
+ 'no_head': True,
+ 'flesh': 'ink',
+ 'view': {'turn': (0, 0, 32), 'back': (0, 0, -58), 'height': 0.05, 'distance': 1.3}}

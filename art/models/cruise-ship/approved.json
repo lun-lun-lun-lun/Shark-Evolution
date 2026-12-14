@@ -1,13 +1,13 @@
 {
   "model": "cruise-ship",
-  "approved": "2026-10-31",
-  "note": "v2: retopo, one shared stud tile 3 times as wide, 9452 -> 4078 triangles (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v3: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "6a02a88ae694f412",
     "weights": "052b603a26198408",
     "uvs": "85b09e898f79d20f",
     "rig": "a1a034313696e5de",
-    "texture": "e9f02ac64fb02bb5",
+    "texture": "ee3c695a277bed56",
     "materials": "dc599c1f78f68374"
   },
   "triangles": 4078,

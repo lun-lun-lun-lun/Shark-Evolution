@@ -1,13 +1,13 @@
 {
   "model": "missile",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v2: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "fc4aeb1de0532c9e",
     "weights": "c5a2f2d702a7632d",
     "uvs": "67d4fbae50374612",
     "rig": "8f7442aafd5db938",
-    "texture": "88ae554c6abe65fc",
+    "texture": "ec34490d779c45bc",
     "materials": "f673af5af7c4a6ba"
   },
   "triangles": 380,

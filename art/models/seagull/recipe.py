@@ -1,4 +1,4 @@
-"""Seagull: "The Chip Thief", prey from XS that floats on the swell and steals from everyone.
+"""Seagull: "The Chip Thief", prey from S that floats on the swell and steals from everyone.
 
 Built overnight from the user's list (2026-10-31), from what a herring gull looks like rather than a photo.
 A cocky, greedy scavenger: it floats on the surface with its chest puffed out and its big head held high,
@@ -396,3 +396,8 @@ HERO = dict(pose=pose({"Root": (-10, 0, 30)}, fly(flap=16, bend=12, sweep=4), {"
 # The follow camera: a shark looking up at a gull from behind and below it.
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, fly(flap=10, bend=10)), focus=(0, 0.0, 0.2),
               camera=dict(distance=7.0, height=-3.0))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'bird', 'sections': 4}

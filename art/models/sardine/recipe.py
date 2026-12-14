@@ -1,4 +1,4 @@
-"""Sardine: the silver schooling prey that XS to M sharks plough through.
+"""Sardine: the silver schooling prey that S and M sharks plough through.
 
 A stud-style sardine, built from what the fish looks like rather than a photo:
 a slim torpedo with a blue-green back over silver flanks, one small dorsal fin
@@ -7,7 +7,7 @@ one mesh, one 256² map, a bone-free copy for the anchored pool, and colour
 variants as tints of one map, including the metal golden prey.
 
 Size (proposed, 2026-10-31): 2.1 studs long, a little over a quarter of the
-lemon shark: a mouthful for an XS shark. Most sardines in a server are calm
+lemon shark: a mouthful for an S shark. Most sardines in a server are calm
 schools, drawn from the rigid copy.
 
 Axes: the fish faces -Y, +Z is up, and its left side is +X. 1 unit = 1 stud.
@@ -23,14 +23,14 @@ SEED = 7
 EXPORTS = [dict(suffix="_rigid")]
 
 PALETTE = {
-    "back": (64, 118, 140),       # steel blue-green: the classic countershaded back
-    "body": (206, 214, 222),      # silver flank
-    "head": (206, 214, 222),
-    "belly": (246, 247, 248),
-    "fin": (182, 198, 208),
-    "fin_tip": (182, 198, 208),
+    "back": (0, 0, 120),  # deep navy: darker than the water
+    "body": (170, 255, 0),  # lime flank (user, 2026-11-06: vibrant, easy to see; silver vanished in the water)
+    "head": (170, 255, 0),
+    "belly": (255, 240, 0),
+    "fin": (255, 60, 0),
+    "fin_tip": (255, 60, 0),
     "eye_white": (250, 248, 240),
-    "eye_iris": (196, 150, 70),   # a warm iris on a cool fish, so the eye stays the strongest spot
+    "eye_iris": (40, 110, 210),  # a cool iris on a warm fish, so the eye stays the strongest spot
     "eye_pupil": (20, 18, 26),
     "eye_hi": (246, 244, 236),
     "mouth": (96, 64, 74),
@@ -213,3 +213,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, 0, 36)}, sway(12)), focus=(0, -0.1, 0.03),
             camera=dict(distance=4.4, height=0.35), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'fish', 'vertebrae': 12, 'ribs': 8, 'sections': 3}

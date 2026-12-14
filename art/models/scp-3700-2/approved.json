@@ -1,13 +1,13 @@
 {
   "model": "scp-3700-2",
-  "approved": "2026-10-31",
-  "note": "v4: remade scarier from the user's references (a gulper serpent, needle gape, glowing crimson veins, trailing tendrils), 5023 triangles (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v5: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "a5f0a446a4fe4ce7",
     "weights": "d6620c4e2098e6ff",
     "uvs": "ec6858ca4dc4d8c1",
     "rig": "9408ab4614073100",
-    "texture": "8d806221b0f7c410",
+    "texture": "84512ebead341d51",
     "materials": "ed47bfda00bd685f"
   },
   "triangles": 5023,

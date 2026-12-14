@@ -1,13 +1,13 @@
 {
   "model": "cretoxyrhina",
-  "approved": "2026-11-01",
-  "note": "v11: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v14: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "3cc3be221a4581cf",
-    "weights": "0f14549e4e2f82f1",
-    "uvs": "d1b40e46731d43ea",
+    "weights": "6e334403880f6be3",
+    "uvs": "7cc79a754f89986f",
     "rig": "3e14d0a2ccf2d0d0",
-    "texture": "1425fa8badaf5e6b"
+    "texture": "1fc9ff58250bcfe5"
   },
   "triangles": 4856,
   "bones": 32

@@ -1,0 +1,89 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "water-bakeoff-recordings",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/water-bakeoff/recordings"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "hud-mockup",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8843",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/hud-mockup"
+      ],
+      "port": 8843
+    },
+    {
+      "name": "hud-v2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8844",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/hud-v2"
+      ],
+      "port": 8844
+    },
+    {
+      "name": "music-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8851",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/music/out/songs"
+      ],
+      "port": 8851
+    },
+    {
+      "name": "bite-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8852",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/sfx/out/bite"
+      ],
+      "port": 8852
+    },
+    {
+      "name": "sfx-effects",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8853",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/sfx/out/banks/page"
+      ],
+      "port": 8853
+    }
+  ]
+}

@@ -40,15 +40,29 @@ in a V):
   lopsided grin stay, and the whorl stays the signature. Open, the lower jaw
   is a trough with the saw standing up out of its middle, with fleshy
   corners and a ridged throat into black.
+- v14 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): the whorl is a spiral, as
+  the fossils are, where it was a wheel. Its bone grows round one turn and
+  its 11 teeth with it, solid blades from 0.2 to 0.47 drawn studs tall (were
+  16 flat wedges of 0.17), so the newest and biggest stands beside the
+  oldest across a step like a snail shell's mouth, and the turn before shows
+  as small teeth lying on the bone's faces. It stands in the tip of a lower
+  jaw a third longer, its biggest blades leading under the snout, the middle
+  ones under the chin and the small ones up in the mouth. The jaw has no
+  other teeth, as on the real animal, and the upper row is fewer small solid
+  blades. The body tapers longer and thinner to the curled tail, and the
+  snout is a little longer. Still on the Saw bone, so a bite spins it.
 
-Size (proposed): 74.6 studs. Axes: the shark faces -Y, +Z is up, and its
+Size (proposed): 75.9 studs. Axes: the shark faces -Y, +Z is up, and its
 left side is +X.
 """
 import math
 
 from studkit import body, geo
 from studkit import weights as W
-from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, mirror, pose, sculpt, station
+from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, mirror, pose, sculpt, solid_tooth, station
 
 NAME = "helicoprion"
 OBJECT_NAME = "Helicoprion"
@@ -57,7 +71,8 @@ PERSONALITY = ("The Puzzle (trickster): odd and quizzical, one brow cocked high 
                "up in thought, a lopsided grin and a spinning saw")
 TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
-SEED = 151
+SEED = 1151  # new stud patches: its old map was flagged (the user, 2026-11-06: "fix the flagged sharks and remaining risks"; AGENTS.md, "Uploading to Roblox")
+FIXED_SEED = 151  # what its shape and chunks keep, so the mesh and SectionData stay as they were
 SCALE = 9.555149  # XXL: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
 TILE = 3.4  # shared stud tile size in built studs: big plates at XXL keep the triangles down
 
@@ -118,24 +133,24 @@ STAMPS = {
 # over a deep chin that holds the saw, and a long body. The snout's stations
 # sit closer than a tile, so no extra station lands ahead of the mouth.
 _REAL = [
-    station(-4.10, 0.05, 0.10, 0.02),  # the long, pointed snout
-    station(-3.92, 0.16, 0.20, -0.08),
-    station(-3.66, 0.29, 0.31, -0.18),
-    station(-3.34, 0.42, 0.42, -0.27),
-    station(-3.00, 0.53, 0.52, -0.56),  # front of the mouth: a deep chin
-    station(-2.70, 0.61, 0.60, -0.66),
-    station(-2.40, 0.67, 0.67, -0.72),
-    station(-2.10, 0.72, 0.73, -0.74),  # mouth corner
-    station(-1.75, 0.76, 0.78, -0.72),
-    station(-1.15, 0.79, 0.84, -0.70),
+    station(-4.24, 0.05, 0.10, 0.02),  # the long, pointed snout
+    station(-3.96, 0.17, 0.21, -0.08),
+    station(-3.66, 0.30, 0.32, -0.18),
+    station(-3.34, 0.43, 0.42, -0.40),  # front of the mouth (v14: a long lower jaw, its tip slim so the whorl shows)
+    station(-3.00, 0.53, 0.52, -0.58),
+    station(-2.70, 0.61, 0.60, -0.70),
+    station(-2.40, 0.67, 0.67, -0.76),
+    station(-2.10, 0.72, 0.73, -0.78),  # mouth corner
+    station(-1.75, 0.76, 0.78, -0.76),
+    station(-1.15, 0.79, 0.84, -0.72),
     station(-0.45, 0.78, 0.84, -0.66),
-    station(0.25, 0.70, 0.78, -0.58),
-    station(0.90, 0.58, 0.66, -0.46),
-    station(1.50, 0.44, 0.52, -0.33),
-    station(2.00, 0.30, 0.40, -0.22),
-    station(2.38, 0.20, 0.31, -0.12),  # the tail stock, with a keel on each side
-    station(2.66, 0.15, 0.26, -0.06),
-    station(2.86, 0.10, 0.23, -0.01),
+    station(0.25, 0.68, 0.76, -0.56),
+    station(0.90, 0.53, 0.61, -0.42),
+    station(1.50, 0.38, 0.46, -0.28),
+    station(2.00, 0.26, 0.35, -0.18),
+    station(2.38, 0.18, 0.28, -0.10),  # the tail stock, with a keel on each side
+    station(2.66, 0.14, 0.24, -0.05),
+    station(2.86, 0.10, 0.22, -0.01),
     station(3.00, 0.05, 0.21, 0.02),
     station(3.10, 0.03, 0.21, 0.02),
 ]
@@ -153,7 +168,7 @@ RISE = curve([(-1.9, 0.0), (-0.2, -0.06), (1.0, 0.0), (1.9, 0.20), (2.5, 0.50), 
 WIDTH = curve([(-2.0, 1.0), (-0.8, 0.90), (1.0, 0.86), (2.0, 0.84), (3.1, 0.90)])
 STATIONS = bend(sculpt(_widen(_REAL, WIDTH), [("top", -2.52, 0.95, 0.52), ("top", -0.3, 1.8, -0.14),
                                               ("bottom", -0.2, 1.8, -0.08)]), RISE)
-MOUTH = [(-3.00, -0.26), (-2.70, -0.34), (-2.40, -0.40), (-2.10, -0.38), (-1.94, -0.32)]
+MOUTH = [(-3.34, -0.20), (-3.00, -0.30), (-2.70, -0.36), (-2.40, -0.40), (-2.10, -0.38), (-1.94, -0.32)]
 # A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
 # 2026-10-31: "I want the mouths and interior on creatures to be more accurate
 # to the specific animal and menacing"): the lower jaw a trough, fleshy corners
@@ -181,7 +196,8 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.10, eye=(-3.06, 0.20, 0.205), joints=[-
               tail_end=2.86, brow_half=(0.22, 0.05, 0.055), brow_lift=0.16, brow_tilt=10.0, scale=SCALE, tile=TILE,
               pupil=0.28, gaze=(-0.3, 0.95), brow_cock=(-24.0, -0.13), rest_smile=(0.4, -0.2), chin=0.92,
               palate_lip="gum", gape=65, iris=0.56, eye_aspect=0.94, eye_round=0.55, sparkle=2, iris_ring=0.78,
-              brow_curve=0.26, brow_end=0.08, brow_taper=0.7, deep_mouth=DEEP)
+              brow_curve=0.26, brow_end=0.08, brow_taper=0.7, deep_mouth=DEEP, hinge=(0.7, 0.5, 0.5),
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -1.95
@@ -192,9 +208,30 @@ GILL_YS = (-1.84, -1.70, -1.56, -1.42, -1.30)
 # stepped bands pointing back, like the turns of its tooth whorl.
 CHEVRONS = (GILL_YS[-1] + 0.15, SHARK.joints[4])
 
-SAW_C = (0.0, -2.88, -0.58)  # the whorl's centre, in the middle of the lower jaw
-SAW_R = 0.38
-SAW_TEETH = 16
+# The whorl (v14): a spiral, as the fossils are, not a wheel. Its bone grows from SAW_R[0] to SAW_R[1] round one
+# turn, and its teeth with it, so the newest and biggest stands beside the oldest of the turn, a step like a snail
+# shell's mouth; the turn before it shows as small teeth lying on the bone's faces.
+SAW_C = (0.0, -3.20, -0.56)  # the whorl's centre, in the tip of the long lower jaw
+SAW_R = (0.21, 0.52)
+SAW_TEETH = 11
+SAW_INNER = 9  # teeth of the turn before, on each face
+SAW_START = math.radians(-25.0)  # where the newest tooth stands: 0 is straight ahead, 90 straight down
+SAW_THICK = 0.14
+
+
+def _saw_r(u):
+    """The whorl's bone radius u turns along the spiral: 0 the outer turn's oldest end, 1 its newest."""
+    return SAW_R[0] * (SAW_R[1] / SAW_R[0]) ** u
+
+
+def _saw_at(u, r):
+    """The point r from the whorl's centre at u turns along the spiral, and the directions out from the centre
+    and along the spiral toward newer teeth there. The spiral winds from the newest tooth, up at the front, down
+    under the chin and round the back."""
+    a = SAW_START + (1.0 - u) * 2.0 * math.pi
+    out = (0.0, -math.cos(a), -math.sin(a))
+    newer = (0.0, -math.sin(a), math.cos(a))
+    return (0.0, SAW_C[1] + out[1] * r, SAW_C[2] + out[2] * r), out, newer
 
 
 def part(kind, k, y, i, j):
@@ -290,27 +327,53 @@ def _fins(mb):
 
 
 def _saw(mb):
-    """The whorl: a bone-white disc in the jaw's midline with a ring of teeth
-    all the way round, on its own bone (Saw, along X) so a bite can spin it.
-    The top half sits up inside the head while the mouth is shut; the front
-    and the bottom stick out of the chin."""
+    """The whorl: a spiral of bone in the jaw's midline with a blade on every step of its outer turn, each bigger
+    than the last, on its own bone (Saw, along X) so a bite can spin it. Its top sits up inside the head while the
+    mouth is shut; the front and the bottom stick out of the chin."""
     w = {"Saw": 1.0}
-    _x, cy, cz = SAW_C
-    disc = [(-0.05, cy - SAW_R * math.cos(a), cz - SAW_R * math.sin(a))
-            for a in (2.0 * math.pi * k / 16 for k in range(16))]
-    geo.prism(mb, disc, (0.10, 0.0, 0.0), w, "saw", name="saw")
+    half = (SAW_THICK * 0.5, 0.0, 0.0)
+    n = 20
+    rim = [_saw_at(k / n, _saw_r(k / n))[0] for k in range(n + 1)]
+    sides = []
+    for s in (1, -1):
+        hub = mb.vert(geo.add(SAW_C, geo.mul(half, s)), w)
+        ring = [mb.vert(geo.add(q, geo.mul(half, s)), w) for q in rim]
+        for k in range(n):
+            mb.face([hub, ring[k], ring[k + 1]], "saw", outward=(s, 0, 0), prism="saw")
+        sides.append(ring)
+    left, right = sides
+    for k in range(n):
+        mid = geo.lerp(rim[k], rim[k + 1], 0.5)
+        mb.face([left[k], left[k + 1], right[k + 1], right[k]], "saw", outward=geo.sub(mid, SAW_C), prism="saw")
+    mb.face([left[n], left[0], right[0], right[n]], "saw", outward=_saw_at(1.0, 1.0)[2], prism="saw")  # the step
+    # The outer turn's blades: solid, thick as the bone, each raked a little toward the newer end.
     for k in range(SAW_TEETH):
-        a = 2.0 * math.pi * (k + 0.5) / SAW_TEETH
-        out = (0.0, -math.cos(a), -math.sin(a))
-        along = (0.0, math.sin(a), -math.cos(a))
-        root = (0.0, cy + out[1] * (SAW_R - 0.02), cz + out[2] * (SAW_R - 0.02))
-        geo.tooth(mb, root, along, out, (1, 0, 0), 0.13, 0.17, 0.08, w, parts=("tooth", "tooth"))
+        u = (k + 0.5) / SAW_TEETH
+        r = _saw_r(u)
+        root, out, newer = _saw_at(u, r - 0.02)
+        solid_tooth(mb, root, newer, geo.norm(geo.add(out, geo.mul(newer, 0.22))), (1, 0, 0),
+                    2.0 * math.pi * r / SAW_TEETH * 0.98, 0.90 * r, (SAW_THICK * 0.5, SAW_THICK * 0.5), w,
+                    parts=("tooth", "tooth_side"))
+    # The turn before: small teeth lying on the bone's faces, so the spiral reads from the side.
+    for s in (1, -1):
+        for k in range(SAW_INNER):
+            u = (k + 0.5) / SAW_INNER - 1.0
+            r = _saw_r(u)
+            x = (s * (SAW_THICK * 0.5 + 0.004), 0.0, 0.0)
+            c, out, newer = _saw_at(u, r)
+            wide = 2.0 * math.pi * r / SAW_INNER * 0.42
+            tri = [geo.add(geo.sub(c, geo.mul(newer, wide)), x), geo.add(geo.add(c, geo.mul(newer, wide)), x),
+                   geo.add(geo.add(c, geo.mul(geo.add(out, geo.mul(newer, 0.22)), 0.78 * r)), x)]
+            mb.face([mb.vert(q, w) for q in tri], "tooth", outward=(s, 0, 0), prism="saw")
 
 
 def build(mb):
     # No front teeth on the jaw, where the saw stands: the whorl is the signature, so the rows stay small (user,
     # 2026-10-31: "teeth shapes specifc to the shark"), and open, the saw stands up out of the trough's middle.
-    SHARK.build_head(mb, part, upper=(0.08, 0.12), lower=(0.08, 0.12), bite='grin', lower_style=dict(gap=0.3))
+    # v14: the real animal had no teeth on its lower jaw but the whorl, so the lower row is left out altogether
+    # (gap=1), and the upper row is fewer, small solid blades.
+    SHARK.build_head(mb, part, upper=(0.12, 0.15), lower=(0.08, 0.12), bite='grin',
+                     upper_style=dict(form="blade", thick=0.5), lower_style=dict(gap=1.0))
     _saw(mb)
     SHARK.build_eyes(mb)
     _fins(mb)
@@ -363,16 +426,16 @@ POSE_TESTS = [
 HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6), "Jaw": (14, 0, 0)}, swing(18, False)),
             focus=at(0, -0.6, 0.2), camera=cam(11.0, 0.8), phone_px=(96, 48))
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.0, 0.5), camera=cam(10.0, 3.2))
-_OPEN = at(0, SHARK.corner - 0.25, SHARK.mouth_z(SHARK.corner))  # the open mouth's middle
-_FAR = 7.0 * (SHARK.corner - SHARK.front) / 0.94 * 1.05  # the pilots' framing, for a mouth this long
+_OPEN = at(0, SHARK.corner - 0.25, SHARK.mouth_z(SHARK.corner) - 0.35)  # the open mouth's middle, and the whorl
+_FAR = 7.0 * (SHARK.corner - SHARK.front) / 0.94 * 1.3  # the pilots' framing, for a mouth this long with the whorl
 EXPRESSIONS = SHARK.expressions(focus=at(0, -3.0, 0.0), camera=cam(4.8, 0.4))
 DETAILS = [
-    dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.2, -0.2), camera=cam(5.8, 0.5)),
-    dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.9, -0.2),
-         camera=cam(6.6, 0.6)),
-    dict(label="SAW", pose={"Root": (0, 0, 90)}, focus=at(0, -2.9, -0.6), camera=cam(4.2, 0.2)),
-    dict(label="SAW BITE", pose=pose({"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, SPIN), focus=at(0, -2.8, -0.6),
-         camera=cam(6.0, 0.8)),
+    dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.2, -0.45), camera=cam(6.8, 0.5)),
+    dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.9, -0.45),
+         camera=cam(7.6, 0.6)),
+    dict(label="SAW", pose={"Root": (0, 0, 90)}, focus=at(0, -3.1, -0.6), camera=cam(6.2, 0.2)),
+    dict(label="SAW BITE", pose=pose({"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, SPIN), focus=at(0, -2.8, -1.1),
+         camera=cam(9.5, 0.8)),
     # The deep mouth, wide open (studkit.shark, deep_mouth), framed by the mouth's length as the pilots' are.
     dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=_OPEN,
          camera=cam(_FAR, 0.25)),
@@ -381,7 +444,12 @@ DETAILS = [
     # From the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and head how it'd
     # make sense to"): the head lifts in one curve and the throat drops with the jaw.
     dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY),
-         focus=at(0, SHARK.corner + 0.2, SHARK.mouth_z(SHARK.corner) + 0.05), camera=cam(_FAR * 1.15 / 1.05, 0.15)),
+         focus=at(0, SHARK.corner + 0.2, SHARK.mouth_z(SHARK.corner) + 0.05), camera=cam(_FAR * 1.15 / 1.3, 0.15)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.8, 0.5 + RISE(2.8)), camera=cam(7.8, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.3), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'seed': FIXED_SEED}

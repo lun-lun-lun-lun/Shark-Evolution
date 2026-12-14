@@ -34,8 +34,19 @@ reports/Shark character design appeal.md (the juvenile band):
   spare row behind small, curved hooks that all lean toward the corners and
   into the mouth, a trickster's sly blades; a trough of a lower jaw, fleshy
   corners and a ridged throat into black.
+- v12 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): the tail is everything. The
+  scythe is a quarter longer, longer than the rest of the shark, twice as
+  curved and a little broader in the blade: it climbs out of a thinner tail
+  stock, arcs over and levels toward its tip. The snout is a third shorter, a
+  blunt little cone, so the big eyes are the face, and the chest is rounder.
+  The mouth stays small, as a thresher's is, which now sets it apart from
+  the tier's long grins; its 33 teeth are solid little hooks (daggers that
+  curve in toward the throat), a quarter wider than the 45 flat ones.
 
-Size (proposed): 4.50 times the lemon shark's drawing, 43.2 studs with the
+Size (proposed): 4.50 times the lemon shark's drawing, 47.4 studs with the
 tail. Axes: the shark faces -Y, +Z is up, and its left side is +X.
 """
 from studkit import geo
@@ -110,9 +121,9 @@ STAMPS = {
 # (y, half width, top, bottom), at the drawing's scale: a short, pointed
 # snout and a stocky torpedo.
 _REAL = [
-    station(-3.70, 0.08, 0.06, -0.05),  # a short, pointed snout
-    station(-3.52, 0.26, 0.20, -0.16),
-    station(-3.28, 0.42, 0.34, -0.27),
+    station(-3.48, 0.10, 0.08, -0.06),  # a short cone of a snout (v12: a third shorter, so the eyes are the face)
+    station(-3.37, 0.28, 0.22, -0.17),
+    station(-3.20, 0.44, 0.35, -0.28),
     station(-3.00, 0.54, 0.46, -0.36),  # front of the mouth
     station(-2.70, 0.63, 0.56, -0.43),
     station(-2.40, 0.69, 0.64, -0.48),  # mouth corner
@@ -143,8 +154,10 @@ def _squeeze(stations, y0, k):
 # head and face are left as they were.
 SQUEEZE = 0.78  # behind the head the body is this share of its old length
 RISE = curve([(-2.0, 0.0), (-1.0, 0.04), (0.4, 0.04), (1.4, 0.14), (2.02, 0.26)])
-STATIONS = bend(sculpt(_squeeze(_REAL, -2.0, SQUEEZE), [("top", -1.10, 1.30, 0.18), ("bottom", -0.90, 1.30, 0.14),
-                                                         ("top", 1.10, 1.10, -0.08), ("bottom", 1.00, 1.00, -0.05)]),
+# v12: the chest rounder and the tail stock thinner from above, so the scythe starts from a wrist.
+STATIONS = bend(sculpt(_squeeze(_REAL, -2.0, SQUEEZE), [("top", -1.10, 1.30, 0.20), ("bottom", -0.90, 1.30, 0.20),
+                                                         ("top", 1.10, 1.10, -0.08), ("bottom", 1.00, 1.00, -0.05),
+                                                         ("width", -0.90, 1.30, 0.06), ("width", 1.25, 0.90, -0.05)]),
                 RISE)
 MOUTH = [(-3.00, -0.16), (-2.70, -0.22), (-2.40, -0.22), (-2.25, -0.18)]
 # A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
@@ -167,7 +180,9 @@ DEEP = dict(gums="light", side_walls=False,
 # thresher's teeth are small, smooth, curved blades. Each leans toward its
 # corner (rake) and tips back into the mouth (hook), so the rows read as sly,
 # oblique blades all leaning one way (style.md, "Personality": sly).
-HOOKS = dict(rake=22, hook=18)
+# v12: solid (form="dagger": a small fang that curves in toward the throat), a quarter wider, so about three
+# quarters as many go round the small mouth.
+HOOKS = dict(rake=22, hook=14, form="dagger", bend=0.45, thick=0.7)
 # Eyes and brows (user, 2026-10-31: "I wanna see the eyes changed per shark"): the fox's big, clever eyes. Wide
 # almonds tipped up hard at the back, narrowed by a lid above and a smug raised lower lid, both sloping with the
 # slant; medium pupils with two glints in the violet iris round a lilac ring. Brows low over the eyes in a sly V,
@@ -181,7 +196,8 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.40, eye=(-2.88, 0.21, 0.25), joints=[-2
               brow_cock_side="R", rest_smile=(0.6, 0.1), gape=60, lid_park=0.30, eye_aspect=1.38, eye_slant=14.0,
               eye_round=0.38, sparkle=2, iris_ring=0.78, brow_curve=0.06, brow_end=0.14, brow_taper=0.55,
               brow_turn=6.0,  # against the eye: the near brow cocked up about 15 degrees, the far one a V of about 19
-              eye_turn=(-0.10, -0.08), deep_mouth=DEEP)
+              eye_turn=(-0.10, -0.08), deep_mouth=DEEP,
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.15
@@ -228,9 +244,10 @@ DORSAL2 = curved_fin(_top(1.04, 0.04), _top(1.22, 0.04), (0, 1.24, BODY.top_z(1.
                      hollow=0.15, tip_chord=0.03, thick=(0.07, 0.04))  # tiny
 ANAL = curved_fin(_under(1.06, 0.03), _under(1.24, 0.03), (0, 1.26, BODY.bottom_z(1.15) - 0.14), n=3, bow=0.04,
                   hollow=0.15, tip_chord=0.03, thick=(0.07, 0.04))  # tiny
-CAUDAL_UPPER = curved_fin(_top(1.20, 0.02), (0, 1.86, RISE(1.86) + 0.12), (0, 5.80, 2.56), n=8, bow=0.10,
-                          hollow=0.02, tip_chord=0.10, thick=(0.15, 0.04),
-                          arc=(0.0, -0.20, 0.42))  # the signature: a scythe as long as the shark, arcing up and back
+CAUDAL_UPPER = curved_fin(_top(1.20, 0.02), (0, 1.86, RISE(1.86) + 0.12), (0, 6.95, 2.85), n=9, bow=0.10,
+                          hollow=-0.05, tip_chord=0.10, thick=(0.15, 0.04),
+                          arc=(0.0, -0.50, 0.88))  # the signature: a scythe longer than the shark (v12: a quarter
+# longer and twice as curved), arcing up and back and levelling toward its tip
 CAUDAL_LOWER = curved_fin(_under(1.42, 0.02), (0, 1.88, RISE(1.88) + 0.10), (0, 2.34, -0.42), n=3, bow=0.05,
                           hollow=0.15, tip_chord=0.04, thick=(0.11, 0.04))  # small
 
@@ -275,8 +292,8 @@ def _fins(mb):
 def build(mb):
     # The fox's sly grin (v8): small curved hooks (HOOKS), a little longer than
     # v7's plain points (0.08 by 0.13), so the lean reads.
-    SHARK.build_head(mb, part, upper=(0.09, 0.16), lower=(0.08, 0.15), bite='overbite', upper_style=HOOKS,
-                      lower_style=HOOKS)
+    SHARK.build_head(mb, part, upper=(0.115, 0.17), lower=(0.10, 0.16), bite='overbite', shrink=0.25,
+                      upper_style=HOOKS, lower_style=dict(HOOKS, stand=0.5))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five short slits, the last two over the pectoral fin.
@@ -307,7 +324,7 @@ WHIP = pose(SHARK.pitch(50), {"TailUpper": (35, 0, 0), "TailWhip": (45, 0, 0)}) 
 
 CAMERA = dict(distance=22.0 * SCALE, height=1.0 * SCALE, target=at(0, 0.8, 0.4), lens=50, size=(800, 560),
               sun=3.6, ambient=1.0)
-POSE_CAMERA = dict(distance=17.0 * SCALE, height=0.8 * SCALE, target=at(-1.1, 0, 0.7))  # side-on, y runs along -x
+POSE_CAMERA = dict(distance=22.5 * SCALE, height=0.8 * SCALE, target=at(-1.7, 0, 1.2))  # side-on, y runs along -x
 POSE_TESTS = [
     ("REST", {"Root": (0, 0, 90)}),
     ("TAIL LEFT", pose({"Root": (90, 0, 0)}, swing(60, True))),
@@ -321,14 +338,14 @@ POSE_TESTS = [
                      {"PectoralL2": (0, -18, 0), "PectoralR2": (0, 18, 0)})),
 ]
 HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6), "Jaw": (10, 0, 0)}, swing(18, False)),
-            focus=at(0, 0.4, 0.4), camera=cam(13.0, 1.6), phone_px=(96, 48))
-FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.4, 0.4), camera=cam(11.5, 3.4))
+            focus=at(0, 0.9, 0.6), camera=cam(15.0, 1.6), phone_px=(96, 48))
+FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, 0.8, 0.6), camera=cam(13.5, 3.4))
 EXPRESSIONS = SHARK.expressions(focus=at(0, -2.9, 0.05), camera=cam(4.4, 0.4))
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.0, -0.05), camera=cam(5.0, 0.4)),
     dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(0, -2.7, -0.05),
          camera=cam(5.8, 0.6)),
-    dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -2.9, -0.15), camera=cam(4.8, 0.3)),
+    dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -2.9, -0.5), camera=cam(6.4, 0.3)),
     # The deep mouth, wide open (studkit.shark, deep_mouth).
     dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.65, -0.22),
          camera=cam(6.3, 0.25)),
@@ -338,7 +355,12 @@ DETAILS = [
     # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
     dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.20, -0.22),
          camera=cam(6.5, 0.15)),
-    dict(label="THE SCYTHE", pose={"Root": (0, 0, 90)}, focus=at(0, 3.5, 1.3), camera=cam(7.8, 0.6)),
-    dict(label="TAIL WHIP", pose=pose({"Root": (0, 0, 90)}, WHIP), focus=at(0, -0.6, 2.1), camera=cam(12.5, 0.6)),
-    dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 1.05, 0.6), camera=cam(15.5, 0.3)),
+    dict(label="THE SCYTHE", pose={"Root": (0, 0, 90)}, focus=at(0, 4.1, 1.7), camera=cam(10.0, 0.6)),
+    dict(label="TAIL WHIP", pose=pose({"Root": (0, 0, 90)}, WHIP), focus=at(0, -0.6, 2.4), camera=cam(15.0, 0.6)),
+    dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 1.7, 1.0), camera=cam(18.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'lobe_vertebrae': 6}

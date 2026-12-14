@@ -672,3 +672,8 @@ def preview(mb):
     from studkit import standin
     z = carapace_z(0.0, SHRINE_Y) - 1.2 + 4.2
     standin.figure(mb, (0.0, SHRINE_Y, z), pose="wave", yaw=-30, bone="Body")
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'turtle', 'ribs': 9, 'flesh': 'turtle_old', 'view': {'turn': (26, 0, 30), 'back': (26, 0, -60), 'height': 0.2}}

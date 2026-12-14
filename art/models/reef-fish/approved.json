@@ -1,14 +1,14 @@
 {
   "model": "reef-fish",
-  "approved": "2026-10-31",
-  "note": "v2: user: golden prey shiny and reflective like gold; 'Other than that, continue'",
+  "approved": "2026-11-06",
+  "note": "new palette: the user played it, \"It feels good\", then \"Upload\" (2026-11-06)",
   "fingerprint": {
     "mesh": "c181177cb096a169",
     "weights": "4439e515877af4f6",
     "uvs": "d890780d7d6190d5",
     "rig": "786898ae422b9dbb",
-    "texture": "88b4932c149cb782",
-    "tint": "063a926977a5c295"
+    "texture": "e5428f82b12b1d05",
+    "tint": "0c3f1ea1c014369f"
   },
   "triangles": 472,
   "bones": 4

@@ -1,0 +1,17 @@
+# Tools for Shark Evolution, pinned as decision D1 (wiki/decisions.md) sets them.
+# Install with `rokit install`. Keep the Rojo Studio plugin on the same version as the CLI.
+
+[tools]
+rojo = "rojo-rbx/rojo@7.7.1"
+wally = "UpliftGames/wally@0.3.2"
+lune = "lune-org/lune@0.11.1"
+blink = "1Axen/blink@0.18.9"
+luau-lsp = "JohnnyMorganz/luau-lsp@1.70.1"
+stylua = "JohnnyMorganz/StyLua@2.6.0"
+selene = "Kampfkarren/selene@0.32.0"
+
+# The offline tools (wiki/systems/offline-tools.md): the engine emulator, the 3D renderer and the
+# UI renderer. Development tools only; GPL, so nothing of theirs goes into the game.
+ree = "Anime-Vanguards/roblox-engine-emulator@0.1.0"
+ror = "Anime-Vanguards/roblox-object-renderer@0.1.0"
+rur-native = "Anime-Vanguards/roblox-ui-renderer@0.1.0"

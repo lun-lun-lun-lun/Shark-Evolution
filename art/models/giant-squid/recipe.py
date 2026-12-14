@@ -26,6 +26,7 @@ STUD_TILES = dict(size=TILE, parts=["mantle", "under", "fin"], variants=3, seed=
 
 PALETTE = {
     "mantle": (178, 52, 48),      # deep red
+    "mantle_cap": (178, 52, 48),  # the mantle's two round ends, as flat swatches (see _mantle)
     "under": (232, 160, 150),
     "fin": (190, 64, 56),
     "fin_tip": (190, 64, 56),
@@ -36,9 +37,9 @@ PALETTE = {
     "eye_pupil": (16, 14, 20),
     "eye_hi": (246, 244, 236),
 }
-PALETTE_PARTS = ["arm", "club", "eye_white", "eye_iris", "eye_pupil", "eye_hi"]
+PALETTE_PARTS = ["arm", "club", "mantle_cap", "eye_white", "eye_iris", "eye_pupil", "eye_hi"]
 
-TINT_PARTS = ["mantle", "fin", "fin_tip", "arm", "club"]
+TINT_PARTS = ["mantle", "mantle_cap", "fin", "fin_tip", "arm", "club"]
 TINTS = [
     ("PURPLE", (176, 120, 255)),
     ("BLUE", (110, 150, 255)),
@@ -79,7 +80,10 @@ def _mantle(mb):
 
     def part(i, j, pts):
         if j == -1:
-            return "mantle"
+            # As "mantle" each end was a round island in the colour map, with a darker rim and a stud in
+            # its middle: flat, that could be misread, as the round flesh disc was (AGENTS.md, "Uploading to
+            # Roblox"). The user, 2026-11-06, "Yes, redraw them".
+            return "mantle_cap"
         kind, k = body.ring_edge(j, n_half)
         if kind == "bottom" or (kind == "side" and body.ROUND_SEGMENT_PARTS[SEG_MAP[k]] == "belly"):
             return "under"
@@ -176,3 +180,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, 0, 40)}, {"Arms2": (14, 0, 0)}), focus=(0, -1.2, 0.0),
             camera=dict(distance=19.0, height=2.5), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'squid'}

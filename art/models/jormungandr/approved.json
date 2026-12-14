@@ -1,13 +1,13 @@
 {
   "model": "jormungandr",
-  "approved": "2026-10-31",
-  "note": "v2: retopo, 6294 -> 3752 triangles: a 1.4x tile, fewer sides and teeth, hidden faces cut (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v3: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "52db5095484c6821",
     "weights": "068237fcc8c23f40",
     "uvs": "d6d32050f6b3a369",
     "rig": "b7567d1c08974146",
-    "texture": "879c9aa0016e2079",
+    "texture": "492c851063fa84c6",
     "materials": "d2e46f8c248a82d6"
   },
   "triangles": 3752,

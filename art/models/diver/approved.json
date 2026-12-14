@@ -1,13 +1,13 @@
 {
   "model": "diver",
-  "approved": "2026-10-31",
-  "note": "v2: a side-on swimmer with a jacket, remade in the round-2 review (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v3: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "dc425baa17e2779d",
     "weights": "dad4bcbac501a5e8",
     "uvs": "cf449d312d6c7ae3",
     "rig": "874d638602da0db9",
-    "texture": "e273ee3bcb7d7393",
+    "texture": "f51f64af8f819bac",
     "materials": "95129cc169b8616f"
   },
   "triangles": 1174,

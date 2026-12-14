@@ -1,13 +1,13 @@
 {
   "model": "tiger-shark",
   "approved": "2026-11-01",
-  "note": "v11: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "note": "v13: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "8a77ef1c106f5d00",
-    "weights": "0e19355d32af9619",
+    "weights": "1c2c13e4118940e4",
     "uvs": "7627fec2f5177fe5",
     "rig": "444be1522b73a77f",
-    "texture": "df31a18b0417dc5d"
+    "texture": "c84d867ea20bf2b0"
   },
   "triangles": 4744,
   "bones": 32

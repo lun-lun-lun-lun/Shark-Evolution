@@ -1,14 +1,14 @@
 {
   "model": "mini-sub",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "approved": "2026-11-06",
+  "note": "v3: rounded pieces off its flat map (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "2b8d73a5858ba4d2",
     "weights": "73ab6c5b450d7bcd",
-    "uvs": "d69dcb8641b07936",
+    "uvs": "1b905361dd796546",
     "rig": "d44571c6aff58b3c",
-    "texture": "37b53a7df2a70ec2",
-    "materials": "18840ef294286d2b"
+    "texture": "47a1810d22c45da4",
+    "materials": "2c50dfe2e7fc7c79"
   },
   "triangles": 2372,
   "bones": 9

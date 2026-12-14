@@ -25,7 +25,7 @@ SEED = 17
 EXPORTS = [dict(suffix="_rigid")]
 
 TILE = 1.2
-STUD_TILES = dict(size=TILE, parts=["back", "body", "belly", "fin"], variants=3, seed=17)
+STUD_TILES = dict(size=TILE, parts=["back", "body", "belly", "fin"], variants=3, seed=17, ngons=True)
 
 PALETTE = {
     "back": (54, 80, 94),         # dark slate-teal: an old, deep-water fish
@@ -213,3 +213,14 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, 0, 36)}, sway(10)), focus=(0, -0.5, 0.2),
             camera=dict(distance=26.0, height=1.5), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'fish',
+ 'vertebrae': 14,
+ 'ribs': 8,
+ 'rays': 6,
+ 'skull_end': 0.26,
+ 'flesh': 'fish',
+ 'material': 'cartilage'}

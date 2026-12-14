@@ -1,13 +1,13 @@
 {
   "model": "bull-shark",
-  "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v13: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "ab281d70ed6847e0",
-    "weights": "c3403c70b92450e5",
-    "uvs": "bd793eb2c8c35646",
+    "weights": "7bce6dddb02f03c7",
+    "uvs": "3469023a328bb1e7",
     "rig": "24fe61218dd1f36d",
-    "texture": "71893b4a588bf846"
+    "texture": "95de2183043e9241"
   },
   "triangles": 4562,
   "bones": 32

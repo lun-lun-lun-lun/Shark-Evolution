@@ -25,7 +25,7 @@ EXPORTS = [dict(suffix="_rigid")]
 TILE = 1.0  # studs: each plate shows one whole shared tile
 # Every tiled part needs its own tile set in the map, so keep the list short:
 # 4 parts x 3 variants keeps the studs above the 4.5 px floor at 256².
-STUD_TILES = dict(size=TILE, parts=["back", "body", "belly", "fin"], variants=3, seed=13)
+STUD_TILES = dict(size=TILE, parts=["back", "body", "belly", "fin"], variants=3, seed=13, ngons=True)
 
 PALETTE = {
     "back": (118, 132, 150),
@@ -218,3 +218,16 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, 0, 36)}, scull(14)), focus=(0, 0.0, 0.1),
             camera=dict(distance=14.0, height=0.8), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'fish',
+ 'vertebrae': 7,
+ 'ribs': 0,
+ 'column_end': 0.85,
+ 'neural': 0.95,
+ 'haemal': 0.95,
+ 'skull_end': 0.34,
+ 'tail_from': 0.3,
+ 'flesh': 'sunfish'}

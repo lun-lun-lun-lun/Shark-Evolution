@@ -1,0 +1,7 @@
+build/
+shots/
+sourcemap.json
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+__pycache__/

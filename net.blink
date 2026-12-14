@@ -1,0 +1,186 @@
+-- The game's typed events (wiki/systems/networking.md, Channel 1; D5). Compile with `python tools/blink.py`, which
+-- runs the pinned Blink, puts the size and rate guard in front of the server's decoder (src/server/Net/NetGuard.luau)
+-- and writes the client-to-server frame sizes the guard checks (src/server/Net/NetFrames.luau). The generated
+-- modules are committed, so building the place doesn't need the Blink CLI.
+--
+-- Events are numbered in the order they're written here: append new ones, never reorder or remove, or old clients
+-- and the server disagree. Client-to-server events must have a fixed size (the guard walks packets by it).
+
+option ServerOutput = "src/server/Net/Blink.luau"
+option ClientOutput = "src/client/Net/Blink.luau"
+option RemoteScope = "SHARK"
+
+-- Reset: put my shark back at the start (shark-movement, Reset).
+event RequestReset {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync
+}
+
+-- An eat claim: kind, a, b, the server time the target was seen, where the shark was then and which way it faced, in
+-- steps of 1/127 (eating-and-bites, Messages; EatProtocol).
+event EatClaim {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u8, u16, u16, f64, f32, f32, f32, i8, i8, i8)
+}
+
+-- Studio only: swap my shark for the species at this index of SharkSizes.order.
+event DevShark {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: u8
+}
+
+-- Studio only: move my shark to a position, facing a direction.
+event DevTeleport {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (f32, f32, f32, f32, f32, f32)
+}
+
+-- Studio only: an eating tool, 1 set my growth fraction to the value, 2 send a hunter after me.
+event DevEat {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u8, f32)
+}
+
+-- What the server made of a claim, and hits on the eater: code, a, b, value (EatProtocol).
+event EatResult {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u8, u16, u16, f32)
+}
+
+-- A school's alive mask changed: school id, its mask, the eater's UserId (0 when a fish came back or got away).
+event FishAlive {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u16, u32, f64)
+}
+
+-- Calm-school records, a new set: the first chunk sent to a player as they join, or to everyone when Studio's spawner
+-- changes the schools (fish-simulation, Records; SchoolCodec). FishSchoolsMore brings the rest.
+event FishSchools {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: buffer
+}
+
+-- Studio only: the spawner panel (fish-simulation, The spawner; SpawnProtocol): what to do, a species or hunter kind
+-- by index, and how many.
+event DevSpawn {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u8, u16, u8)
+}
+
+-- More calm-school records of the set the last FishSchools began, nearest the start first, a chunk at a time.
+event FishSchoolsMore {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: buffer
+}
+
+-- A bitten creature's record changed (Tug.Record; eating-and-bites, Fights): id, species index, chunks still on, flags,
+-- the UserId holding it, the time its path starts, position, heading, seed, school, index in the school, bite point, and
+-- for a steered path the way it's turning toward, its speed then and the speed it's closing on.
+event Wounded {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u16, u16, u32, u8, f64, f64, f32, f32, f32, f32, f32, f32, u32, u16, u8, f32, f32, f32, f32, f32, f32, f32, f32)
+}
+
+-- A calm school scatters (fish-simulation, Scatter; CalmSchool.scatter): school id, the server time it begins, where the
+-- shark's mouth was, the seed its fish fan out by, and how far they dart, studs.
+event FishScatter {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u16, f64, f32, f32, f32, u32, f32)
+}
+
+-- Something has hold of a shark, as a shark holds what it bites (eating-and-bites, Bitten back; EatProtocol GRIP_*): what
+-- it is, its id, the shark's owner's UserId, where it bit on the shark and which way it faces (both in the shark's frame),
+-- its share of the tug, its seed, and how many seconds it holds on (0: it's let go).
+event EnemyGrip {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u8, u16, f64, f32, f32, f32, f32, f32, f32, f32, u32, f32)
+}
+
+-- A crash into a thing that breaks, or a loose piece of one eaten (destruction, Messages; BreakProtocol): the kind of
+-- claim, the thing's id, the piece (0 for a crash), the server time, where the nose met it (or where the shark's root
+-- was, for a piece), which way the shark was going (or facing) in steps of 1/127, and how fast.
+event BreakClaim {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u8, u16, u8, f64, f32, f32, f32, i8, i8, i8, f32)
+}
+
+-- What the server made of a BreakClaim: code, the thing, the piece or a count, and a value (BreakProtocol).
+event BreakResult {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u8, u16, u8, f32)
+}
+
+-- A thing's state after a hit: its id, the pieces still standing, the pieces this hit knocked off, the hit's server time,
+-- where the nose met it, the shark's velocity then, and the UserId that hit it. Every piece standing and none off: it's
+-- whole again. To everyone, and to each joiner for every broken thing.
+event Broke {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u16, u32, u32, f64, f32, f32, f32, f32, f32, f32, f64)
+}
+
+-- A thing's loose pieces still there to eat, after one was eaten: its id, their mask, the eater's UserId.
+event PiecesGone {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u16, u32, f64)
+}
+
+-- A vehicle left its school and became a thing that breaks (destruction, Vehicles): the thing's id, its species' number
+-- (FishConfig.ORDER), the school it was in and its place there, the server time it was hit, where its middle was and
+-- which way it was heading then, and the seabed under it. Its state follows in a Broke. To everyone, and each joiner.
+event Wrecked {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u16, u16, u16, u8, f64, f32, f32, f32, f32, f32, f32, f32)
+}
+
+-- A wreck is gone: its id.
+event WreckGone {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: u16
+}
+
+-- A fish is shoved off its place (fish-simulation, Shoves; CalmSchool.push): its school's id, its place in it, the
+-- server time it begins, how far off its place it is then and how fast that's changing. To everyone, and each joiner
+-- for every fish still off its place.
+event FishPush {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: (u16, u8, f64, f32, f32, f32, f32, f32, f32)
+}

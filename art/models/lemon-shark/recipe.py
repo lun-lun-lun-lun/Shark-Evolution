@@ -42,6 +42,15 @@ reports/Shark character design appeal.md:
   so it opens like every other tier shark's, with a trough of a lower jaw,
   fleshy corners and a ridged throat into black, and a clean mouth with no gum
   ridge, as a friendly shark's. Outside the mouth it's v9's face for face.
+- v18 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks"): a light touch, since this is the
+  approved reference. Its teeth are solid blades, thick at the root, a
+  quarter wider and so fewer (39 where there were 53), the biggest a little
+  way round from the front; the lips stay parted a little further back
+  (slot_close 0.28), a slightly longer grin; and the chin is 0.08 studs deeper
+  under the front of the mouth. Still small, neat teeth: the friendly rookie.
+  The body, fins, eyes, brows and colours are as they were.
 
 Axes: the shark faces -Y, +Z is up, and its left side is +X. 1 unit = 1 stud.
 """
@@ -209,8 +218,12 @@ _LINE = belly_line(_REAL, -1.96, [-1.68, -0.30, 0.42, 1.02, 1.55, 2.15], 2.85)
 # approved face, mouth and jaws stay as they were.
 HEAD_BACK = -1.68
 RISE = curve([(HEAD_BACK, 0.0), (-0.5, 0.08), (0.8, 0.16), (2.0, 0.30), (3.12, 0.55)])
+# v18: a little more chin under the front of the mouth (the one thing that moves
+# ahead of the corner: the bump ends at -1.95), so the resting slot has room for
+# solid teeth.
+CHIN = ("bottom", -2.70, 0.75, 0.08)
 STATIONS = bend(sculpt(_REAL, [("top", -0.6, 1.05, 0.22), ("bottom", -0.3, 1.0, 0.09),
-                               ("top", 2.0, 1.0, -0.05), ("bottom", 2.0, 1.0, -0.05)]), RISE)
+                               ("top", 2.0, 1.0, -0.05), ("bottom", 2.0, 1.0, -0.05), CHIN]), RISE)
 STATIONS = [dict(st, line=_LINE(st["y"])) for st in STATIONS]
 
 
@@ -270,7 +283,8 @@ def jaw_taper(y):
 DEEP = dict(gums="none", side_walls="gullet",
             parts=dict(tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet"))
 SHARK = Shark(STATIONS, MOUTH, corner=-1.96, eye=(EYE_Y, EYE_Z, EYE_SIZE), joints=JOINTS, tail_end=2.85,
-              snout_lift=0, belly=0, arch=MOUTH_ARCH, chin=0.6, gape=65, deep_mouth=DEEP)
+              snout_lift=0, belly=0, arch=MOUTH_ARCH, chin=0.6, gape=65, deep_mouth=DEEP,
+              spine_blend="smooth", slot_close=0.28)  # v18: lips parted a little further back, a longer grin
 SHARK.jaw_taper = jaw_taper  # the lemon's own taper (JAW_TAPER), not Shark's chin curve
 
 
@@ -497,7 +511,11 @@ def build(mb):
     # Bigger, pointed teeth that show (user, 2026-10-31: "Make the teeth bigger
     # and scarier and more visible on the sharks"): an overbite, the upper row
     # hanging in the resting slot over the lower one, as v9's.
-    SHARK.build_head(mb, _part, upper=(0.12, 0.17), lower=(0.12, 0.21), bite="overbite")
+    # v18: solid blades, thick at the root, a little bigger and fewer, the biggest a little way round from the
+    # front; still small and neat, the friendly rookie's.
+    T = dict(form="blade", thick=0.5, profile=[(0.0, 0.9), (0.2, 1.0), (0.75, 0.85), (1.0, 0.55)])
+    SHARK.build_head(mb, _part, upper=(0.15, 0.19), lower=(0.15, 0.21), bite="overbite", shrink=0.2,
+                     upper_style=T, lower_style=T)
     _eyes(mb)
     _crest(mb)
     _fins(mb)
@@ -759,3 +777,8 @@ DETAILS = [
     dict(label="TAIL JOINT", pose={"Root": (0, 0, 70)}, focus=lift((0, 2.95, 0.1), _dz),
          camera=dict(distance=3.2, height=0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark'}

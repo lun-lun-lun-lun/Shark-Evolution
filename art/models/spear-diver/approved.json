@@ -1,13 +1,13 @@
 {
   "model": "spear-diver",
-  "approved": "2026-10-31",
-  "note": "v2: side-on, aiming, remade in the round-2 review (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v3: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "edd3b9159e50dc65",
     "weights": "4cc562b324c12d11",
     "uvs": "7ee5db7d645a7f5d",
     "rig": "e5c46d2e9008b1a3",
-    "texture": "49acd369d3ffc2bd",
+    "texture": "05bbaed2a8b0da12",
     "materials": "c71716b4875ec5dc"
   },
   "triangles": 1160,

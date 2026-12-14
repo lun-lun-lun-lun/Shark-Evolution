@@ -1,0 +1,6 @@
+std = "roblox"
+exclude = ["prototypes/*", "Packages/*", "ServerPackages/*", "src/server/Net/Blink.luau", "src/client/Net/Blink.luau"]
+
+[lints]
+# Luau's type annotations and `--!strict` catch these better than selene does.
+shadowing = "allow"

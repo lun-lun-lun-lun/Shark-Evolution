@@ -1,0 +1,134 @@
+<title>Shark Swim Tank</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
+<style>
+  /* Layout: one full-bleed tank of water; the shark picker floats at the top and the swim controls at the bottom,
+     each on a glassy band clear of the phone's safe areas. A deliberate single underwater look. */
+  :root {
+    --shallow: #4ca3cc;     /* the review sheets' water, top */
+    --deep: #0d5294;        /* and bottom */
+    --abyss: #072d55;
+    --glass: rgba(6, 34, 64, 0.62);
+    --glass-edge: rgba(170, 220, 250, 0.22);
+    --ink: #eef7fd;
+    --muted: #a8cde6;
+    --sun: #ffd34d;         /* the active control: sunlight through the surface */
+    --sun-ink: #2a1d00;
+    --danger: #ffb4a8;
+    --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+    --body: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; overflow: hidden; background: var(--deep); color: var(--ink); font-family: var(--body);
+    -webkit-tap-highlight-color: transparent;
+  }
+  #tank {
+    position: fixed; inset: 0;
+    background: radial-gradient(120% 80% at 50% -10%, #8fd0ec 0%, transparent 55%),
+      linear-gradient(180deg, var(--shallow) 0%, var(--deep) 70%, var(--abyss) 100%);
+  }
+  canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  .band {
+    position: fixed; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    pointer-events: none;
+  }
+  .band > * { pointer-events: auto; }
+  .top { top: 0; padding-block: calc(env(safe-area-inset-top, 0px) + 12px) 8px; }
+  .bottom { bottom: 0; padding-block: 8px calc(env(safe-area-inset-bottom, 0px) + 12px); justify-content: center; }
+  .card {
+    display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%;
+    background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 14px; padding: 6px 8px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .who { display: grid; gap: 1px; min-width: 0; padding-inline: 4px; }
+  .who h1 { margin: 0; font: 400 clamp(19px, 4.6vw, 24px)/1.05 var(--display); letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who .meta { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tier { display: inline-block; min-width: 2.2em; text-align: center; padding: 1px 6px; margin-right: 6px; border-radius: 6px; background: var(--sun); color: var(--sun-ink); letter-spacing: 0.06em; }
+  button, select {
+    font: 800 14px/1 var(--body); color: var(--ink); background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--glass-edge); border-radius: 10px; min-height: 40px; padding: 0 12px; cursor: pointer;
+  }
+  button:focus-visible, select:focus-visible, canvas:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  button.icon { width: 40px; padding: 0; display: grid; place-items: center; }
+  button.icon svg { width: 18px; height: 18px; }
+  select { max-width: 44vw; padding-right: 8px; }
+  select option, select optgroup { color: #0b2340; background: #fff; }
+  .seg { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, 0.22); }
+  .seg button { border-color: transparent; background: transparent; }
+  .seg button[aria-pressed="true"], button.toggle[aria-pressed="true"] { background: var(--sun); color: var(--sun-ink); border-color: var(--sun); }
+  #boost { touch-action: none; user-select: none; -webkit-user-select: none; }
+  #boost.held { background: var(--sun); color: var(--sun-ink); }
+  /* The move buttons: one row above the controls, scrolling sideways inside itself on a narrow phone. */
+  .moves {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 62px); padding-block: 4px; flex-wrap: nowrap; overflow-x: auto;
+    scrollbar-width: none; pointer-events: auto; gap: 6px;
+  }
+  .moves::-webkit-scrollbar { display: none; }
+  .moves > :first-child { margin-left: auto; }
+  .moves > :last-child { margin-right: auto; }
+  .moves button {
+    flex: 0 0 auto; min-height: 36px; padding: 0 11px; font-size: 13px; background: var(--glass);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .moves button.special { border-color: var(--sun); color: var(--sun); }
+  .moves button.playing { background: var(--sun); color: var(--sun-ink); border-color: var(--sun); }
+  .hint {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 1; bottom: calc(env(safe-area-inset-bottom, 0px) + 112px);
+    width: min(520px, calc(100% - 32px)); text-align: center; font-size: 13px; font-weight: 700; color: var(--ink);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); transition: opacity 0.6s; pointer-events: none; text-wrap: balance;
+  }
+  .hint.gone { opacity: 0; }
+  .status {
+    position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none;
+    font: 400 22px/1.2 var(--display); letter-spacing: 0.02em; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); text-align: center;
+  }
+  .status.error { color: var(--danger); font: 700 16px/1.4 var(--body); overflow-wrap: anywhere; }
+  @media (max-width: 520px) {
+    .top { gap: 6px; }
+    .card { flex: 1 1 auto; }
+    select { max-width: 34vw; }
+    .bottom button { padding: 0 10px; font-size: 13px; }
+  }
+</style>
+
+<div id="tank"><canvas id="view" tabindex="0" aria-label="The shark tank. Drag to lead the shark."></canvas></div>
+
+<div class="band top">
+  <div class="card">
+    <button class="icon" id="prev" aria-label="Previous shark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="who"><h1 id="name">Loading sharks</h1><div class="meta" id="meta">&nbsp;</div></div>
+    <button class="icon" id="next" aria-label="Next shark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <select id="pick" aria-label="Choose a shark"></select>
+</div>
+
+<div class="hint" id="hint">Drag the shark around, or tap a move. Two fingers or right-drag turn the view; pinch or scroll to zoom.</div>
+<div class="status" id="status">Filling the tank</div>
+
+<div class="band moves" id="moves" role="group" aria-label="Moves"></div>
+
+<div class="band bottom">
+  <div class="seg" role="group" aria-label="How your finger moves the shark">
+    <button id="mode-drag" aria-pressed="true">Drag</button>
+    <button id="mode-swim" aria-pressed="false">Swim</button>
+  </div>
+  <button class="toggle" id="look" aria-pressed="true">Look at me</button>
+  <button id="boost" hidden>Boost</button>
+  <button class="toggle" id="bones" aria-pressed="false">Bones</button>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="viewer.js"></script>

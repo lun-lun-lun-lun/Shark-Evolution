@@ -1,14 +1,14 @@
 {
   "model": "barracuda",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "approved": "2026-11-06",
+  "note": "v3: its caps are flat swatches (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
-    "mesh": "48cbdd5c547a0352",
+    "mesh": "76ddbd373c4514ab",
     "weights": "8bf6dfd880b3fdc3",
-    "uvs": "62fa542421d60792",
+    "uvs": "857283547f519ade",
     "rig": "ffb9c70001557aa0",
-    "texture": "dfabf5041dd37382",
-    "tint": "d93d6ef070b8f890"
+    "texture": "08081d8e879669d6",
+    "tint": "124517c0398c8052"
   },
   "triangles": 720,
   "bones": 5

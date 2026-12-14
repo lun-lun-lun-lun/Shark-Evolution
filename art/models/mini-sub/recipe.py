@@ -43,7 +43,7 @@ TEXTURE_SIZE = 512
 SEED = 61
 
 TILE = 1.2
-STUD_TILES = dict(size=TILE, parts=["hull", "chin", "collar"], variants=3, seed=61)
+STUD_TILES = dict(size=TILE, parts=["hull", "chin", "collar"], variants=3, seed=61, ngons=True)
 
 PALETTE = {
     "hull": (250, 196, 42),        # sunny research-sub yellow
@@ -340,3 +340,8 @@ DETAILS = [
 HERO = dict(pose=pose({"Root": (-5, 7, 50)}, spin(20)), focus=(0, -0.5, 0.6), camera=dict(distance=20.0, height=3.6),
             phone_px=(96, 48))
 FOLLOW = dict(pose={"Root": (0, 0, 180)}, focus=(0, 0, 0.3), camera=dict(distance=20.0, height=7.0))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'sub', 'frames': 4, 'hull': (0.1, 0.9), 'bulkheads': ()}

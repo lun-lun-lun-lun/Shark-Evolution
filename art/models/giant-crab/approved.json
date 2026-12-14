@@ -1,14 +1,14 @@
 {
   "model": "giant-crab",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "approved": "2026-11-06",
+  "note": "v3: rounded pieces off its flat map (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "31b1153d473ed1d3",
     "weights": "5ee99c3155108065",
-    "uvs": "bd04d7f39ab40761",
+    "uvs": "4a1ad76bd3c9cdbe",
     "rig": "67b4f01d07bf3c5b",
-    "texture": "8a97b0235c61aaa8",
-    "tint": "d0d5656e23d23b72"
+    "texture": "0837de8695c0ca3a",
+    "tint": "f436d9c17a337ffa"
   },
   "triangles": 740,
   "bones": 6

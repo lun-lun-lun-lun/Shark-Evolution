@@ -1,0 +1,529 @@
+{
+ "steps": [
+  {
+   "delta": [],
+   "name": "start",
+   "tags": {
+    "Internal": 510.14,
+    "Total": 2712.67,
+    "GraphicsTexture": 14.21
+   }
+  },
+  {
+   "delta": {
+    "Total": -2.07
+   },
+   "name": "start again (noise)",
+   "tags": {
+    "Internal": 510.14,
+    "Total": 2710.6,
+    "GraphicsTexture": 14.21
+   }
+  },
+  {
+   "name": "240 tiles, FixedSize, a mesh each",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2716.36,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 0.92,
+    "Internal": 1192.04,
+    "GraphicsParts": 0.85,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.06,
+    "LuaHeap": 918.3,
+    "Instances": 104.22,
+    "Signals": 12.72,
+    "HttpCache": 0.1,
+    "Gui": 50.72
+   },
+   "made": 240,
+   "delta": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 5.76,
+    "Script": 292.61,
+    "BaseParts": 0.92,
+    "Internal": 681.91,
+    "GraphicsParts": 0.85,
+    "Sounds": 1.54,
+    "GraphicsSpatialHash": 0.06,
+    "HttpCache": 0.1,
+    "Instances": 104.22,
+    "Signals": 12.72,
+    "LuaHeap": 918.3,
+    "Gui": 50.72
+   },
+   "triangles": 30960
+  },
+  {
+   "delta": {
+    "LuaHeap": 11.87,
+    "Internal": 0.08,
+    "Total": 16.07,
+    "Gui": -0.16
+   },
+   "name": "after writing them",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2732.43,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 0.92,
+    "Internal": 1192.12,
+    "GraphicsParts": 0.85,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.06,
+    "LuaHeap": 930.17,
+    "Instances": 104.17,
+    "Signals": 12.72,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "delta": {
+    "Total": -6.73,
+    "Internal": -4.75
+   },
+   "name": "240 tiles destroyed",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2725.7,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 0.92,
+    "Internal": 1187.37,
+    "GraphicsParts": 0.85,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.06,
+    "LuaHeap": 930.17,
+    "Instances": 104.17,
+    "Signals": 12.72,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "made": 86,
+   "delta": {
+    "Total": -7.81
+   },
+   "name": "86 tiles, FixedSize",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2717.89,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 0.92,
+    "Internal": 1187.37,
+    "GraphicsParts": 0.85,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.06,
+    "LuaHeap": 930.17,
+    "Instances": 104.17,
+    "Signals": 12.72,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "delta": {
+    "LuaHeap": -0.41,
+    "Total": -0.84,
+    "BaseParts": 0.14,
+    "Internal": -14.99,
+    "Signals": -0.07,
+    "GraphicsParts": -0.39
+   },
+   "name": "86 tiles destroyed",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2717.05,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.06,
+    "Internal": 1172.38,
+    "GraphicsParts": 0.46,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.02,
+    "LuaHeap": 929.76,
+    "Instances": 104.21,
+    "Signals": 12.66,
+    "HttpCache": 0.08,
+    "Gui": 50.56
+   }
+  },
+  {
+   "made": 40,
+   "delta": {
+    "Total": 2.64
+   },
+   "name": "40 tiles, not FixedSize",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2719.7,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.06,
+    "Internal": 1172.38,
+    "GraphicsParts": 0.46,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.02,
+    "LuaHeap": 929.76,
+    "Instances": 104.21,
+    "Signals": 12.66,
+    "HttpCache": 0.08,
+    "Gui": 50.56
+   }
+  },
+  {
+   "delta": {
+    "BaseParts": 0.07,
+    "Internal": -0.49,
+    "Total": 2.32,
+    "LuaHeap": 7.05
+   },
+   "name": "40 not-FixedSize tiles destroyed",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2722.02,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.13,
+    "Internal": 1171.89,
+    "GraphicsParts": 0.46,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.02,
+    "LuaHeap": 936.81,
+    "Instances": 104.22,
+    "Signals": 12.64,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "made": 240,
+   "delta": {
+    "Total": 4.15
+   },
+   "name": "240 parts sharing one FixedSize mesh",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2726.17,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.13,
+    "Internal": 1171.89,
+    "GraphicsParts": 0.46,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.02,
+    "LuaHeap": 936.81,
+    "Instances": 104.22,
+    "Signals": 12.64,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "delta": {
+    "LuaHeap": 1.6,
+    "Total": 0.95,
+    "BaseParts": 0.19,
+    "Internal": -1.31,
+    "Instances": 0.05
+   },
+   "name": "shared tiles destroyed",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2727.11,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.32,
+    "Internal": 1170.59,
+    "GraphicsParts": 0.46,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.02,
+    "LuaHeap": 938.41,
+    "Instances": 104.27,
+    "Signals": 12.67,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "name": "as many FixedSize tiles as fit, up to 1200",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2761.15,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.32,
+    "Internal": 1189.59,
+    "GraphicsParts": 0.46,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.02,
+    "LuaHeap": 938.41,
+    "Instances": 104.27,
+    "Signals": 12.67,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   },
+   "failed": "tile 556: nil",
+   "made": 555,
+   "delta": {
+    "Total": 34.04,
+    "Internal": 19
+   },
+   "triangles": 71595
+  },
+  {
+   "delta": {
+    "Total": -20.5,
+    "Internal": -19
+   },
+   "name": "those destroyed",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2740.65,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.32,
+    "Internal": 1170.59,
+    "GraphicsParts": 0.46,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.02,
+    "LuaHeap": 938.41,
+    "Instances": 104.27,
+    "Signals": 12.67,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "bones": 169,
+   "delta": {
+    "LuaHeap": 8.73,
+    "Total": 1.41,
+    "Signals": 0.06,
+    "BaseParts": 0.35,
+    "Internal": 10.93,
+    "Instances": 0.19,
+    "GraphicsParts": 0.07
+   },
+   "name": "bone grid 13 x 13 (169 bones)",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2742.06,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.67,
+    "Internal": 1181.52,
+    "GraphicsParts": 0.53,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.03,
+    "LuaHeap": 947.14,
+    "Instances": 104.46,
+    "Signals": 12.73,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "delta": {
+    "Total": 7.98,
+    "Internal": -6.25
+   },
+   "name": "bone grid 13 x 13 destroyed",
+   "tags": {
+    "GraphicsMeshParts": 2.1,
+    "Total": 2750.04,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.67,
+    "Internal": 1175.27,
+    "GraphicsParts": 0.53,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.03,
+    "LuaHeap": 947.14,
+    "Instances": 104.46,
+    "Signals": 12.73,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "bones": 1089,
+   "delta": {
+    "LuaHeap": 11.74,
+    "Total": 6.1,
+    "Instances": 0.54,
+    "BaseParts": -0.17,
+    "Internal": 6.61,
+    "GraphicsMeshParts": 0.31,
+    "GraphicsParts": 0.27
+   },
+   "name": "bone grid 33 x 33 (1089 bones)",
+   "tags": {
+    "GraphicsMeshParts": 2.41,
+    "Total": 2756.14,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.51,
+    "Internal": 1181.88,
+    "GraphicsParts": 0.79,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.03,
+    "LuaHeap": 958.88,
+    "Instances": 105,
+    "Signals": 12.73,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  },
+  {
+   "delta": {
+    "LuaHeap": -16.5,
+    "Internal": -10.02,
+    "Total": 1.55,
+    "GraphicsParts": -0.32
+   },
+   "name": "bone grid 33 x 33 destroyed",
+   "tags": {
+    "GraphicsMeshParts": 2.41,
+    "Total": 2757.68,
+    "Script": 292.61,
+    "Animation": 0.02,
+    "BaseParts": 1.48,
+    "Internal": 1171.86,
+    "GraphicsParts": 0.47,
+    "Sounds": 1.54,
+    "GraphicsTexture": 14.22,
+    "GraphicsSpatialHash": 0.03,
+    "LuaHeap": 942.38,
+    "Instances": 105.01,
+    "Signals": 12.7,
+    "HttpCache": 0.09,
+    "Gui": 50.56
+   }
+  }
+ ],
+ "notes": [],
+ "done": true,
+ "writes": [
+  {
+   "tilesAFrame": 0,
+   "name": "no writes (240 tiles drawn)",
+   "scriptP95": 0.00030000046535860747,
+   "frameP95": 5.20310000047175,
+   "frameP50": 4.070799999681185,
+   "frames": 961,
+   "scriptP50": 0.00019999970390927047
+  },
+  {
+   "tilesAFrame": 10,
+   "name": "positions",
+   "scriptP95": 0.1726000000417116,
+   "frameP95": 5.118600000059814,
+   "frameP50": 4.331799999818031,
+   "frames": 919,
+   "scriptP50": 0.14729999929841142
+  },
+  {
+   "tilesAFrame": 10,
+   "name": "positions + normals",
+   "scriptP95": 0.18519999957788968,
+   "frameP95": 4.900500000076136,
+   "frameP50": 4.198099999484839,
+   "frames": 948,
+   "scriptP50": 0.16520000008313218
+  },
+  {
+   "tilesAFrame": 10,
+   "name": "positions + normals + colours",
+   "scriptP95": 0.22089999947638717,
+   "frameP95": 5.19090000034339,
+   "frameP50": 4.0829999998095445,
+   "frames": 954,
+   "scriptP50": 0.1905999997688923
+  },
+  {
+   "tilesAFrame": 10,
+   "name": "colours only",
+   "scriptP95": 0.1754000004439149,
+   "frameP95": 5.150300000423158,
+   "frameP50": 4.350799999883748,
+   "frames": 925,
+   "scriptP50": 0.1495000005888869
+  },
+  {
+   "tilesAFrame": 40,
+   "name": "positions",
+   "scriptP95": 0.5686000004061498,
+   "frameP95": 5.8521000000837375,
+   "frameP50": 5.132700000103796,
+   "frames": 772,
+   "scriptP50": 0.506899999891175
+  },
+  {
+   "tilesAFrame": 40,
+   "name": "positions + normals",
+   "scriptP95": 0.6926000005478272,
+   "frameP95": 6.410199999663746,
+   "frameP50": 5.47409999944648,
+   "frames": 723,
+   "scriptP50": 0.6197000002430286
+  },
+  {
+   "tilesAFrame": 40,
+   "name": "positions + normals + colours",
+   "scriptP95": 0.9749000000738306,
+   "frameP95": 7.511800000429503,
+   "frameP50": 6.068499999855703,
+   "frames": 653,
+   "scriptP50": 0.7675000006202026
+  },
+  {
+   "tilesAFrame": 40,
+   "name": "colours only",
+   "scriptP95": 0.6303000000116299,
+   "frameP95": 6.3616999996156665,
+   "frameP50": 5.510800000593008,
+   "frames": 721,
+   "scriptP50": 0.562299999728566
+  },
+  {
+   "bones": 169,
+   "name": "bone grid 13 x 13, every bone a frame",
+   "scriptP95": 0.06050000047252979,
+   "frameP95": 5.470299999615236,
+   "frameP50": 4.061499999806983,
+   "frames": 961,
+   "scriptP50": 0.04170000011072261
+  },
+  {
+   "bones": 1089,
+   "name": "bone grid 33 x 33, every bone a frame",
+   "scriptP95": 0.27460000001156004,
+   "frameP95": 5.240299999968556,
+   "frameP50": 4.041999999571999,
+   "frames": 961,
+   "scriptP50": 0.23659999988012714
+  }
+ ],
+ "date": "2026-11-21 13:10"
+}

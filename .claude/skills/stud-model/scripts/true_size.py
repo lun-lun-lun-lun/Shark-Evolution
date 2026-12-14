@@ -2,7 +2,7 @@
 camera at one scale, laid out in groups with names, lengths and a 10-stud scale bar.
 
     python .claude/skills/stud-model/scripts/true_size.py --out art/hero-lineup.png --px 8 \
-        T=lemon-shark,dwarf-lanternshark XS=epaulette-shark,horn-shark ...
+        S=lemon-shark,dwarf-lanternshark,epaulette-shark M=mako-shark,bull-shark ...
 
 Each LABEL=name,name group is laid out in the order given (the label goes on a band under it), and each
 group runs from its shortest model to its longest. A bare name list makes one unlabelled group.

@@ -1,13 +1,13 @@
 {
   "model": "helicopter",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v2: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "077fae5f9bb41711",
     "weights": "d8fd384d721271b5",
     "uvs": "c6497a08d185f028",
     "rig": "43167a0db9aec255",
-    "texture": "bc7cb9d40d149ce2",
+    "texture": "e977e0e6ed4c7bce",
     "materials": "af65a80550705045"
   },
   "triangles": 3352,

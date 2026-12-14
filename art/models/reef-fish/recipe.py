@@ -1,4 +1,4 @@
-"""Reef fish: the small, common prey that Tiny and Extra Small sharks eat first.
+"""Reef fish: the small, common prey that Small sharks eat first.
 
 A stud-style damselfish, built from what the family looks like rather than a
 photo: a deep, flattened oval body, a long dorsal fin, a deeply forked tail and
@@ -6,7 +6,7 @@ big eyes. It's an NPC (wiki/systems/food-chain.md): one mesh, one 256² map, a
 bone-free copy for the anchored pool, and colour variants as tints of one map.
 
 Size (proposed, 2026-10-31): 1.45 studs from snout to tail tips, about a fifth
-of the 7.9-stud lemon shark, so a Tiny shark takes it in one bite. Studs keep
+of the 7.9-stud lemon shark, so the smallest S shark takes it in one bite. Studs keep
 one size on every model (user, 2026-10-30), so a fish this small carries only
 a few, on its flat flanks.
 
@@ -25,12 +25,12 @@ EXPORTS = [dict(suffix="_rigid")]
 PALETTE = {
     # The default colourway: a warm coral-orange, which survives the blue
     # underwater grade. Variants come from tints, not from extra maps.
-    "back": (226, 108, 58),
-    "body": (242, 136, 70),
-    "head": (242, 136, 70),
-    "belly": (252, 224, 190),
-    "fin": (250, 172, 104),
-    "fin_tip": (250, 172, 104),
+    "back": (255, 40, 0),
+    "body": (255, 120, 0),
+    "head": (255, 120, 0),
+    "belly": (255, 215, 0),
+    "fin": (255, 215, 0),
+    "fin_tip": (255, 215, 0),
     "eye_white": (250, 248, 240),
     "eye_iris": (66, 120, 168),   # a cool iris, so the eye stays the strongest spot on a warm fish
     "eye_pupil": (20, 18, 26),
@@ -231,3 +231,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, 0, 36)}, sway(12)), focus=(0, 0.0, 0.04),
             camera=dict(distance=3.3, height=0.35), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'fish', 'vertebrae': 8, 'ribs': 4, 'sections': 3}

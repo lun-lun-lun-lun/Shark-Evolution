@@ -1,4 +1,4 @@
-"""Cookiecutter shark: a Tiny (T) player shark, in the advanced stud style.
+"""Cookiecutter shark: a Small (S) player shark, at the smallest of S's sizes, in the advanced stud style.
 
 Built from the animal's general shape, with no references downloaded, on the
 lemon shark's rig through studkit.shark: the same bones, face rig and mouth
@@ -19,9 +19,10 @@ design appeal.md like the lemon shark:
   cockily, its lobes nearly equal and rounded. Toned down: tiny fins, stubby
   paddle pectorals and two little dorsals near the tail. From the side it's
   a fat capsule; head-on, a circle.
-- Signature: the dark chocolate collar, a ring round the body just behind the
-  head. It reads from every side, the follow camera included, since nothing
-  stands in front of it on the back.
+- Signature: the dark collar, a band over the back and sides just behind the
+  head. It stops at the belly (2026-11-06: all the way round, from underneath a
+  pale tube with a dark ring near its round end could be misread). It reads
+  from above and the sides, the follow camera included.
 - The bite: a short, round sucker of a mouth near the front of the nose,
   with a saw of big, broad triangles along the lower jaw under tiny upper
   teeth. At rest its lips are parted on the saw.
@@ -38,6 +39,16 @@ design appeal.md like the lemon shark:
   hero shot shows, cocked high over the other's low, sly slant.
 - The same length as the lemon shark (7.9 studs), so the tier shares one size
   (proposed).
+- v14 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks"): a cigar, where it was a fat capsule
+  with a sagging belly. The nose is a bigger, rounder bulb; behind the collar
+  the body is a straight tube, slimmer than the head, holding one thickness
+  right back to the little dorsals before it pinches to the tail. The chin is
+  0.16 deeper, a heavy jaw for a bigger saw: five solid blades (seven flat
+  ones before), edge to edge in one band, the middle one half again as tall
+  (0.33), under a row of tiny hooked points. The mouth's arch is rounder
+  (arch 0.72), a sucker's.
 
 Axes: the shark faces -Y, +Z is up, and its left side is +X. 1 unit = 1 stud.
 """
@@ -52,19 +63,20 @@ PERSONALITY = ("The Cheeky Nibbler (trickster): a cocked brow, a smug lower lid 
                "parted on a saw of huge lower teeth")
 TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
-SEED = 67
+SEED = 1067  # new stud patches: its old map was flagged (the user, 2026-11-06: "fix the flagged sharks and remaining risks"; AGENTS.md, "Uploading to Roblox")
+FIXED_SEED = 67  # what its shape and chunks keep, so the mesh and SectionData stay as they were
 
 PALETTE = {
-    "body": (184, 128, 80),      # warm cookie brown, near the real shark's brown
-    "back": (184, 128, 80),
-    "head": (184, 128, 80),
-    "head_top": (184, 128, 80),
-    "collar": (84, 52, 38),      # the signature: a dark chocolate ring behind the head
-    "ledge": (146, 98, 60),
-    "belly": (246, 230, 200),
-    "jaw": (242, 224, 194),
-    "fin": (168, 116, 72),
-    "fin_tip": (168, 116, 72),   # plain tips: the segment stays for skins to use
+    "body": (112, 100, 90),      # cool dark taupe, off skin tones (the user, 2026-11-06); it was warm cookie brown
+    "back": (112, 100, 90),
+    "head": (112, 100, 90),
+    "head_top": (112, 100, 90),
+    "collar": (44, 34, 32),      # the signature: a dark band behind the head, over the back and sides (see part)
+    "ledge": (92, 82, 74),
+    "belly": (176, 206, 190),    # its glow: the real shark's belly is lit, a soft green. It was a pale cream
+    "jaw": (186, 210, 196),
+    "fin": (100, 90, 82),
+    "fin_tip": (100, 90, 82),   # plain tips: the segment stays for skins to use
     "mouth": (128, 36, 52),      # coral-pink inside, as on the lemon shark
     "tongue": (204, 96, 110),
     "bag": (64, 16, 28),
@@ -75,9 +87,9 @@ PALETTE = {
     "eye_ring": (30, 82, 176),   # a darker blue ring round the small pupil
     "eye_pupil": (18, 16, 22),
     "eye_hi": (246, 244, 236),   # one small catchlight: a sly glint
-    "brow": (104, 64, 40),
-    "lid": (184, 128, 80),       # eyelids are head-coloured skin
-    "lash": (78, 48, 30),
+    "brow": (64, 54, 48),
+    "lid": (112, 100, 90),       # eyelids are head-coloured skin
+    "lash": (52, 44, 38),
     "gum": (92, 26, 40),
     "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
@@ -149,11 +161,19 @@ _REAL = [
 # that swells behind the collar into a round belly and holds its girth far
 # back, then pinches into a short tail stock that flicks up cockily. The face
 # and collar ahead of -2.4 stay as they were.
-PLUMP = curve([(-2.40, 1.0), (-1.60, 1.08), (-0.60, 1.15), (0.80, 1.15), (1.60, 1.08), (2.40, 0.96)])
+# v14 (user, 2026-11-24: "I want each one to feel more unique from each-other while
+# still best representing the shark"): a cigar, where it was a fat capsule with
+# a sagging belly. The nose is a bigger, rounder bulb; behind the collar the
+# body is a straight tube, slimmer than the head, that holds one thickness
+# right back to the little dorsals and only then pinches to the tail stock;
+# and the chin is deep under the mouth, a heavy jaw for the saw to stand in.
+PLUMP = curve([(-2.60, 1.0), (-2.00, 0.90), (-0.60, 0.88), (0.80, 0.92), (1.60, 1.0), (2.40, 1.0)])
 RISE = curve([(0.40, 0.0), (1.60, 0.08), (2.50, 0.22), (3.12, 0.40)])
 STATIONS = bend(sculpt([dict(st, w=st["w"] * PLUMP(st["y"])) for st in _REAL],
-                       [("top", -0.5, 1.9, 0.08), ("bottom", -0.4, 2.0, 0.17),
-                        ("top", 1.1, 1.0, 0.07), ("bottom", 1.1, 1.0, 0.07)]), RISE)
+                       [("top", -3.30, 0.90, 0.10), ("width", -3.30, 0.90, 0.10), ("bottom", -3.48, 0.60, 0.16),
+                        ("top", -0.6, 1.7, -0.09), ("bottom", -0.6, 1.7, -0.09),
+                        ("width", 1.75, 0.95, 0.15), ("top", 1.75, 0.95, 0.10), ("bottom", 1.75, 0.95, 0.12)]),
+                RISE)
 # A short mouth near the front of the nose, smiling up at the corner.
 MOUTH = [(-3.58, -0.40), (-3.36, -0.48), (-3.12, -0.44), (-2.98, -0.40)]
 JOINTS = [-2.90, -1.20, -0.20, 0.80, 1.60, 2.30]
@@ -186,11 +206,12 @@ _WAVE = [(st["y"], st["line"]) for st in Shark(_REAL, MOUTH, corner=-3.12, eye=(
 DEEP = dict(gums="none", side_walls="gullet",
             parts=dict(tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet", rim="gum"))
 SHARK = Shark(STATIONS, MOUTH, corner=-3.12, eye=(-3.26, 0.30, 0.26), joints=JOINTS, belly=_WAVE,
-              tail_end=2.86, brow_half=(0.27, 0.04, 0.06), brow_lift=-0.05, arch=0.55, chin=0.95, pupil=0.28,
+              tail_end=2.86, brow_half=(0.27, 0.04, 0.06), brow_lift=-0.05, arch=0.72, chin=0.95, front_round=0.62, pupil=0.28,
               lid_rest=(0.0, 0.26), brow_tilt=-6.0, brow_cock=(10.0, 0.10), brow_cock_side="R",
               rest_smile=(0.7, 0.1), rest_gape=6, palate_lip="gum", gape=65, eye_aspect=1.30, eye_round=0.62,
               eye_slant=12.0, sparkle=1, iris_ring=0.72, gaze=(0.4, 0.05), brow_curve=0.13, brow_end=0.20,
-              brow_taper=0.6, deep_mouth=DEEP)
+              brow_taper=0.6, deep_mouth=DEEP,
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.95  # body faces in front of this are "head": fewer stamps
@@ -200,9 +221,11 @@ COLLAR = (-2.95, -2.35)  # y range of the collar: one ring of plates round the g
 def part(kind, k, y, i, j):
     if kind == "cap":
         return "head" if i == 0 else "body"
-    if COLLAR[0] < y < COLLAR[1]:
-        return "collar"  # all the way round
     p = "belly" if kind == "bottom" else "body" if kind == "top" else body.ROUND_SEGMENT_PARTS[k]
+    # Over the back and sides, stopping at the belly. All the way round, from underneath a pale tube with a dark ring near
+    # its round end could be misread (the user, 2026-11-06: "fix the flagged sharks and remaining risks").
+    if COLLAR[0] < y < COLLAR[1] and p != "belly":
+        return "collar"
     upper = kind == "top" or (kind == "side" and k <= 1)  # the back, seen from above and behind
     if p == "body" and y < HEAD_END:
         return "head_top" if upper else "head"
@@ -295,8 +318,12 @@ def build(mb):
     # resting slot: a grin with its lips parted on the saw. The old underbite
     # jutted thin spikes out of the jaw's lip, which in a big bite stuck out
     # sideways from the jaw.
-    SHARK.build_head(mb, part, upper=(0.06, 0.07), lower=(0.22, 0.22), bite='grin', count=8,
-                      lower_style=dict(hook=20))
+    # v14: an even bigger saw. Six upper places, so five lower blades, each as wide as its place in the row
+    # (edge to edge: one fused band) and half again as tall as before, solid and thick at the root. The upper
+    # row is tiny hooked teeth, four little points in each place (cusps).
+    SHARK.build_head(mb, part, upper=(0.40, 0.09), lower=(0.29, 0.33), bite="grin", count=6, shrink=0.2,
+                      upper_style=dict(form="blade", thick=0.6, cusps=4, cusp_heights=[1.0, 0.85, 1.0, 0.85], hook=25),
+                      lower_style=dict(form="blade", thick=0.45, hook=14))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five tiny slits.
@@ -369,3 +396,8 @@ DETAILS = [
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=(0, -0.1, 0.0),
          camera=dict(distance=13.5, height=0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'seed': FIXED_SEED}

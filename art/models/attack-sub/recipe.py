@@ -236,3 +236,8 @@ DETAILS = [
 HERO = dict(pose=pose({"Root": (-4, 0, 34)}, dive(-6), spin(15)), focus=(0, -5.5, 0.8),
             camera=dict(distance=42.0, height=9.0), phone_px=(96, 48))
 FOLLOW = dict(pose={"Root": (0, 0, 180)}, focus=(0, 0, 1.0), camera=dict(distance=55.0, height=18.0))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'sub', 'frames': 12}

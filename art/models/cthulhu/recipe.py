@@ -613,3 +613,14 @@ DETAILS = [
     dict(label="BARNACLES AND WEED", pose={"Root": (0, 0, 120)}, focus=at(0.6, 0.2, 2.0), camera=cam(3.4, 0.8)),
     dict(label="CLAWED FEET", pose={"Root": (0, 0, 30)}, focus=at(0, -0.3, -2.3), camera=cam(3.6, 0.6)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'brute',
+ 'limbs': True,
+ 'axis': 2,
+ 'no_head': True,
+ 'flesh': 'cthulhu',
+ 'view': {'turn': (0, 0, 32), 'back': (0, 0, -58), 'height': 0.05, 'distance': 1.3},
+ 'palette': {'bone': (42, 38, 34), 'bone_dark': (30, 42, 34)}}

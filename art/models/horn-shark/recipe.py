@@ -1,9 +1,9 @@
-"""Horn shark: an Extra Small (XS) player shark, in the advanced stud style.
+"""Horn shark: a Small (S) player shark, at the middle one of S's sizes, in the advanced stud style.
 
 Built from the animal's general shape, with no references downloaded, on the
 lemon shark's rig through studkit.shark: the same bones, face rig and mouth
 machinery, on a body of its own (the user, 2026-10-31: sharks must differ in
-shape). Drawn at the template's scale and built at 1.46 times it for XS, on
+shape). Drawn at the template's scale and built at 1.46 times it, on
 shared stud tiles (STUD_TILES) since v8.
 
 The real horn shark (Heterodontus francisci) is a stout bottom-dweller with a
@@ -30,7 +30,7 @@ band: paddle fins, big eyes, small blunt teeth):
   scowl, small pupils with one glint looking sullenly down, and an amber iris
   with a darker ring; the horns stay blocky brows, in a steeper V.
 - Pattern: dense small dark spots all over, fins too: its studs are the spots.
-- Studs and gills (v8): at XS's new size, studs drawn straight into the map
+- Studs and gills (v8): at this new size, studs drawn straight into the map
   fell under 4.5 px, so every stamped part shares stud tiles of 1.2 studs, 3
   variants each, its small faces (nose dome, fin tips, caps) on the tiles
   too; the dark spots are the tiles' studs, so they ride the tiles. The gill
@@ -42,6 +42,18 @@ band: paddle fins, big eyes, small blunt teeth):
   ridged throat running from red at the lips into a black gullet. Both rows
   now have small points at the front and flat crushers behind, as a real horn
   shark's do.
+- v13 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks"): more of a horn shark. The pig head
+  is taller and blunter (the forehead 0.13 higher, the snout wider), the
+  hunch higher (0.46 from 0.26) over broader shoulders, and the body tapers
+  harder behind them. The lower jaw is 0.15 deeper under the mouth, a
+  crusher's. The horns are a third bigger in every direction. Each dorsal's
+  spine is a solid four-sided spike twice as thick, rooted in the back in
+  front of the fin and leaning back to meet its edge, so it shows as a horn
+  of its own (it lay along the edge as a pale stripe). The mouth stays small
+  and downturned: its teeth are bigger and fewer (21 from 31), the pointed
+  front ones solid blades, the squared crushers behind them flat plates.
 
 Size (proposed): 10.7 studs (8.8 in v7, at 1.2 times the drawing; 9.5 before
 v6's stubbier tail), 1.46 times the lemon shark's drawing: each tier is
@@ -50,7 +62,7 @@ the shark faces -Y, +Z is up, and its left side is +X.
 """
 from studkit import body, geo
 from studkit import weights as W
-from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, station
+from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, solid_tooth, station
 
 NAME = "horn-shark"
 OBJECT_NAME = "HornShark"
@@ -60,7 +72,7 @@ PERSONALITY = ("The Grouch (tough): horn brows in a scowl over small, deep-set, 
 TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
 SEED = 73
-SCALE = 1.456709  # XS: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
+SCALE = 1.456709  # S, its middle size: 1.2 x 3.2^(1/6) times the lemon shark's (user, 2026-10-31)
 TILE = 1.2  # shared stud tile size in built studs
 
 PALETTE = {
@@ -95,7 +107,7 @@ PALETTE = {
 # Smooth, flat-colour parts: no stamps, no bevel (style.md, "Smooth parts").
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_rim", "eye_pupil", "eye_hi",
                  "brow", "lid", "lash", "spine", "gum", "mouth", "tongue", "gill_slit", "gullet"]
-# Shared stud tiles for every stamped skin part (toolkit.md, STUD_TILES): at XS's
+# Shared stud tiles for every stamped skin part (toolkit.md, STUD_TILES): at this
 # size the studs drawn straight into the map fell under 4.5 px. The dark spots
 # are the tiles' studs, so they ride the tiles.
 STUD_TILES = dict(size=TILE, parts=["back", "head_top", "body", "head", "belly", "jaw", "fin", "fin_tip"],
@@ -176,11 +188,19 @@ def _short(y):
 # level again behind the hunch.
 RISE = curve([(-3.95, -0.30), (-3.30, -0.15), (-2.40, 0.02), (-1.40, 0.08), (0.2, 0.04), (1.6, -0.02),
               (2.9, 0.02)])
+# v13 (user, 2026-11-24: "I want each one to feel more unique from each-other while still best representing the
+# shark. Also I feel like the teeth and jaw are a bit lacking"): the pig head taller and blunter (a higher forehead,
+# a wider snout), a heavier lower jaw under the mouth for crushing shells, a higher hunch, broader shoulders and a
+# harder taper behind them.
 STATIONS = bend(sculpt([dict(st, y=_short(st["y"])) for st in _REAL],
-                       [("top", -3.05, 0.6, 0.06), ("top", -3.30, 0.45, 0.07),  # the brick forehead
-                        ("top", -1.45, 1.10, 0.26),  # the hunch, set back so the horns show from behind
+                       [("top", -3.05, 0.6, 0.19), ("top", -3.30, 0.45, 0.15),  # the brick forehead
+                        ("width", -3.80, 0.40, 0.07),  # a blunter snout
+                        ("bottom", -3.50, 0.55, 0.15),  # the crusher's jaw
+                        ("top", -1.45, 1.10, 0.46),  # the hunch, set back so the horns show from behind
+                        ("width", -2.20, 1.20, 0.08),  # shoulders
                         ("bottom", -1.70, 1.30, 0.07),  # a stout chest, eased in behind the jaw
-                        ("top", 1.15, 1.20, -0.06), ("bottom", 0.95, 1.20, -0.05)]), RISE)  # a fast taper
+                        ("top", 1.15, 1.20, -0.08), ("bottom", 0.95, 1.20, -0.06),
+                        ("width", 1.10, 1.30, -0.06)]), RISE)  # a fast taper
 # A small mouth low on the front of the snout.
 MOUTH = lift([(-3.74, -0.24), (-3.54, -0.33), (-3.30, -0.36), (-3.14, -0.32)], RISE)
 # The horns are its brows: long, thick ridges high on the head that sweep up
@@ -213,9 +233,10 @@ DEEP = dict(gums="light", trough=0.5, side_walls=False,
                        arch="bag", throat="gullet", gullet="gullet", fold="gum"))
 SHARK = Shark(STATIONS, MOUTH, corner=-3.30, eye=(-3.05, 0.52 + RISE(-3.05), 0.18),
               joints=[-3.05, -1.20, -0.20, _short(0.80), _short(1.70), _short(2.50)], tail_end=_short(3.05),
-              brow_half=(0.30, 0.08, 0.11), brow_lift=0.19, brow_tilt=-20.0, brow_sink=0.07, scale=SCALE, tile=TILE,
+              brow_half=(0.35, 0.105, 0.15), brow_lift=0.20, brow_tilt=-20.0, brow_sink=0.07, scale=SCALE, tile=TILE,
               chin=0.65, pupil=0.28, gaze=(0.0, -0.8), lid_rest=(0.40, 0.06), lid_tilt=(18.0, 0.0), gape=55,
-              eye_aspect=1.08, eye_round=0.34, sparkle=1, iris_ring=0.62, eye_rim=0.13, deep_mouth=DEEP)
+              eye_aspect=1.08, eye_round=0.34, sparkle=1, iris_ring=0.62, eye_rim=0.13, deep_mouth=DEEP,
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -3.10  # body faces in front of this are "head": fewer stamps
@@ -281,11 +302,12 @@ CAUDAL_LOWER = curved_fin(_under(_short(2.85), 0.02), _mid(END - 0.06, -0.02), (
                           n=4, bow=0.06, hollow=-0.08, tip_chord=0.18, thick=(0.13, 0.05))
 
 
-def _spine(fin, k=0.80):
-    """A stout spine along a dorsal's leading edge, from inside the back to `k` of its height."""
+def _spine(fin, k=0.80, ahead=0.20):
+    """A stout spine standing in front of a dorsal, rooted in the back `ahead` of the fin and leaning back to meet its
+    leading edge at `k` of its height (v13: it lay along the edge as a pale stripe)."""
     le0, le1 = fin[0]["le"], fin[-1]["le"]
-    root = (0.0, le0[1] - 0.05, le0[2] - 0.04)
-    tip = geo.add(geo.lerp(le0, le1, k), (0.0, -0.05, 0.0))
+    root = (0.0, le0[1] - ahead, BODY.top_z(le0[1] - ahead) - 0.08)
+    tip = geo.add(geo.lerp(le0, le1, k), (0.0, -0.10, 0.04))
     return root, tip
 
 
@@ -314,9 +336,12 @@ def _fins(mb):
             hint=(1, 0, 0), tip_s=0.75, name="dorsal2", tile=t, cut_edges=True)
     geo.fin(mb, ANAL, lambda p, sp: SHARK.weights(p), hint=(1, 0, 0), tip_s=0.65, name="anal", tile=t, cut_edges=True)
     for root, tip, bone in SPINES:
+        # A solid horn of a spine (studkit.shark.solid_tooth, "blade"): a four-sided spike, twice as thick as the
+        # flat wedge it was.
         d = geo.sub(tip, root)
-        along = geo.norm((0.0, d[2], -d[1]))
-        geo.tooth(mb, root, along, d, (1, 0, 0), 0.15, geo.length(d), 0.12, {bone: 1.0}, parts=("spine", "spine"))
+        fwd = geo.norm((0.0, -d[2], d[1]))  # square to the spine, toward the snout
+        solid_tooth(mb, root, (1.0, 0.0, 0.0), d, fwd, 0.30, geo.length(d), (0.15, 0.17), {bone: 1.0}, form="blade",
+                    parts=("spine", "spine"))
 
     def lobe(bone):
         def w(p, sp):
@@ -334,8 +359,11 @@ def _fins(mb):
 def build(mb):
     # Small points at the front and flat, square-ended crushers behind them in
     # both rows, as a horn shark's are (v9: the upper row was all points).
-    SHARK.build_head(mb, part, upper=(0.10, 0.12), lower=(0.13, 0.14), bite='overbite',
-                      upper_style=dict(tip=0.6, tip_front=0.0), lower_style=dict(tip=0.7, tip_front=0.0))
+    # v13: bigger and fewer. The pointed front teeth are solid blades, thick at the root; the squared crushers
+    # behind them stay flat plates (TOOTH_STYLE: a squared tooth is the plate whatever its form).
+    SHARK.build_head(mb, part, upper=(0.14, 0.15), lower=(0.17, 0.17), bite='overbite', shrink=0.2,
+                      upper_style=dict(form="blade", thick=0.6, tip=0.6, tip_front=0.0),
+                      lower_style=dict(form="blade", thick=0.6, tip=0.7, tip_front=0.0))
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five small slits, the last three over the pectoral fin, built as
@@ -410,3 +438,8 @@ DETAILS = [
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.6, 0.3), camera=cam(7.0, 0.9)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.2), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'fin_spines': True}

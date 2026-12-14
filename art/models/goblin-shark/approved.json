@@ -1,13 +1,13 @@
 {
   "model": "goblin-shark",
-  "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v13: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "f8cfd80e524caf0b",
-    "weights": "5b2722100d9be323",
-    "uvs": "665f0a000be406ab",
+    "weights": "c55cde395dfcaec1",
+    "uvs": "423817ec60f56cbd",
     "rig": "f654e1b7efa6b7b1",
-    "texture": "e6a572a8b59197f0"
+    "texture": "de8c57c8f3ab5bbe"
   },
   "triangles": 4256,
   "bones": 32

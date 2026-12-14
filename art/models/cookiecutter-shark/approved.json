@@ -1,13 +1,13 @@
 {
   "model": "cookiecutter-shark",
-  "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v13: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
-    "mesh": "7b5a038ba4e39eba",
-    "weights": "1851304077eacc1f",
+    "mesh": "e85ae1941611e69f",
+    "weights": "593bf1779e572205",
     "uvs": "622745d3196402a1",
     "rig": "c23aaf5cf92e0775",
-    "texture": "b1ef854c35b58288"
+    "texture": "e34003e2e71b2d8e"
   },
   "triangles": 2580,
   "bones": 32

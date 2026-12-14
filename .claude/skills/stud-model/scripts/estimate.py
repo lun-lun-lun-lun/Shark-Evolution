@@ -6,7 +6,7 @@
 Plain Python, a few seconds a model. It builds the mesh as build.py does and lays out its colour map
 (uvpack), so the numbers match the build's report.json exactly. --scale, --tile, --variants and --texture
 swap the recipe's SCALE, TILE, STUD_TILES variants and TEXTURE_SIZE before it runs, to try settings without
-editing it: the quick way to fit a big tiled shark into its budgets (creatures.md, "Stud tiles from XS up").
+editing it: the quick way to fit a big tiled shark into its budgets (creatures.md, "Stud tiles from 10 studs up").
 Give a model's name (art/models/<name>/recipe.py) or a recipe's path.
 """
 import argparse

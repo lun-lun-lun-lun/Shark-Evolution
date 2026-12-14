@@ -1,13 +1,13 @@
 {
   "model": "leopard-shark",
-  "approved": "2026-11-01",
-  "note": "v9: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v12: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "5d3608a44d48c16e",
-    "weights": "bd231a2f1a16c7f8",
-    "uvs": "699ad993ed575192",
+    "weights": "a0e045a4d09adac5",
+    "uvs": "ee22e6f6bdf5e78c",
     "rig": "e599c02bf0fa0c2d",
-    "texture": "9b757563dd1a7e70"
+    "texture": "be9d62dcf9eb1d0e"
   },
   "triangles": 3020,
   "bones": 32

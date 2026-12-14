@@ -18,6 +18,7 @@ local Swell = require(Shared:WaitForChild("Water"):WaitForChild("Swell"))
 local Hud = require(script.Bakeoff.Hud)
 local Metrics = require(script.Bakeoff.Metrics)
 local StandIns = require(script.Bakeoff.StandIns)
+local Droplets = require(script.Water.Droplets)
 local Flipbook = require(script.Water.Flipbook)
 local Foam = require(script.Water.Foam)
 local Look = require(script.Water.Look)
@@ -73,6 +74,7 @@ local assets = ReplicatedStorage:WaitForChild("BakeoffAssets", 15)
 Flipbook.init()
 Surface.init(if assets then assets:FindFirstChild("WaterPatch") else nil)
 Splashes.init()
+Droplets.init()
 Foam.init()
 Shore.init()
 Whitecaps.init()
@@ -102,7 +104,7 @@ local function enterVariant(variant: string)
 	if tier >= 0 then
 		Surface.start(tier)
 	end
-	Splashes.setRipples(tier >= 2)
+	Splashes.setRipples(tier >= 1)
 	Look.setMode(if variant == "T" then "terrain" else "fake")
 	UnderwaterFx.setWindow(tier >= 0)
 	-- Terrain water has no tier; its splashes get tier 1's foam.
@@ -181,20 +183,21 @@ RunService.Heartbeat:Connect(function(dt)
 	local cameraCFrame = camera.CFrame
 	local cameraPosition = cameraCFrame.Position
 	local fxStarted = os.clock()
-	local surfaceY = Surface.drawnHeight(cameraPosition.X, cameraPosition.Z, now, cameraPosition)
+	local surfaceY = Surface.drawnHeight(cameraPosition.X, cameraPosition.Z, now)
 	local crossing = Look.update(cameraPosition, surfaceY)
 	UnderwaterFx.update(cameraCFrame, Look.zone(), dt, now, surfaceY)
 
 	-- Water time covers the surface, splashes and ripples: the parts that differ by variant.
 	local started = os.clock()
 	if tier >= 0 then
-		Surface.update(now, cameraPosition, surfaceY)
+		Surface.update(now, cameraPosition, cameraCFrame.LookVector, surfaceY)
 	end
 	local surfaceDone = os.clock()
 	local splashesDone = surfaceDone
 	if splashesOn then
 		local sharks, count = StandIns.tracked()
 		Splashes.update(dt, now, cameraPosition, sharks, count)
+		Droplets.update(dt, now)
 		if crossing < 0 then
 			Splashes.cameraBubbles(cameraPosition, now)
 		end
@@ -202,7 +205,7 @@ RunService.Heartbeat:Connect(function(dt)
 		Whitecaps.update(dt, now, cameraCFrame)
 	end
 	local whitecapsDone = os.clock()
-	Foam.update(dt, now, cameraPosition)
+	Foam.update(dt, now)
 	local foamDone = os.clock()
 	Shore.update(now, cameraPosition, surfaceY)
 	Ripples.prune(now)

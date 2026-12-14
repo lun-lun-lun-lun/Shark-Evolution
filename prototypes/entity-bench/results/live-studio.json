@@ -1,0 +1,2136 @@
+{
+ "client": {
+  "render": {
+   "loaded": 8,
+   "done": true,
+   "variants": [
+    {
+     "drawCalls": 4,
+     "memoryInstancesMb": 102.01447296142578,
+     "frames": 956,
+     "kinds": 1,
+     "fish": 0,
+     "mode": "move",
+     "triangles": 40,
+     "renderGpuP50": 0.0004884480149485171,
+     "frameP95": 5.597300012595952,
+     "renderCpuP50": 0.003509300062432885,
+     "scriptP50": 0.006999995093792677,
+     "name": "empty",
+     "frameP99": 5.984700052067637,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 4.060600011143833,
+     "memoryTotalMb": 1398.1015625,
+     "scriptP95": 0.01090002479031682
+    },
+    {
+     "drawCalls": 4,
+     "memoryInstancesMb": 102.01482391357422,
+     "frames": 788,
+     "kinds": 0,
+     "fish": 450,
+     "mode": "move",
+     "triangles": 4576,
+     "renderGpuP50": 0.0005007360014133155,
+     "frameP95": 6.5382999600842595,
+     "renderCpuP50": 0.0035926999989897013,
+     "scriptP50": 0.6794999935664237,
+     "name": "stand-in parts, moving",
+     "frameP99": 7.574199989903718,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 4.917199956253171,
+     "memoryTotalMb": 1428.80078125,
+     "scriptP95": 1.2950999662280083
+    },
+    {
+     "drawCalls": 4,
+     "memoryInstancesMb": 102.01482391357422,
+     "frames": 636,
+     "kinds": 0,
+     "fish": 1000,
+     "mode": "move",
+     "triangles": 10444,
+     "renderGpuP50": 0.0005191680393181741,
+     "frameP95": 8.220099960453808,
+     "renderCpuP50": 0.0038836998865008354,
+     "scriptP50": 1.5122000477276742,
+     "name": "stand-in parts, moving",
+     "frameP99": 9.07919998280704,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 6.076499994378537,
+     "memoryTotalMb": 1490.08984375,
+     "scriptP95": 2.3826000397093594
+    },
+    {
+     "drawCalls": 4,
+     "memoryInstancesMb": 102.04572296142578,
+     "frames": 509,
+     "kinds": 0,
+     "fish": 2000,
+     "mode": "move",
+     "triangles": 21760,
+     "renderGpuP50": 0.0005488640163093805,
+     "frameP95": 9.508499992080033,
+     "renderCpuP50": 0.004157199990004301,
+     "scriptP50": 2.9384999652393162,
+     "name": "stand-in parts, moving",
+     "frameP99": 10.187799984123558,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 7.740299974102527,
+     "memoryTotalMb": 1524.18359375,
+     "scriptP95": 3.978299966547638
+    },
+    {
+     "drawCalls": 5,
+     "memoryInstancesMb": 102.11376190185547,
+     "frames": 756,
+     "kinds": 1,
+     "fish": 450,
+     "mode": "move",
+     "triangles": 181480,
+     "renderGpuP50": 0.0005498880054801702,
+     "frameP95": 6.930799980182201,
+     "renderCpuP50": 0.0037684000562876463,
+     "scriptP50": 0.7857000455260277,
+     "name": "1 mesh, moving",
+     "frameP99": 7.632800028659403,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 5.16200001584366,
+     "memoryTotalMb": 1505.77734375,
+     "scriptP95": 1.5354999923147261
+    },
+    {
+     "drawCalls": 5,
+     "memoryInstancesMb": 102.11482238769531,
+     "frames": 630,
+     "kinds": 1,
+     "fish": 1000,
+     "mode": "move",
+     "triangles": 426280,
+     "renderGpuP50": 0.0004198400129098445,
+     "frameP95": 7.799400016665459,
+     "renderCpuP50": 0.0038725000340491533,
+     "scriptP50": 1.7259999876841903,
+     "name": "1 mesh, moving",
+     "frameP99": 8.66729998961091,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 6.293499958701432,
+     "memoryTotalMb": 1524.953125,
+     "scriptP95": 2.462600008584559
+    },
+    {
+     "drawCalls": 5,
+     "memoryInstancesMb": 102.14250183105469,
+     "frames": 467,
+     "kinds": 1,
+     "fish": 2000,
+     "mode": "move",
+     "triangles": 890920,
+     "renderGpuP50": 0.0006041600136086345,
+     "frameP95": 10.149199981242418,
+     "renderCpuP50": 0.004353400319814682,
+     "scriptP50": 3.4014999982900918,
+     "name": "1 mesh, moving",
+     "frameP99": 11.124600016046315,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 8.43039999017492,
+     "memoryTotalMb": 1545.7890625,
+     "scriptP95": 4.497599962633103
+    },
+    {
+     "drawCalls": 5,
+     "memoryInstancesMb": 102.08563232421875,
+     "frames": 296,
+     "kinds": 1,
+     "fish": 4000,
+     "mode": "move",
+     "triangles": 1789960,
+     "renderGpuP50": 0.0009738240041770041,
+     "frameP95": 14.886200020555407,
+     "renderCpuP50": 0.004926600027829409,
+     "scriptP50": 6.558699999004602,
+     "name": "1 mesh, moving",
+     "frameP99": 16.23529999051243,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 12.511099979747087,
+     "memoryTotalMb": 1563.8359375,
+     "scriptP95": 8.1355000147596
+    },
+    {
+     "drawCalls": 12,
+     "memoryInstancesMb": 102.09500122070312,
+     "frames": 739,
+     "kinds": 8,
+     "fish": 450,
+     "mode": "move",
+     "triangles": 208920,
+     "renderGpuP50": 0.0005519359838217497,
+     "frameP95": 7.388899975921959,
+     "renderCpuP50": 0.0037012998946011066,
+     "scriptP50": 0.7696999819017947,
+     "name": "8 meshes, moving",
+     "frameP99": 8.387499954551458,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 5.1117000402882695,
+     "memoryTotalMb": 1598.63671875,
+     "scriptP95": 1.478999969549477
+    },
+    {
+     "drawCalls": 12,
+     "memoryInstancesMb": 101.95649719238281,
+     "frames": 469,
+     "kinds": 8,
+     "fish": 2000,
+     "mode": "move",
+     "triangles": 1004384,
+     "renderGpuP50": 0.0006615039892494678,
+     "frameP95": 10.652500030118972,
+     "renderCpuP50": 0.004234299995005131,
+     "scriptP50": 3.309599997010082,
+     "name": "8 meshes, moving",
+     "frameP99": 11.587399989366531,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 8.297800028230995,
+     "memoryTotalMb": 1623.58203125,
+     "scriptP95": 4.607399983797222
+    },
+    {
+     "drawCalls": 12,
+     "memoryInstancesMb": 102.03297424316406,
+     "frames": 323,
+     "kinds": 8,
+     "fish": 4000,
+     "mode": "move",
+     "triangles": 2065248,
+     "renderGpuP50": 0.0010936319595202804,
+     "frameP95": 14.478800003416836,
+     "renderCpuP50": 0.004920899868011475,
+     "scriptP50": 6.362999964039773,
+     "name": "8 meshes, moving",
+     "frameP99": 15.242299996316433,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 12.2442000429146,
+     "memoryTotalMb": 1636.609375,
+     "scriptP95": 8.235800021793693
+    },
+    {
+     "drawCalls": 12,
+     "memoryInstancesMb": 102.3343505859375,
+     "frames": 935,
+     "kinds": 8,
+     "fish": 2000,
+     "mode": "still",
+     "triangles": 998112,
+     "renderGpuP50": 0.0005969920312054455,
+     "frameP95": 6.152599991764873,
+     "renderCpuP50": 0.0034960999619215727,
+     "scriptP50": 0.000100000761449337,
+     "name": "8 meshes, still",
+     "frameP99": 6.976700038649142,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 3.98710003355518,
+     "memoryTotalMb": 1635.1796875,
+     "scriptP95": 0.000200001522898674
+    },
+    {
+     "drawCalls": 12,
+     "memoryInstancesMb": 102.31600952148438,
+     "frames": 597,
+     "kinds": 8,
+     "fish": 2000,
+     "mode": "half",
+     "triangles": 1026408,
+     "renderGpuP50": 0.0006318079540506005,
+     "frameP95": 8.183100027963519,
+     "renderCpuP50": 0.0039714002050459385,
+     "scriptP50": 1.8981999601237476,
+     "name": "8 meshes, half moved a frame",
+     "frameP99": 8.826799981761724,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 6.589199998416007,
+     "memoryTotalMb": 1629.1796875,
+     "scriptP95": 2.868699957616627
+    },
+    {
+     "drawCalls": 12,
+     "memoryInstancesMb": 102.40838623046875,
+     "frames": 952,
+     "kinds": 8,
+     "fish": 4000,
+     "mode": "still",
+     "triangles": 2006472,
+     "renderGpuP50": 0.0009543679771013558,
+     "frameP95": 5.527000001166016,
+     "renderCpuP50": 0.003511300077661872,
+     "scriptP50": 0.000100000761449337,
+     "name": "8 meshes, still",
+     "frameP99": 6.37969997478649,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 4.076199955306947,
+     "memoryTotalMb": 1635.90625,
+     "scriptP95": 0.000200001522898674
+    },
+    {
+     "drawCalls": 12,
+     "memoryInstancesMb": 102.41206359863281,
+     "frames": 442,
+     "kinds": 8,
+     "fish": 4000,
+     "mode": "half",
+     "triangles": 2065580,
+     "renderGpuP50": 0.001036287983879447,
+     "frameP95": 10.919800028204918,
+     "renderCpuP50": 0.004488900303840637,
+     "scriptP50": 3.7206000415608287,
+     "name": "8 meshes, half moved a frame",
+     "frameP99": 12.115199991967529,
+     "memoryMeshesMb": 2.6695556640625,
+     "frameP50": 8.921400003600866,
+     "memoryTotalMb": 1641.94140625,
+     "scriptP95": 4.87750000320375
+    }
+   ],
+   "loadErrors": []
+  },
+  "memoryMb": 1592.359375,
+  "qualityLevel": 10,
+  "pingMs": 1.310999970883131,
+  "viewport": [
+   1,
+   1
+  ],
+  "native": {
+   "nativeNs": 8.276150008896366,
+   "plainNs": 24.62160002323799
+  },
+  "renderExperiments": {
+   "done": true,
+   "variants": [
+    {
+     "drawCalls": 5,
+     "frameP95": 10.524600045755506,
+     "frames": 444,
+     "scriptP50": 3.939500020351261,
+     "frameP99": 11.277099954895675,
+     "name": "serial, main thread",
+     "frameP50": 8.873999991919845,
+     "group": "parallel",
+     "fish": 2000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 10.542600008193403,
+     "frames": 449,
+     "scriptP50": 0.000800006091594696,
+     "frameP99": 11.39220001641661,
+     "name": "1 worker",
+     "frameP50": 8.770600019488484,
+     "group": "parallel",
+     "fish": 2000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 10.924500005785376,
+     "frames": 420,
+     "scriptP50": 0.000800006091594696,
+     "frameP99": 12.094700010493398,
+     "name": "2 workers",
+     "frameP50": 9.008599969092757,
+     "group": "parallel",
+     "fish": 2000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 11.182899994309992,
+     "frames": 432,
+     "scriptP50": 0.000800006091594696,
+     "frameP99": 12.360399996396154,
+     "name": "4 workers",
+     "frameP50": 9.102199983317405,
+     "group": "parallel",
+     "fish": 2000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 10.801700002048165,
+     "frames": 426,
+     "scriptP50": 0.000800006091594696,
+     "frameP99": 11.645900027360767,
+     "name": "8 workers",
+     "frameP50": 9.290600020904094,
+     "group": "parallel",
+     "fish": 2000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 14.587099954951555,
+     "frames": 304,
+     "scriptP50": 7.561500009614974,
+     "frameP99": 15.151400002650917,
+     "name": "serial, main thread",
+     "frameP50": 13.072700006887317,
+     "group": "parallel",
+     "fish": 4000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 14.912600046955049,
+     "frames": 305,
+     "scriptP50": 0.000900006853044033,
+     "frameP99": 15.605300024617463,
+     "name": "1 worker",
+     "frameP50": 13.077399984467775,
+     "group": "parallel",
+     "fish": 4000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 15.473999956157058,
+     "frames": 291,
+     "scriptP50": 0.000800006091594696,
+     "frameP99": 16.67109999107197,
+     "name": "2 workers",
+     "frameP50": 13.662200013641268,
+     "group": "parallel",
+     "fish": 4000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 16.660400026012212,
+     "frames": 272,
+     "scriptP50": 0.000800006091594696,
+     "frameP99": 17.691000015474856,
+     "name": "4 workers",
+     "frameP50": 14.566899975761771,
+     "group": "parallel",
+     "fish": 4000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 24.57680000225082,
+     "frames": 232,
+     "scriptP50": 0.000800006091594696,
+     "frameP99": 29.846200020983815,
+     "name": "8 workers",
+     "frameP50": 16.134999983478338,
+     "group": "parallel",
+     "fish": 4000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 8.054199977777898,
+     "frames": 651,
+     "scriptP50": 1.0433999705128372,
+     "frameP99": 9.393099986482412,
+     "name": "0 hidden parts",
+     "frameP50": 6.015399994794279,
+     "group": "hidden",
+     "fish": 450
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 9.229899966157973,
+     "frames": 600,
+     "scriptP50": 1.109900011215359,
+     "frameP99": 10.734900017268956,
+     "name": "2000 hidden parts",
+     "frameP50": 6.411899987142533,
+     "group": "hidden",
+     "fish": 450
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 7.462299952749163,
+     "frames": 700,
+     "scriptP50": 0.9405000018887222,
+     "frameP99": 8.294300001580268,
+     "name": "4000 hidden parts",
+     "frameP50": 5.37379999877885,
+     "group": "hidden",
+     "fish": 450
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 10.88980003260076,
+     "frames": 440,
+     "scriptP50": 3.934500040486455,
+     "frameP99": 11.877399985678494,
+     "name": "CastShadow off",
+     "frameP50": 8.92809999641031,
+     "group": "shadows",
+     "fish": 2000
+    },
+    {
+     "drawCalls": 5,
+     "frameP95": 10.805799975059927,
+     "frames": 447,
+     "scriptP50": 3.908800019416958,
+     "frameP99": 11.592500028200448,
+     "name": "CastShadow on",
+     "frameP50": 8.84820002829656,
+     "group": "shadows",
+     "fish": 2000
+    }
+   ],
+   "meshes": true
+  },
+  "results": [
+   {
+    "group": "micro",
+    "nsPerCall": 88.43349991366267,
+    "name": "CFrame.fromMatrix(p, x, y)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 109.92950003128499,
+    "name": "CFrame.lookAt(p, q)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 36.76849999465048,
+    "name": "bit32 hash (CalmSchool.hash32)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 15.10650006821379,
+    "name": "math.sin"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 13.245500158518553,
+    "name": "read 3 f32 from a buffer"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 23.418000200763345,
+    "name": "read a Vector3 from an array"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 27.003000141121447,
+    "name": "read t.p from a table per entity"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 15.80699987243861,
+    "name": "read x, y, z from 3 number arrays"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 23.426499974448234,
+    "name": "v * 2 + a (arithmetic)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 31.846000056248155,
+    "name": "v.Magnitude"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 37.95299999183044,
+    "name": "v:Cross(a).X (method)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 33.38949987664819,
+    "name": "v:Dot(a) (method)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 14.339500048663467,
+    "name": "vector.cross(v, a).X"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 14.655000122729689,
+    "name": "vector.dot(v, a)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 15.423500153701754,
+    "name": "vector.magnitude(v)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 405.23499774280936,
+    "name": "claim check: CalmSchool.fish (whole school of 32)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 207.55000005010515,
+    "name": "claim check: one fish alone"
+   },
+   {
+    "group": "micro",
+    "studsApart": 0,
+    "name": "claim check: one fish matches evaluate"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 223.41406247505802,
+    "name": "CalmSchool.evaluate, per fish (school of 32)"
+   },
+   {
+    "p50": 476.60002019256353,
+    "mean": 501.64933345513424,
+    "max": 1201.300008688122,
+    "name": "client frame",
+    "fishMovedPerFrame": 175.545,
+    "p95": 676.8999737687409,
+    "variant": "before the pass (four scans, no cache)",
+    "group": "experiments",
+    "leg": "start",
+    "p99": 818.4000034816563,
+    "n": 600
+   },
+   {
+    "p50": 111.10003106296062,
+    "mean": 121.32983276387677,
+    "max": 496.9000001437962,
+    "name": "client frame",
+    "fishMovedPerFrame": 37.35666666666667,
+    "p95": 187.00002692639828,
+    "variant": "shipped (grid, cache, distance updates, frustum)",
+    "group": "experiments",
+    "leg": "start",
+    "p99": 251.6999957151711,
+    "n": 600
+   },
+   {
+    "p50": 178.80002269521356,
+    "mean": 182.2358329081908,
+    "max": 442.2999918460846,
+    "name": "client frame",
+    "fishMovedPerFrame": 82.07333333333334,
+    "p95": 299.000006634742,
+    "variant": "shipped, distance updates off",
+    "group": "experiments",
+    "leg": "start",
+    "p99": 395.5999854952097,
+    "n": 600
+   },
+   {
+    "p50": 164.7999742999673,
+    "mean": 185.13700022595003,
+    "max": 674.4000129401684,
+    "name": "client frame",
+    "fishMovedPerFrame": 76.4,
+    "p95": 306.8000078201294,
+    "variant": "shipped, frustum skipping off",
+    "group": "experiments",
+    "leg": "start",
+    "p99": 487.6999882981181,
+    "n": 600
+   },
+   {
+    "p50": 283.90000807121396,
+    "mean": 304.90800020440173,
+    "max": 703.8000039756298,
+    "name": "client frame",
+    "fishMovedPerFrame": 181.27666666666667,
+    "p95": 443.7000025063753,
+    "variant": "shipped, both off",
+    "group": "experiments",
+    "leg": "start",
+    "p99": 551.9000114873052,
+    "n": 600
+   },
+   {
+    "p50": 334.9999897181988,
+    "mean": 354.30483403615654,
+    "max": 688.8000061735511,
+    "name": "client frame",
+    "fishMovedPerFrame": 79.50166666666667,
+    "p95": 464.19998398050666,
+    "variant": "before the pass (four scans, no cache)",
+    "group": "experiments",
+    "leg": "landmark",
+    "p99": 587.8999945707619,
+    "n": 600
+   },
+   {
+    "p50": 71.20001828297973,
+    "mean": 79.72449966473505,
+    "max": 218.10003090649843,
+    "name": "client frame",
+    "fishMovedPerFrame": 15.96,
+    "p95": 144.49999434873462,
+    "variant": "shipped (grid, cache, distance updates, frustum)",
+    "group": "experiments",
+    "leg": "landmark",
+    "p99": 185.09995425119996,
+    "n": 600
+   },
+   {
+    "p50": 95.20002640783787,
+    "mean": 102.40166729393725,
+    "max": 283.6999483406544,
+    "name": "client frame",
+    "fishMovedPerFrame": 36.81333333333333,
+    "p95": 159.59999291226268,
+    "variant": "shipped, distance updates off",
+    "group": "experiments",
+    "leg": "landmark",
+    "p99": 202.49997032806277,
+    "n": 600
+   },
+   {
+    "p50": 97.39998495206237,
+    "mean": 108.61016703226294,
+    "max": 394.5999778807163,
+    "name": "client frame",
+    "fishMovedPerFrame": 33.51166666666666,
+    "p95": 175.59999832883477,
+    "variant": "shipped, frustum skipping off",
+    "group": "experiments",
+    "leg": "landmark",
+    "p99": 238.29995188862085,
+    "n": 600
+   },
+   {
+    "p50": 155.0000160932541,
+    "mean": 169.28100065949064,
+    "max": 345.50001146271825,
+    "name": "client frame",
+    "fishMovedPerFrame": 83.59333333333333,
+    "p95": 266.50005020201206,
+    "variant": "shipped, both off",
+    "group": "experiments",
+    "leg": "landmark",
+    "p99": 307.50001315027475,
+    "n": 600
+   },
+   {
+    "p50": 286.7000293917954,
+    "mean": 303.23716676017887,
+    "max": 842.4000116065145,
+    "name": "client frame",
+    "fishMovedPerFrame": 52.053333333333335,
+    "p95": 397.70000148564577,
+    "variant": "before the pass (four scans, no cache)",
+    "group": "experiments",
+    "leg": "open sea",
+    "p99": 507.2999629192054,
+    "n": 600
+   },
+   {
+    "p50": 50.39997631683946,
+    "mean": 58.97216692877312,
+    "max": 264.09997371956706,
+    "name": "client frame",
+    "fishMovedPerFrame": 8.413333333333334,
+    "p95": 106.19999375194311,
+    "variant": "shipped (grid, cache, distance updates, frustum)",
+    "group": "experiments",
+    "leg": "open sea",
+    "p99": 160.4999997653067,
+    "n": 600
+   },
+   {
+    "p50": 62.20000796020031,
+    "mean": 66.80716605236132,
+    "max": 162.6000157557428,
+    "name": "client frame",
+    "fishMovedPerFrame": 18.956666666666667,
+    "p95": 95.99997429177165,
+    "variant": "shipped, distance updates off",
+    "group": "experiments",
+    "leg": "open sea",
+    "p99": 144.9999981559813,
+    "n": 600
+   },
+   {
+    "p50": 68.39999696239829,
+    "mean": 75.26666702081761,
+    "max": 362.6999678090215,
+    "name": "client frame",
+    "fishMovedPerFrame": 22.608333333333334,
+    "p95": 129.7999988310039,
+    "variant": "shipped, frustum skipping off",
+    "group": "experiments",
+    "leg": "open sea",
+    "p99": 199.49994748458266,
+    "n": 600
+   },
+   {
+    "p50": 102.99996938556433,
+    "mean": 115.47049944056198,
+    "max": 273.8999901339412,
+    "name": "client frame",
+    "fishMovedPerFrame": 53.98,
+    "p95": 185.80001778900623,
+    "variant": "shipped, both off",
+    "group": "experiments",
+    "leg": "open sea",
+    "p99": 232.80002642422915,
+    "n": 600
+   },
+   {
+    "schedule": "every frame",
+    "staleFish": 0,
+    "meanUsStart": 302.9021673137322,
+    "group": "experiments",
+    "errorPxP50": 0,
+    "meanUsLandmark": 176.1576671075697,
+    "fishMovedPerFrame": 106.28333333333333,
+    "meanUsOpenSea": 116.73766683088616,
+    "name": "update schedule",
+    "errorPxMax": 0,
+    "errorPxP95": 0
+   },
+   {
+    "schedule": "first tried: 2nd past 120, 4th past 200",
+    "staleFish": 19219,
+    "meanUsStart": 200.66949994846559,
+    "group": "experiments",
+    "errorPxP50": 0.29205253097187395,
+    "meanUsLandmark": 115.70316700575253,
+    "fishMovedPerFrame": 54.28388888888889,
+    "meanUsOpenSea": 77.97000085702166,
+    "name": "update schedule",
+    "errorPxMax": 3.8354708362726666,
+    "errorPxP95": 1.376780843609934
+   },
+   {
+    "schedule": "2nd past 80, 4th past 160",
+    "staleFish": 21654,
+    "meanUsStart": 171.12049953235936,
+    "group": "experiments",
+    "errorPxP50": 0.3318142252558592,
+    "meanUsLandmark": 107.58333247698222,
+    "fishMovedPerFrame": 42.75555555555555,
+    "meanUsOpenSea": 69.79983329074457,
+    "name": "update schedule",
+    "errorPxMax": 3.8364530747448997,
+    "errorPxP95": 1.5566085937821013
+   },
+   {
+    "schedule": "3rd past 120, 6th past 200",
+    "staleFish": 22686,
+    "meanUsStart": 185.70700000661117,
+    "group": "experiments",
+    "errorPxP50": 0.4127796231406916,
+    "meanUsLandmark": 99.47083318062747,
+    "fishMovedPerFrame": 45.16833333333334,
+    "meanUsOpenSea": 70.68149997697522,
+    "name": "update schedule",
+    "errorPxMax": 6.392613954444833,
+    "errorPxP95": 2.1550689719580696
+   },
+   {
+    "schedule": "shipped: 2nd past 60, 3rd past 120",
+    "staleFish": 21457,
+    "meanUsStart": 182.85283314374587,
+    "group": "experiments",
+    "errorPxP50": 0.2802653426372281,
+    "meanUsLandmark": 107.23716656987867,
+    "fishMovedPerFrame": 44.17333333333333,
+    "meanUsOpenSea": 109.02600013650954,
+    "name": "update schedule",
+    "errorPxMax": 2.557837142837739,
+    "errorPxP95": 1.2311322843413621
+   },
+   {
+    "schedule": "4th past 120, 8th past 200",
+    "staleFish": 24412,
+    "meanUsStart": 235.12933345045894,
+    "group": "experiments",
+    "errorPxP50": 0.49137620981100616,
+    "meanUsLandmark": 127.08216663061953,
+    "fishMovedPerFrame": 40.58222222222222,
+    "meanUsOpenSea": 93.43266729653503,
+    "name": "update schedule",
+    "errorPxMax": 8.928303691465386,
+    "errorPxP95": 2.9254094365281773
+   },
+   {
+    "landmark": 22.36100030131638,
+    "open sea": 22.8463332556809,
+    "candidatesPerFrame": 218.4788888888889,
+    "name": "grid cell",
+    "start": 26.248999250431858,
+    "cell": 50,
+    "group": "experiments",
+    "entries": 9860
+   },
+   {
+    "landmark": 19.132332915129762,
+    "open sea": 20.01916659840693,
+    "candidatesPerFrame": 220.83333333333334,
+    "name": "grid cell",
+    "start": 22.136333282105625,
+    "cell": 100,
+    "group": "experiments",
+    "entries": 3613
+   },
+   {
+    "landmark": 16.95533312158659,
+    "open sea": 16.800833012287814,
+    "candidatesPerFrame": 226.13111111111112,
+    "name": "grid cell",
+    "start": 19.368500118919957,
+    "cell": 200,
+    "group": "experiments",
+    "entries": 1769
+   },
+   {
+    "landmark": 17.9970000560085,
+    "open sea": 17.650500036931287,
+    "candidatesPerFrame": 233.0911111111111,
+    "name": "grid cell",
+    "start": 22.464499828250457,
+    "cell": 400,
+    "group": "experiments",
+    "entries": 1134
+   },
+   {
+    "landmark": 19.92599970738714,
+    "open sea": 15.656499890610576,
+    "candidatesPerFrame": 261.85333333333335,
+    "name": "grid cell",
+    "start": 24.893000081647187,
+    "cell": 800,
+    "group": "experiments",
+    "entries": 884
+   },
+   {
+    "group": "experiments",
+    "nsPerFish": 265.93999995384365,
+    "name": "fish CFrame",
+    "way": "CFrame.lookAlong, then a yaw"
+   },
+   {
+    "group": "experiments",
+    "nsPerFish": 213.24899978935719,
+    "name": "fish CFrame",
+    "way": "methods (before the pass)"
+   },
+   {
+    "group": "experiments",
+    "nsPerFish": 123.0190001660958,
+    "name": "fish CFrame",
+    "way": "no tail beat (far fish)"
+   },
+   {
+    "group": "experiments",
+    "nsPerFish": 167.599999695085,
+    "name": "fish CFrame",
+    "way": "numbers, 12-number CFrame.new"
+   },
+   {
+    "group": "experiments",
+    "nsPerFish": 135.1229997817427,
+    "name": "fish CFrame",
+    "way": "vector library (shipped)"
+   },
+   {
+    "group": "experiments",
+    "bytesEach": 31.557119999999998,
+    "name": "CFrame on the heap"
+   },
+   {
+    "group": "experiments",
+    "bytesEach": 0,
+    "name": "Vector3 on the heap"
+   },
+   {
+    "name": "BulkMoveTo batching",
+    "group": "experiments",
+    "nsPerPart": 634.2222655398978,
+    "way": "one call (shipped)",
+    "parts": 450
+   },
+   {
+    "name": "BulkMoveTo batching",
+    "group": "experiments",
+    "nsPerPart": 670.2221516105864,
+    "way": "a call per 32 (a school)",
+    "parts": 450
+   },
+   {
+    "name": "BulkMoveTo batching",
+    "group": "experiments",
+    "nsPerPart": 668.8889374749529,
+    "way": "a call per 128",
+    "parts": 450
+   },
+   {
+    "name": "BulkMoveTo batching",
+    "group": "experiments",
+    "nsPerPart": 576.8888836933506,
+    "way": "one call, all hidden (Transparency 1)",
+    "parts": 450
+   },
+   {
+    "name": "BulkMoveTo batching",
+    "group": "experiments",
+    "nsPerPart": 684.4500021543354,
+    "way": "one call (shipped)",
+    "parts": 2000
+   },
+   {
+    "name": "BulkMoveTo batching",
+    "group": "experiments",
+    "nsPerPart": 705.9499912429601,
+    "way": "a call per 32 (a school)",
+    "parts": 2000
+   },
+   {
+    "name": "BulkMoveTo batching",
+    "group": "experiments",
+    "nsPerPart": 705.4500165395439,
+    "way": "a call per 128",
+    "parts": 2000
+   },
+   {
+    "name": "BulkMoveTo batching",
+    "group": "experiments",
+    "nsPerPart": 634.3999993987381,
+    "way": "one call, all hidden (Transparency 1)",
+    "parts": 2000
+   },
+   {
+    "group": "experiments",
+    "name": "hide a pooled part",
+    "nsPerHideAndShow": 762.4999852851033,
+    "way": "Transparency 1, then 0 (shipped)"
+   },
+   {
+    "group": "experiments",
+    "name": "hide a pooled part",
+    "nsPerHideAndShow": 706.6999678499997,
+    "way": "LocalTransparencyModifier 1, then 0"
+   },
+   {
+    "group": "experiments",
+    "name": "hide a pooled part",
+    "nsPerHideAndShow": 1328.7999900057912,
+    "way": "parked far away and back, in BulkMoveTo"
+   },
+   {
+    "group": "experiments",
+    "name": "hide a pooled part",
+    "nsPerHideAndShow": 9754.90000564605,
+    "way": "Parent nil, then back (before the pass)"
+   },
+   {
+    "fish": 450,
+    "name": "bones instead of parts",
+    "nsPerFish": 129.77773116694556,
+    "group": "experiments",
+    "way": "Bone.Transform each"
+   },
+   {
+    "fish": 450,
+    "name": "bones instead of parts",
+    "nsPerFish": 421.9999795572625,
+    "group": "experiments",
+    "way": "Bone.CFrame each"
+   },
+   {
+    "fish": 450,
+    "name": "bones instead of parts",
+    "nsPerFish": 591.7777566032278,
+    "group": "experiments",
+    "way": "parts, one BulkMoveTo (shipped)"
+   },
+   {
+    "name": "predator turn",
+    "group": "experiments",
+    "worstDegreesOff": 0.027976455118293345,
+    "nsPerTurn": 268.3020004769787,
+    "way": "CFrame.fromAxisAngle (built)"
+   },
+   {
+    "name": "predator turn",
+    "group": "experiments",
+    "worstDegreesOff": 0.03426402009603798,
+    "nsPerTurn": 75.28999994974583,
+    "way": "in the plane, vector library"
+   },
+   {
+    "name": "predator turn",
+    "group": "experiments",
+    "worstDegreesOff": 5.494011628026776,
+    "nsPerTurn": 55.47500040847808,
+    "way": "normalised lerp (approximate)"
+   },
+   {
+    "tableSortNs": 223.7700013210997,
+    "name": "sorting near schools",
+    "group": "experiments",
+    "schools": 20,
+    "insertionNs": 671.0999994538724
+   },
+   {
+    "tableSortNs": 684.7849988844246,
+    "name": "sorting near schools",
+    "group": "experiments",
+    "schools": 60,
+    "insertionNs": 6937.859999015927
+   },
+   {
+    "tableSortNs": 2118.9499995671213,
+    "name": "sorting near schools",
+    "group": "experiments",
+    "schools": 150,
+    "insertionNs": 38179.87499933224
+   }
+  ]
+ },
+ "network": {
+  "unreliable": {
+   "1": {
+    "received": 160,
+    "bytesSeen": 950,
+    "sent": 160,
+    "oneWayMsP95": 11.008977890014648,
+    "unique": 160,
+    "outOfOrder": 0,
+    "oneWayMsMax": 12.161970138549805,
+    "lost": 0,
+    "oneWayMsP50": 9.409904479980469,
+    "hz": 20,
+    "size": 950
+   },
+   "3": {
+    "received": 0,
+    "sent": 20,
+    "unique": 0,
+    "outOfOrder": 0,
+    "lost": 20,
+    "hz": 10,
+    "size": 1100
+   },
+   "2": {
+    "received": 0,
+    "sent": 20,
+    "unique": 0,
+    "outOfOrder": 0,
+    "lost": 20,
+    "hz": 10,
+    "size": 1000
+   }
+  },
+  "reliable": [
+   {
+    "bytes": 36960,
+    "arrivedMs": 7.575035095214844,
+    "what": "whole"
+   },
+   {
+    "bytes": 0,
+    "arrivedMs": 7.558107376098633,
+    "what": "after whole"
+   },
+   {
+    "bytes": 5040,
+    "arrivedMs": 8.165121078491211,
+    "what": "chunk 1"
+   },
+   {
+    "bytes": 0,
+    "arrivedMs": 8.157014846801758,
+    "what": "after chunk 1"
+   },
+   {
+    "bytes": 5040,
+    "arrivedMs": 8.39996337890625,
+    "what": "chunk 2"
+   },
+   {
+    "bytes": 5040,
+    "arrivedMs": 7.838964462280273,
+    "what": "chunk 3"
+   },
+   {
+    "bytes": 5040,
+    "arrivedMs": 9.61613655090332,
+    "what": "chunk 4"
+   },
+   {
+    "bytes": 5040,
+    "arrivedMs": 8.496999740600586,
+    "what": "chunk 5"
+   },
+   {
+    "bytes": 5040,
+    "arrivedMs": 8.172035217285156,
+    "what": "chunk 6"
+   },
+   {
+    "bytes": 5040,
+    "arrivedMs": 9.626150131225586,
+    "what": "chunk 7"
+   },
+   {
+    "bytes": 1680,
+    "arrivedMs": 8.652925491333008,
+    "what": "chunk 8"
+   }
+  ]
+ },
+ "server": {
+  "pingMs": 0.35799999022856355,
+  "placeVersion": 0,
+  "jobId": "",
+  "studio": true,
+  "statsHeartbeatMs": 0.48568275570869446,
+  "results": [
+   {
+    "nativeNs": 9.817700018174946,
+    "group": "live-server",
+    "name": "native check",
+    "plainNs": 23.902100016130134
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 97.72299992619082,
+    "name": "CFrame.fromMatrix(p, x, y)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 126.83999986620618,
+    "name": "CFrame.lookAt(p, q)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 40.311999910045415,
+    "name": "bit32 hash (CalmSchool.hash32)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 15.617999888490887,
+    "name": "math.sin"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 13.917500036768615,
+    "name": "read 3 f32 from a buffer"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 26.376500027254224,
+    "name": "read a Vector3 from an array"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 27.740499936044216,
+    "name": "read t.p from a table per entity"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 15.962999896146357,
+    "name": "read x, y, z from 3 number arrays"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 23.419000208377838,
+    "name": "v * 2 + a (arithmetic)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 32.46549982577562,
+    "name": "v.Magnitude"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 37.825999897904694,
+    "name": "v:Cross(a).X (method)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 35.03049985738471,
+    "name": "v:Dot(a) (method)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 14.993500080890954,
+    "name": "vector.cross(v, a).X"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 14.838999777566642,
+    "name": "vector.dot(v, a)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 15.353000198956579,
+    "name": "vector.magnitude(v)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 421.8350019073114,
+    "name": "claim check: CalmSchool.fish (whole school of 32)"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 211.93499851506203,
+    "name": "claim check: one fish alone"
+   },
+   {
+    "group": "micro",
+    "studsApart": 0,
+    "name": "claim check: one fish matches evaluate"
+   },
+   {
+    "group": "micro",
+    "nsPerCall": 232.7695310668787,
+    "name": "CalmSchool.evaluate, per fish (school of 32)"
+   },
+   {
+    "p50": 1239.3000070005655,
+    "mean": 1201.8849985906854,
+    "p99": 1595.6999850459397,
+    "layout": "soa",
+    "fish": 1000,
+    "p95": 1412.3999862931669,
+    "name": "tier-B step",
+    "max": 1595.6999850459397,
+    "calm": false,
+    "usPerFish": 1.2393000070005655,
+    "group": "live-server",
+    "n": 40
+   },
+   {
+    "p50": 2042.8000134415925,
+    "mean": 2011.734995176084,
+    "p99": 2679.0000265464187,
+    "layout": "vec",
+    "fish": 1000,
+    "p95": 2394.1000108607113,
+    "name": "tier-B step",
+    "max": 2679.0000265464187,
+    "calm": false,
+    "usPerFish": 2.0428000134415925,
+    "group": "live-server",
+    "n": 40
+   },
+   {
+    "p50": 1210.8000228181481,
+    "mean": 1156.7949986783788,
+    "p99": 1676.7000197432935,
+    "layout": "buf",
+    "fish": 1000,
+    "p95": 1412.0999840088189,
+    "name": "tier-B step",
+    "max": 1676.7000197432935,
+    "calm": false,
+    "usPerFish": 1.2108000228181481,
+    "group": "live-server",
+    "n": 40
+   },
+   {
+    "p50": 2289.000025484711,
+    "mean": 2173.8050039857626,
+    "p99": 2828.199998475611,
+    "layout": "soa",
+    "fish": 2000,
+    "p95": 2699.9000110663474,
+    "name": "tier-B step",
+    "max": 2828.199998475611,
+    "calm": false,
+    "usPerFish": 1.1445000127423555,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 3890.2999949641526,
+    "mean": 3882.570011774078,
+    "p99": 5251.700000371784,
+    "layout": "vec",
+    "fish": 2000,
+    "p95": 4857.700027059764,
+    "name": "tier-B step",
+    "max": 5251.700000371784,
+    "calm": false,
+    "usPerFish": 1.9451499974820763,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 2164.500008802861,
+    "mean": 2079.110001795925,
+    "p99": 2679.699973668903,
+    "layout": "buf",
+    "fish": 2000,
+    "p95": 2515.200001653284,
+    "name": "tier-B step",
+    "max": 2679.699973668903,
+    "calm": false,
+    "usPerFish": 1.0822500044014305,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 4813.69998306036,
+    "mean": 4639.939987100661,
+    "p99": 5831.899994518608,
+    "layout": "soa",
+    "fish": 4000,
+    "p95": 5758.799961768091,
+    "name": "tier-B step",
+    "max": 5831.899994518608,
+    "calm": false,
+    "usPerFish": 1.20342499576509,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 7932.6999839395285,
+    "mean": 7921.174998045899,
+    "p99": 9104.600001592189,
+    "layout": "vec",
+    "fish": 4000,
+    "p95": 9080.999996513128,
+    "name": "tier-B step",
+    "max": 9104.600001592189,
+    "calm": false,
+    "usPerFish": 1.9831749959848821,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 4126.2999875471,
+    "mean": 4288.909997558221,
+    "p99": 5773.200013209134,
+    "layout": "buf",
+    "fish": 4000,
+    "p95": 5524.200038053095,
+    "name": "tier-B step",
+    "max": 5773.200013209134,
+    "calm": false,
+    "usPerFish": 1.031574996886775,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 632.4999849312007,
+    "mean": 665.11749610072,
+    "p99": 953.3999837003648,
+    "layout": "soa",
+    "fish": 1000,
+    "p95": 816.9999928213656,
+    "name": "tier-B step",
+    "max": 953.3999837003648,
+    "calm": true,
+    "usPerFish": 0.6324999849312007,
+    "group": "live-server",
+    "n": 40
+   },
+   {
+    "p50": 1340.8000231720507,
+    "mean": 1382.404999458231,
+    "p99": 1744.3999531678855,
+    "layout": "vec",
+    "fish": 1000,
+    "p95": 1552.2000030614436,
+    "name": "tier-B step",
+    "max": 1744.3999531678855,
+    "calm": true,
+    "usPerFish": 1.3408000231720507,
+    "group": "live-server",
+    "n": 40
+   },
+   {
+    "p50": 572.9999975301325,
+    "mean": 578.9475020719692,
+    "p99": 682.3999574407935,
+    "layout": "buf",
+    "fish": 1000,
+    "p95": 631.2999757938087,
+    "name": "tier-B step",
+    "max": 682.3999574407935,
+    "calm": true,
+    "usPerFish": 0.5729999975301325,
+    "group": "live-server",
+    "n": 40
+   },
+   {
+    "p50": 1291.5999977849424,
+    "mean": 1328.5450026160106,
+    "p99": 1591.7000127956271,
+    "layout": "soa",
+    "fish": 2000,
+    "p95": 1430.9000107459724,
+    "name": "tier-B step",
+    "max": 1591.7000127956271,
+    "calm": true,
+    "usPerFish": 0.6457999988924712,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 2737.8000086173415,
+    "mean": 2757.185001973994,
+    "p99": 2982.50000923872,
+    "layout": "vec",
+    "fish": 2000,
+    "p95": 2968.300017528236,
+    "name": "tier-B step",
+    "max": 2982.50000923872,
+    "calm": true,
+    "usPerFish": 1.3689000043086708,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 1197.2999782301486,
+    "mean": 1230.9000012464821,
+    "p99": 1658.499997574836,
+    "layout": "buf",
+    "fish": 2000,
+    "p95": 1333.199965301901,
+    "name": "tier-B step",
+    "max": 1658.499997574836,
+    "calm": true,
+    "usPerFish": 0.5986499891150743,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 2672.4000344984233,
+    "mean": 2714.3250015797094,
+    "p99": 3277.599986176938,
+    "layout": "soa",
+    "fish": 4000,
+    "p95": 2780.500042717904,
+    "name": "tier-B step",
+    "max": 3277.599986176938,
+    "calm": true,
+    "usPerFish": 0.6681000086246058,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 5590.699962340295,
+    "mean": 5622.824988677166,
+    "p99": 6056.000012904406,
+    "layout": "vec",
+    "fish": 4000,
+    "p95": 5911.699961870909,
+    "name": "tier-B step",
+    "max": 6056.000012904406,
+    "calm": true,
+    "usPerFish": 1.3976749905850738,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 2494.6999619714916,
+    "mean": 2519.9150055414066,
+    "p99": 2904.699998907745,
+    "layout": "buf",
+    "fish": 4000,
+    "p95": 2758.7999938987195,
+    "name": "tier-B step",
+    "max": 2904.699998907745,
+    "calm": true,
+    "usPerFish": 0.6236749904928729,
+    "group": "live-server",
+    "n": 20
+   },
+   {
+    "p50": 89.19998072087765,
+    "p95": 111.79997818544507,
+    "name": "packets",
+    "recordsPerPlayer": 50.211666666666666,
+    "entities": 500,
+    "group": "experiments",
+    "way": "per player, exact (built: naive)"
+   },
+   {
+    "p50": 150.1000369898975,
+    "p95": 197.79999274760485,
+    "name": "packets",
+    "recordsPerPlayer": 50.177499999999995,
+    "entities": 500,
+    "group": "experiments",
+    "way": "per player, grid then exact, encoded per player"
+   },
+   {
+    "p50": 132.30001786723733,
+    "p95": 262.5000197440386,
+    "name": "packets",
+    "recordsPerPlayer": 65.19,
+    "entities": 500,
+    "group": "experiments",
+    "way": "shared 128-stud columns copied whole (wiki)"
+   },
+   {
+    "p50": 210.89997608214617,
+    "p95": 389.79999953880906,
+    "name": "packets",
+    "recordsPerPlayer": 59.722500000000004,
+    "entities": 500,
+    "group": "experiments",
+    "way": "shared 64-stud columns copied whole"
+   },
+   {
+    "p50": 166.10004240646958,
+    "p95": 263.4000265970826,
+    "name": "packets",
+    "recordsPerPlayer": 50.096666666666664,
+    "entities": 500,
+    "group": "experiments",
+    "way": "shared records, exact per player (report's design 2)"
+   },
+   {
+    "p50": 354.000017978251,
+    "p95": 437.10001045838,
+    "name": "packets",
+    "recordsPerPlayer": 86.6925,
+    "entities": 2000,
+    "group": "experiments",
+    "way": "per player, exact (built: naive)"
+   },
+   {
+    "p50": 448.0999778024852,
+    "p95": 578.0999781563878,
+    "name": "packets",
+    "recordsPerPlayer": 86.69416666666667,
+    "entities": 2000,
+    "group": "experiments",
+    "way": "per player, grid then exact, encoded per player"
+   },
+   {
+    "p50": 371.6999781318009,
+    "p95": 506.600015796721,
+    "name": "packets",
+    "recordsPerPlayer": 91.46166666666667,
+    "entities": 2000,
+    "group": "experiments",
+    "way": "shared 128-stud columns copied whole (wiki)"
+   },
+   {
+    "p50": 473.10005174949765,
+    "p95": 625.6999913603067,
+    "name": "packets",
+    "recordsPerPlayer": 89.30166666666666,
+    "entities": 2000,
+    "group": "experiments",
+    "way": "shared 64-stud columns copied whole"
+   },
+   {
+    "p50": 494.1000370308757,
+    "p95": 652.3999618366361,
+    "name": "packets",
+    "recordsPerPlayer": 86.705,
+    "entities": 2000,
+    "group": "experiments",
+    "way": "shared records, exact per player (report's design 2)"
+   },
+   {
+    "p50": 785.4999857954681,
+    "p95": 900.5999891087413,
+    "name": "packets",
+    "recordsPerPlayer": 94.8875,
+    "entities": 5000,
+    "group": "experiments",
+    "way": "per player, exact (built: naive)"
+   },
+   {
+    "p50": 954.8999951221049,
+    "p95": 1179.100014269352,
+    "name": "packets",
+    "recordsPerPlayer": 94.86833333333333,
+    "entities": 5000,
+    "group": "experiments",
+    "way": "per player, grid then exact, encoded per player"
+   },
+   {
+    "p50": 784.4000356271863,
+    "p95": 942.3000155948102,
+    "name": "packets",
+    "recordsPerPlayer": 95,
+    "entities": 5000,
+    "group": "experiments",
+    "way": "shared 128-stud columns copied whole (wiki)"
+   },
+   {
+    "p50": 939.8000547662377,
+    "p95": 1288.0000285804272,
+    "name": "packets",
+    "recordsPerPlayer": 95,
+    "entities": 5000,
+    "group": "experiments",
+    "way": "shared 64-stud columns copied whole"
+   },
+   {
+    "p50": 1101.1000024154782,
+    "p95": 1584.6999594941735,
+    "name": "packets",
+    "recordsPerPlayer": 94.88666666666667,
+    "entities": 5000,
+    "group": "experiments",
+    "way": "shared records, exact per player (report's design 2)"
+   },
+   {
+    "name": "predator turn",
+    "group": "experiments",
+    "worstDegreesOff": 0.027976455118293345,
+    "nsPerTurn": 264.9669995298609,
+    "way": "CFrame.fromAxisAngle (built)"
+   },
+   {
+    "name": "predator turn",
+    "group": "experiments",
+    "worstDegreesOff": 0.03426402009603798,
+    "nsPerTurn": 77.62800029013306,
+    "way": "in the plane, vector library"
+   },
+   {
+    "name": "predator turn",
+    "group": "experiments",
+    "worstDegreesOff": 5.494011628026776,
+    "nsPerTurn": 56.40899995341897,
+    "way": "normalised lerp (approximate)"
+   },
+   {
+    "tableSortNs": 218.98999984841794,
+    "name": "sorting near schools",
+    "group": "experiments",
+    "schools": 20,
+    "insertionNs": 678.2000011298805
+   },
+   {
+    "tableSortNs": 695.835001533851,
+    "name": "sorting near schools",
+    "group": "experiments",
+    "schools": 60,
+    "insertionNs": 6966.935002128594
+   },
+   {
+    "tableSortNs": 2107.8449994092807,
+    "name": "sorting near schools",
+    "group": "experiments",
+    "schools": 150,
+    "insertionNs": 38628.54499893729
+   },
+   {
+    "p50": 565.0999955832958,
+    "usPerFish": 0.5650999955832958,
+    "variant": "planned: 3D 8-stud cells, cap 7",
+    "group": "experiments",
+    "fish": 1000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 426.99999175965786,
+    "usPerFish": 0.42699999175965786,
+    "variant": "cap 4",
+    "group": "experiments",
+    "fish": 1000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 834.2000073753297,
+    "usPerFish": 0.8342000073753297,
+    "variant": "cap 12",
+    "group": "experiments",
+    "fish": 1000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 538.6000266298652,
+    "usPerFish": 0.5386000266298652,
+    "variant": "16-stud cells (8 of them round)",
+    "group": "experiments",
+    "fish": 1000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 382.3000006377697,
+    "usPerFish": 0.3823000006377697,
+    "variant": "2D columns, 8 studs",
+    "group": "experiments",
+    "fish": 1000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 801.2000471353531,
+    "usPerFish": 0.8012000471353531,
+    "variant": "dense counting-sort grid",
+    "group": "experiments",
+    "fish": 1000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 2522.299997508526,
+    "usPerFish": 0.6305749993771315,
+    "variant": "planned: 3D 8-stud cells, cap 7",
+    "group": "experiments",
+    "fish": 4000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 1905.9000187553465,
+    "usPerFish": 0.47647500468883663,
+    "variant": "cap 4",
+    "group": "experiments",
+    "fish": 4000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 3439.399995841086,
+    "usPerFish": 0.8598499989602715,
+    "variant": "cap 12",
+    "group": "experiments",
+    "fish": 4000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 2655.9000252746046,
+    "usPerFish": 0.6639750063186511,
+    "variant": "16-stud cells (8 of them round)",
+    "group": "experiments",
+    "fish": 4000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 1789.9000085890293,
+    "usPerFish": 0.44747500214725733,
+    "variant": "2D columns, 8 studs",
+    "group": "experiments",
+    "fish": 4000,
+    "name": "tier-B variant"
+   },
+   {
+    "p50": 3506.299981381744,
+    "usPerFish": 0.876574995345436,
+    "variant": "dense counting-sort grid",
+    "group": "experiments",
+    "fish": 4000,
+    "name": "tier-B variant"
+   },
+   {
+    "speedup": 1,
+    "wallMs": 507.3257999611087,
+    "name": "parallel burn",
+    "workers": 0,
+    "group": "live-server",
+    "workMs": 507.3257999611087
+   },
+   {
+    "waitedMs": 60002.80030001886,
+    "wallMs": {
+     "m": null,
+     "t": "numeric",
+     "v": "-inf"
+    },
+    "name": "parallel burn",
+    "workers": 1,
+    "group": "live-server",
+    "speedup": 0,
+    "workMs": 0
+   },
+   {
+    "waitedMs": 60001.351699989755,
+    "wallMs": {
+     "m": null,
+     "t": "numeric",
+     "v": "-inf"
+    },
+    "name": "parallel burn",
+    "workers": 2,
+    "group": "live-server",
+    "speedup": 0,
+    "workMs": 0
+   },
+   {
+    "waitedMs": 60002.152500033844,
+    "wallMs": {
+     "m": null,
+     "t": "numeric",
+     "v": "-inf"
+    },
+    "name": "parallel burn",
+    "workers": 4,
+    "group": "live-server",
+    "speedup": 0,
+    "workMs": 0
+   },
+   {
+    "waitedMs": 60001.674700004514,
+    "wallMs": {
+     "m": null,
+     "t": "numeric",
+     "v": "-inf"
+    },
+    "name": "parallel burn",
+    "workers": 8,
+    "group": "live-server",
+    "speedup": 0,
+    "workMs": 0
+   },
+   {
+    "speedup": 1,
+    "wallMs": 49.89149997709319,
+    "name": "parallel schools",
+    "workers": 0,
+    "group": "live-server",
+    "schools": 880,
+    "workMs": 49.89149997709319
+   },
+   {
+    "waitedMs": 60003.093599982094,
+    "wallMs": {
+     "m": null,
+     "t": "numeric",
+     "v": "-inf"
+    },
+    "name": "parallel schools",
+    "workers": 1,
+    "group": "live-server",
+    "speedup": 0,
+    "workMs": 0
+   },
+   {
+    "waitedMs": 60002.40570004098,
+    "wallMs": {
+     "m": null,
+     "t": "numeric",
+     "v": "-inf"
+    },
+    "name": "parallel schools",
+    "workers": 2,
+    "group": "live-server",
+    "speedup": 0,
+    "workMs": 0
+   },
+   {
+    "waitedMs": 60002.67239997629,
+    "wallMs": {
+     "m": null,
+     "t": "numeric",
+     "v": "-inf"
+    },
+    "name": "parallel schools",
+    "workers": 4,
+    "group": "live-server",
+    "speedup": 0,
+    "workMs": 0
+   },
+   {
+    "waitedMs": 60000.38310000673,
+    "wallMs": {
+     "m": null,
+     "t": "numeric",
+     "v": "-inf"
+    },
+    "name": "parallel schools",
+    "workers": 8,
+    "group": "live-server",
+    "speedup": 0,
+    "workMs": 0
+   },
+   {
+    "group": "engine",
+    "nsPerCall": 5099.549998703878,
+    "name": "query GetPartBoundsInRadius 20 studs",
+    "seabedParts": 4696
+   },
+   {
+    "group": "engine",
+    "nsPerCall": 1489.362504798919,
+    "name": "query Raycast ahead 40 studs (wall check)",
+    "seabedParts": 4696
+   },
+   {
+    "group": "engine",
+    "nsPerCall": 3506.0874943155795,
+    "name": "query Raycast down 2,000 studs (seabed)",
+    "seabedParts": 4696
+   },
+   {
+    "group": "engine",
+    "nsPerCall": 2330.812501895707,
+    "name": "query Spherecast ahead 40 studs, radius 3",
+    "seabedParts": 4696
+   },
+   {
+    "group": "engine",
+    "nsPerCall": 55.0935001228936,
+    "name": "query height field sample (bilinear, Luau)",
+    "seabedParts": 4696
+   },
+   {
+    "bakeMs": 282.0736999856308,
+    "p95Studs": 20.47407036323159,
+    "name": "height field error vs rays",
+    "maxStuds": 58.15189940169972,
+    "group": "engine",
+    "samples": 66049,
+    "p50Studs": 0,
+    "stepStuds": 12
+   },
+   {
+    "p50": 19.600032828748226,
+    "mean": 42.565556294802164,
+    "max": 296.89999064430594,
+    "p95": 130.40000339969993,
+    "name": "predators",
+    "predators": 20,
+    "p99": 296.89999064430594,
+    "variant": "rays",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 28.499984182417393,
+    "mean": 29.093333028463853,
+    "max": 51.29998316988349,
+    "p95": 39.40000897273421,
+    "name": "predators",
+    "predators": 20,
+    "p99": 51.29998316988349,
+    "variant": "rays, staggered",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 19.50003206729889,
+    "mean": 20.176667668339277,
+    "max": 39.40000897273421,
+    "p95": 22.599997464567423,
+    "name": "predators",
+    "predators": 20,
+    "p99": 39.40000897273421,
+    "variant": "field",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 8.800008799880743,
+    "mean": 9.42555618368917,
+    "max": 21.199986804276705,
+    "p95": 13.200042303651571,
+    "name": "predators",
+    "predators": 20,
+    "p99": 21.199986804276705,
+    "variant": "decide",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 95.3000271692872,
+    "mean": 165.6066658647938,
+    "max": 623.4999746084213,
+    "p95": 539.0999722294509,
+    "name": "predators",
+    "predators": 100,
+    "p99": 623.4999746084213,
+    "variant": "rays",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 162.0999537408352,
+    "mean": 186.8188885661463,
+    "max": 632.1999826468527,
+    "p95": 323.80002085119486,
+    "name": "predators",
+    "predators": 100,
+    "p99": 632.1999826468527,
+    "variant": "rays, staggered",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 100.30000703409314,
+    "mean": 105.66888829796679,
+    "max": 168.80000475794077,
+    "p95": 145.60000272467732,
+    "name": "predators",
+    "predators": 100,
+    "p99": 168.80000475794077,
+    "variant": "field",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 46.50000482797623,
+    "mean": 51.294445034323466,
+    "max": 170.2000154182315,
+    "p95": 92.10000280290842,
+    "name": "predators",
+    "predators": 100,
+    "p99": 170.2000154182315,
+    "variant": "decide",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 393.3999687433243,
+    "mean": 691.0044447674105,
+    "max": 2690.59999845922,
+    "p95": 2341.7999618686736,
+    "name": "predators",
+    "predators": 400,
+    "p99": 2690.59999845922,
+    "variant": "rays",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 681.4999505877495,
+    "mean": 724.6333355497983,
+    "max": 1567.400002386421,
+    "p95": 1205.7999847456813,
+    "name": "predators",
+    "predators": 400,
+    "p99": 1567.400002386421,
+    "variant": "rays, staggered",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 394.2000330425799,
+    "mean": 409.7366673199253,
+    "max": 617.5999878905714,
+    "p95": 546.2999688461423,
+    "name": "predators",
+    "predators": 400,
+    "p99": 617.5999878905714,
+    "variant": "field",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "p50": 174.99999376013875,
+    "mean": 188.19555407389998,
+    "max": 327.6999923400581,
+    "p95": 279.29997304454446,
+    "name": "predators",
+    "predators": 400,
+    "p99": 327.6999923400581,
+    "variant": "decide",
+    "group": "live-server",
+    "n": 90
+   },
+   {
+    "state": "idle",
+    "name": "server frame",
+    "dtP50": 4.4610999757424,
+    "group": "live-server",
+    "frames": 2122,
+    "dtP99": 7.103000010829419,
+    "dtP95": 6.2058999901637435
+   },
+   {
+    "workP99": 3.035700006876141,
+    "group": "live-server",
+    "workP95": 2.554000006057322,
+    "frames": 2176,
+    "state": "2,000 tier-B fish at 10 Hz, 100 predators at 15 Hz, 20 players' packets at 10 Hz",
+    "name": "server frame",
+    "dtP50": 4.393199982587248,
+    "dtP95": 6.417299970053136,
+    "dtP99": 7.332799956202507,
+    "workP50": 0.000900006853044033,
+    "workMax": 4.266300005838275
+   }
+  ]
+ },
+ "date": "2026-11-03 05:49"
+}

@@ -1,13 +1,13 @@
 {
   "model": "great-white",
-  "approved": "2026-11-01",
-  "note": "v12: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v15: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "9a6c5ee5783506ff",
-    "weights": "ced6936fba7ec230",
-    "uvs": "e779fe8009f2258b",
+    "weights": "1f32414aa55b7d9f",
+    "uvs": "6270f6f32fbdf8b7",
     "rig": "311942af3fbc29dd",
-    "texture": "416bcf29e9134ba0"
+    "texture": "c11bcae4c55cec5b"
   },
   "triangles": 4344,
   "bones": 32

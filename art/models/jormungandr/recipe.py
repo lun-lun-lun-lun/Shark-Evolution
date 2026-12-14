@@ -464,3 +464,11 @@ DETAILS = [
          camera=cam(5.8, 1.7)),
     dict(label="BELLY SCUTES", pose={"Root": (-70, 0, 20)}, focus=at(0, -6.0, -0.4), camera=cam(7.3, 0.0)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'serpent',
+ 'vertebrae': 30,
+ 'flesh': 'venom',
+ 'palette': {'bone': (230, 217, 168), 'bone_dark': (184, 168, 120)}}

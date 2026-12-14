@@ -1,13 +1,13 @@
 {
   "model": "frilled-shark",
-  "approved": "2026-11-01",
-  "note": "v9: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v12: rounded pieces off its flat map (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "b3f1399e25d547e7",
-    "weights": "ffcce53fd01bf2f2",
-    "uvs": "f68f31891f8103c9",
+    "weights": "623327edb7c2937a",
+    "uvs": "3706fc1ac63456ce",
     "rig": "542a67c77441d3df",
-    "texture": "3bab670a1e9e9aea"
+    "texture": "b8aa22ffe93980fe"
   },
   "triangles": 4868,
   "bones": 31

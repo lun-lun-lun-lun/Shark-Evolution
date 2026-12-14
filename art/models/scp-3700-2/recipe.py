@@ -1095,3 +1095,12 @@ PREVIEW_PALETTE = {"diver_suit": (250, 196, 36)}  # a bright suit, so the speck 
 def preview(mb):
     from studkit import standin
     standin.figure(mb, DIVER, pose="tread", yaw=90.0, bone="Head", torso_part="diver_suit", legs_part="diver_suit")
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'serpent',
+ 'vertebrae': 26,
+ 'ribs': False,
+ 'flesh': 'night',
+ 'palette': {'bone': (189, 185, 196), 'bone_dark': (134, 130, 142)}}

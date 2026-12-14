@@ -1,0 +1,366 @@
+{
+ "done": true,
+ "notes": [],
+ "collision": [
+  {
+   "meshes": 83,
+   "freed": {
+    "Total": -10.94,
+    "Internal": -42
+   },
+   "made": {
+    "LuaHeap": 17.18,
+    "Total": 78.77,
+    "Instances": -8.94,
+    "BaseParts": -0.38,
+    "Internal": 41.7,
+    "GraphicsMeshParts": 33.74,
+    "Gui": -53.59
+   },
+   "fidelity": "Box",
+   "failed": 0
+  },
+  {
+   "meshes": 83,
+   "freed": {
+    "LuaHeap": 10.59,
+    "Total": -3.83,
+    "BaseParts": -0.84,
+    "Internal": -42.08,
+    "GraphicsMeshParts": -0.1
+   },
+   "made": {
+    "LuaHeap": 23.03,
+    "Total": 24.55,
+    "Signals": -0.59,
+    "Instances": -1.21,
+    "BaseParts": 1.78,
+    "Internal": 40.57,
+    "GraphicsMeshParts": -0.18,
+    "Gui": -0.9
+   },
+   "fidelity": "Default",
+   "failed": 0
+  },
+  {
+   "meshes": 83,
+   "freed": {
+    "LuaHeap": 1.93,
+    "Total": -10.29,
+    "BaseParts": -0.13,
+    "Internal": -35.19,
+    "GraphicsParts": -0.11
+   },
+   "made": {
+    "LuaHeap": -43.02,
+    "Total": 10.83,
+    "BaseParts": -0.56,
+    "Internal": 35.19,
+    "GraphicsParts": 0.11
+   },
+   "fidelity": "Box",
+   "failed": 0
+  },
+  {
+   "meshes": 83,
+   "freed": {
+    "LuaHeap": 3.32,
+    "Total": -8.75,
+    "BaseParts": -0.75,
+    "Internal": -36.59,
+    "GraphicsParts": -0.11
+   },
+   "made": {
+    "LuaHeap": 9.91,
+    "Total": 14.74,
+    "BaseParts": 1.74,
+    "Internal": 36.65,
+    "GraphicsMeshParts": 0.15,
+    "GraphicsParts": 0.11
+   },
+   "fidelity": "Default",
+   "failed": 0
+  }
+ ],
+ "kinds": [
+  {
+   "bytesEachByTotal": 6641,
+   "name": "Folder, in ReplicatedStorage",
+   "bytesEachByTags": 0,
+   "freed": {
+    "GraphicsMeshParts": 2.1,
+    "Total": -130.15,
+    "Script": 292.61,
+    "BaseParts": 0.48,
+    "Internal": 663.4,
+    "GraphicsParts": 0.45,
+    "Sounds": 1.54,
+    "HttpCache": 0.1,
+    "Instances": 111.09,
+    "Signals": 12.94,
+    "LuaHeap": 915.66,
+    "Gui": 50.65
+   },
+   "made": {
+    "Total": 126.66
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 5616,
+   "name": "CFrameValue, in ReplicatedStorage",
+   "bytesEachByTags": 485,
+   "freed": {
+    "Total": -104.79
+   },
+   "made": {
+    "LuaHeap": 9.36,
+    "Total": 107.11,
+    "Internal": 113.01,
+    "Signals": 3.78,
+    "Instances": 5.48
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 748,
+   "name": "Attachment under one Part, in Workspace",
+   "bytesEachByTags": 0,
+   "freed": {
+    "Total": -13.11
+   },
+   "made": {
+    "Total": 14.26
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 748,
+   "name": "Bone under one Part, in Workspace",
+   "bytesEachByTags": 468,
+   "freed": {
+    "Total": -17.14
+   },
+   "made": {
+    "LuaHeap": 5.02,
+    "Total": 14.26,
+    "Internal": 6.61,
+    "Signals": -0.69,
+    "Instances": 9.62
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 8198,
+   "name": "Bone under one Part, in ReplicatedStorage",
+   "bytesEachByTags": 189,
+   "freed": {
+    "Total": -152.98
+   },
+   "made": {
+    "LuaHeap": -0.9,
+    "Internal": 139.75,
+    "Signals": 3.6,
+    "Total": 156.36
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 2851,
+   "name": "Part, anchored, no collisions, in Workspace",
+   "bytesEachByTags": 0,
+   "freed": {
+    "LuaHeap": 1.71,
+    "Total": -45.37,
+    "GraphicsSpatialHash": 0.43,
+    "BaseParts": 3.08,
+    "Internal": 3.33,
+    "Signals": -0.22,
+    "GraphicsParts": 0.18
+   },
+   "made": {
+    "Total": 54.37
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 2725,
+   "name": "Part, anchored, colliding, in Workspace",
+   "bytesEachByTags": 0,
+   "freed": {
+    "LuaHeap": 7.05,
+    "Total": -61.58,
+    "GraphicsSpatialHash": -0.11,
+    "BaseParts": -0.23,
+    "Internal": -0.79,
+    "Signals": 0.12,
+    "Instances": -0.3
+   },
+   "made": {
+    "Total": 51.98
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 26890,
+   "name": "Part, in ReplicatedStorage",
+   "bytesEachByTags": 0,
+   "freed": {
+    "Total": -506.98
+   },
+   "made": {
+    "Total": 512.88
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 29932,
+   "name": "MeshPart (one mesh), in Workspace",
+   "bytesEachByTags": 0,
+   "freed": {
+    "LuaHeap": -1.42,
+    "Total": -552.87,
+    "Signals": -0.12,
+    "Instances": -0.51,
+    "BaseParts": 34.64,
+    "Internal": -2105.66,
+    "GraphicsMeshParts": 1.44,
+    "GraphicsParts": 8.64
+   },
+   "made": {
+    "Total": 570.91,
+    "Internal": 2126.25
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 30692,
+   "name": "MeshPart (one mesh), in ReplicatedStorage",
+   "bytesEachByTags": 0,
+   "freed": {
+    "Total": -578.18
+   },
+   "made": {
+    "Total": 585.41
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": -4956,
+   "name": "MeshPart with a child, in Workspace",
+   "bytesEachByTags": 881,
+   "freed": {
+    "Total": -433.64,
+    "Internal": -2567.25
+   },
+   "made": {
+    "LuaHeap": 9.47,
+    "Total": -189.04,
+    "GraphicsTexture": 8.81,
+    "Signals": 0.69,
+    "BaseParts": 20.13,
+    "Internal": 2583.55,
+    "Instances": 0.63,
+    "GraphicsParts": 12.14
+   },
+   "count": 40000
+  },
+  {
+   "bytesEachByTotal": 5136,
+   "name": "Frame, hidden, in a ScreenGui",
+   "bytesEachByTags": 2593,
+   "freed": {
+    "LuaHeap": -0.22,
+    "Total": -75.54,
+    "GraphicsTexture": -0.12,
+    "Signals": -0.95,
+    "BaseParts": -31.75,
+    "Internal": -7.24,
+    "Instances": -0.45,
+    "Gui": -45.26
+   },
+   "made": {
+    "LuaHeap": 8.08,
+    "Total": 97.97,
+    "BaseParts": 12.7,
+    "Internal": -12.17,
+    "GraphicsParts": -12.2,
+    "GraphicsTexture": -8.46,
+    "Signals": 0.82,
+    "Instances": 0.69,
+    "Gui": 47.45
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 4988,
+   "name": "TextLabel, hidden",
+   "bytesEachByTags": 0,
+   "freed": {
+    "LuaHeap": -31.75,
+    "Total": 9.81,
+    "GraphicsTexture": -0.11,
+    "BaseParts": -1.22,
+    "Internal": 2.48,
+    "Instances": 0.86,
+    "Gui": 89.65
+   },
+   "made": {
+    "Total": 95.14
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 752,
+   "name": "UICorner under one hidden Frame",
+   "bytesEachByTags": 0,
+   "freed": {
+    "LuaHeap": -10.28,
+    "Total": 6.96,
+    "Signals": -0.12,
+    "BaseParts": -1.06,
+    "Internal": -7.51,
+    "Instances": 6,
+    "Gui": -91.77
+   },
+   "made": {
+    "Total": 14.34
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 605,
+   "name": "UIGradient under one hidden Frame",
+   "bytesEachByTags": 276,
+   "freed": {
+    "Total": -1.08
+   },
+   "made": {
+    "LuaHeap": -0.53,
+    "Total": 11.53,
+    "Internal": 6.52,
+    "Instances": 7.25,
+    "Gui": -1.99
+   },
+   "count": 20000
+  },
+  {
+   "bytesEachByTotal": 1531,
+   "name": "Frame with a UIStroke, hidden",
+   "bytesEachByTags": 0,
+   "freed": {
+    "LuaHeap": -4.28,
+    "Total": -66.21,
+    "BaseParts": -0.57,
+    "Internal": 2.41,
+    "Instances": -6.7,
+    "Gui": 53.36
+   },
+   "made": {
+    "Total": 58.41
+   },
+   "count": 40000
+  }
+ ],
+ "date": "2026-11-21 13:42"
+}

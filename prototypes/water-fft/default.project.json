@@ -1,0 +1,107 @@
+{
+  "name": "WaterFft",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$className": "Folder",
+        "Water": {
+          "$className": "Folder",
+          "OceanConfig": {
+            "$path": "../../src/shared/Water/OceanConfig.luau"
+          },
+          "OceanField": {
+            "$path": "../../src/shared/Water/OceanField.luau"
+          }
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client",
+          "OceanTiles": {
+            "$path": "../water-bakeoff/src/client/Water/OceanTiles.luau"
+          }
+        },
+        "PlayerModule": {
+          "$path": "../../src/stubs/PlayerModule.luau"
+        },
+        "PlayerScriptsLoader": {
+          "$path": "../../src/stubs/PlayerScriptsLoader.client.luau"
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future",
+        "Brightness": 2.4,
+        "ClockTime": 16.3,
+        "GeographicLatitude": 28,
+        "Ambient": [
+          0.4,
+          0.42,
+          0.44
+        ],
+        "OutdoorAmbient": [
+          0.6,
+          0.62,
+          0.64
+        ],
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 1,
+        "GlobalShadows": false
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.3,
+          "Offset": 0.25,
+          "Color": [
+            0.9,
+            0.93,
+            0.96
+          ],
+          "Decay": [
+            0.8,
+            0.86,
+            0.92
+          ],
+          "Glare": 0.6,
+          "Haze": 2.4
+        }
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "SunAngularSize": 14
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": false
+      },
+      "Terrain": {
+        "$className": "Terrain",
+        "Clouds": {
+          "$className": "Clouds",
+          "$properties": {
+            "Cover": 0.68,
+            "Density": 0.3,
+            "Color": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

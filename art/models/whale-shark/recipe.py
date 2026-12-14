@@ -33,6 +33,17 @@ brows, smaller eyes, a darker back):
 - Eyes (v7): the Big Friend's smiling eyes, the biggest and softest in its
   tier: round, the lower lids raised in a smile, three glints and a warm
   brown iris with a honey ring; thin arched brows, their inner ends raised.
+- v13 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): no teeth, so its work is
+  outline and mouth. The head is a quarter wider and flatter, the widest
+  thing on the shark from its flat front to behind the eyes, and the mouth
+  right across that front is a quarter wider with it: a letterbox. Behind
+  the head the body narrows harder, so from above it is more of a tadpole,
+  and the flank ridges stand out half as far again. The gill rakers are a
+  little shorter, so none shows through the thinner jaw. Its face, spots
+  and colours are as they were.
 
 Size (proposed): 54.4 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
@@ -108,7 +119,7 @@ STAMPS = {
 
 # ---------------------------------------------------------------- shape
 
-RIDGE = 0.12  # how far the flank ridges stand out, at the drawing's scale: pushed, for the big ridged back
+RIDGE = 0.19  # how far the flank ridges stand out, at the drawing's scale: pushed (v13: half as far again)
 
 
 def ridge_at(y):
@@ -144,13 +155,13 @@ SEGMENT_PARTS = ("back", "back", "ridge", "ridge", "body", "ridge", "ridge", "bo
 # (y, half width, top, bottom), at the drawing's scale: a broad, flat,
 # squared-off head with the mouth right across its front, and a heavy body.
 _REAL = [
-    station(-3.95, 0.90, 0.20, -0.20),  # the flat front, where the mouth is
-    station(-3.86, 1.04, 0.30, -0.28),  # front of the mouth
-    station(-3.66, 1.14, 0.42, -0.36),
-    station(-3.40, 1.20, 0.54, -0.44),
-    station(-3.10, 1.24, 0.64, -0.52),  # mouth corner
-    station(-2.80, 1.26, 0.74, -0.58),
-    station(-2.40, 1.26, 0.84, -0.64),
+    station(-3.95, 1.14, 0.17, -0.18),  # the flat front, where the mouth is (v13: a quarter wider, and flatter)
+    station(-3.86, 1.30, 0.25, -0.26),  # front of the mouth
+    station(-3.66, 1.40, 0.35, -0.35),
+    station(-3.40, 1.46, 0.46, -0.44),
+    station(-3.10, 1.50, 0.56, -0.53),  # mouth corner
+    station(-2.80, 1.52, 0.67, -0.59),  # the head stays its widest behind the eyes, so their parked lids stay inside
+    station(-2.40, 1.48, 0.80, -0.64),
     station(-1.80, 1.24, 0.94, -0.70),
     station(-1.10, 1.18, 1.00, -0.72),
     station(-0.40, 1.08, 1.00, -0.70),
@@ -177,8 +188,10 @@ def widen(stations, dw):
 # ridged back rising behind the flat head; and a sunny forward lean, the tail
 # perked up into a tall crescent. The face, ahead of the mouth's corner, is
 # left as it was.
-WIDTH = curve([(-3.10, 0.0), (-2.40, 0.12), (-1.60, 0.10), (-0.70, 0.0), (0.40, -0.08), (1.50, -0.10),
-               (2.50, -0.05), (3.24, 0.0)])
+# v13: the head is the widest thing on it now (the stations), so the shoulders no longer spread past it and the
+# rear slims harder: more tadpole.
+WIDTH = curve([(-3.10, 0.0), (-2.40, 0.0), (-1.60, 0.10), (-0.70, 0.02), (0.40, -0.10), (1.50, -0.14),
+               (2.50, -0.07), (3.24, 0.0)])
 RISE = curve([(-2.90, 0.0), (-1.00, 0.04), (0.80, 0.10), (2.20, 0.24), (3.24, 0.42)])
 STATIONS = bend(sculpt(widen(_REAL, WIDTH), [("top", -0.8, 2.3, 0.30), ("bottom", -1.0, 1.8, 0.08)]), RISE)
 MOUTH = [(-3.86, -0.08), (-3.66, -0.11), (-3.40, -0.10), (-3.10, -0.02), (-2.95, 0.00)]
@@ -195,22 +208,23 @@ MOUTH = [(-3.86, -0.08), (-3.66, -0.11), (-3.40, -0.10), (-3.10, -0.02), (-2.95,
 # corner stay skin (side_walls=True): dropped, they opened holes in big
 # bites and at rest, and most of what shows of them is their outer half,
 # which stays skin when they're painted.
-DEEP = dict(gums="none", rakers=28, raker_len=0.35, side_walls=True,
+DEEP = dict(gums="none", rakers=28, raker_len=0.24, side_walls=True,
             parts=dict(raker="raker", tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet"))
 # Its eyes sit low, just behind the mouth's corners, so blink lids parked straight
 # behind them hung into the open mouth's corners: they wait further back and
 # higher (lid_shift, drawn studs: inward, back, up), as the blue shark's do.
-LIDS = (0.0, 0.3, 0.18)
+LIDS = (0.08, 0.3, 0.18)  # v13: a little inward too, on the wider, flatter head
 # Eyes (style.md, "Eyes by shark"): the Big Friend's smiling eyes. Big, round
 # and soft, turned a little toward the front, with the lower lids raised in a
 # smile, big pupils and three glints; a warm brown iris with a honey ring; thin
 # arched brows set high, their inner ends raised.
 SHARK = Shark(STATIONS, MOUTH, corner=-3.10, eye=(-3.20, 0.12, 0.24), joints=[-2.40, -0.80, 0.40, 1.40, 2.10, 2.70],
               tail_end=3.14, half_fn=ridged_profile, brow_half=(0.20, 0.045, 0.06), brow_lift=0.03, brow_tilt=12.0,
-              scale=SCALE, tile=TILE, arch=0.15, chin=0.92, iris=0.66, pupil=0.42, gaze=(0.25, 0.05),
+              scale=SCALE, tile=TILE, arch=0.15, chin=0.96, iris=0.66, pupil=0.42, gaze=(0.25, 0.05),
               lid_rest=(0.0, 0.28), lid_tilt=(0.0, 6.0), gape=55, eye_turn=(-0.16, 0.09), eye_aspect=0.96,
               eye_round=0.55, eye_slant=-4.0, sparkle=3, iris_ring=0.80, brow_curve=0.15, brow_taper=0.8,
-              deep_mouth=DEEP, lid_shift=LIDS)
+              deep_mouth=DEEP, lid_shift=LIDS,
+              spine_blend="smooth")
 BODY = SHARK.body
 HEAD_END = -2.45
 GILL_YS = (-2.70, -2.56, -2.42, -2.28, -2.15)
@@ -443,3 +457,8 @@ DETAILS = [
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.8, 0.4), camera=cam(6.8, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.3), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'rakers': 5}

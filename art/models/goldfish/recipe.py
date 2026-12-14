@@ -169,7 +169,8 @@ SHARK = Shark(STATIONS, MOUTH, corner=CORNER, eye=EYE, joints=[-1.66, -0.40, 0.3
               front_round=0.55, lid_park=0.30,
               # the pearly belly stays low on the head, so the face is orange
               belly=[(-2.95, -0.40), (-2.2, -0.42), (-1.5, -0.36), (-0.8, -0.28), (0.0, -0.34), (0.8, -0.28),
-                     (1.6, -0.34)])
+                     (1.6, -0.34)],
+              spine_blend="smooth")
 BODY = SHARK.body
 HEAD_END = -1.50
 CROWN_YS = (-2.66, -1.30)  # the crown's skin, front to back
@@ -450,7 +451,7 @@ def _throat_teeth(mb):
             down = (0.0, 0.0, 1.0) if floor else (0.0, 0.0, -1.0)
 
             def w(q, floor=floor):  # as the throat's own walls there move (Shark.build_mouth)
-                base = W.chain(q[1], SPINE, SHARK.joints, blend=0.22)
+                base = W.chain(q[1], SPINE, SHARK.joints, blend=SHARK.spine_blends)
                 share, f = (0.14, 1.0) if floor else (0.0, 0.0)
                 roof = SHARK.jaw_mix(base, q, split=False)
                 return SHARK.corner_mix(W.mix((roof, 1.0 - f), (base, f * (1.0 - share)), ({"Jaw": 1.0}, f * share)),

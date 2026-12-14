@@ -1,13 +1,13 @@
 {
   "model": "wobbegong",
-  "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v13: rounded pieces off its flat map (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "9c407b3afa2d6ce2",
-    "weights": "fbe1398c873968b9",
-    "uvs": "7cffcdb649e2a9a9",
+    "weights": "93e5ab81224ec14f",
+    "uvs": "fe6cf9631dc8f422",
     "rig": "4d964b0bb5bc2a94",
-    "texture": "db0b7d74673986e6"
+    "texture": "100b76601d60b862"
   },
   "triangles": 4774,
   "bones": 32

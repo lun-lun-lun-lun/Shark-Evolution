@@ -18,6 +18,9 @@ One recipe file becomes one finished model. `scripts/build.py` runs inside headl
 | `<name>_metal.png`, `<name>_rough.png` | With a metal tint (golden prey): metalness and roughness maps for that variant's SurfaceAppearance |
 | `<name>_metalness.png`, `<name>_roughness.png` | With `MATERIALS`: each part's surface (paint, glass, chrome, rubber, wet skin…) as the SurfaceAppearance's MetalnessMap and RoughnessMap |
 | `<name>_glass.fbx` | With `GLASS_PARTS`: the see-through parts (canopies, domes, lenses) as their own mesh, a transparent Glass MeshPart in the game |
+| `<name>_parts.fbx` | With `INSIDES`: the model cut into chunks that come away in a bite, over its skeleton: one skinned mesh, drawn only while it's bitten ([sections-and-skeletons](../../../wiki/systems/sections-and-skeletons.md)). **Don't import it without the developer's yes: an earlier version got their Roblox account banned** ([Uploading to Roblox](../../../AGENTS.md#uploading-to-roblox)) |
+| `<name>_parts_color.png`, `<name>_parts.json` | Its colour map (the model's map with a band of skeleton and flesh below it), and its chunks' numbers for `tools/make_sections.py` |
+| `parts.png` | With `INSIDES`: intact, exploded, one big bite, half gone, bare, and bare from the other side |
 | `variants.png` | With `TINTS`: the model in each colour variant |
 | `compare-1.png`, `compare-2.png`, … | Each reference image above the model in the same pose, three per sheet |
 | `poses.png` | Bend and pose test of the rig |
@@ -110,8 +113,9 @@ Several sessions may use this skill at once, one per creature (fish, crabs, puff
 - **Colour variants are tints of one colour map**, not extra textures (D9; creatures.md).
 - **At most 4 bone influences per vertex. The Root bone sits at the origin with no weights. Bones and objects keep scale 1 and rotation 0.** These are Roblox's mesh rules, and the build checks them.
 - **Bake the bevel shading and stamps into the colour map.** The game won't use Future lighting, and phones below graphics level 4 drop shadows, so lighting alone won't show the detail.
+- **Studs and inlets are Roblox's official surface textures**, stamped from `art/roblox/surfaces.png` (user, 2026-11-01). Never draw a stud of your own. If the file is missing, or `scripts/roblox_surfaces.py --check` says the installed client's texture has changed, rerun `scripts/roblox_surfaces.py` (toolkit.md, Stamps).
 - **People are avatars.** Never model a person: model the gear, seats and decks around them, and show them in the renders with `studkit.standin` figures in `preview()` (toolkit.md), which never export.
-- **Studs keep one size on every model** (user, 2026-10-30). Stamps are sized in studs at the model's base size and would grow if the game scaled the mesh, so build each model at its size in the game. Bigger models need more pixels for the same studs; the build fails when studs drop below 4.5 px, and big sharks get them from shared stud tiles instead. A tiled plate bigger than its tile stretches the tile's studs, so every plate is cut to tile size (`scripts/stretch.py` checks). See "Scale" in style.md, and creatures.md for each tier's sizes and tiles. Giants past XXL can't hold studs of that size inside any budget; they use macro studs, a proposed exception waiting for the user's go-ahead (style.md, "Giants past XXL").
+- **Studs keep one size on every model** (user, 2026-10-30). Stamps are sized in studs at the model's base size and would grow if the game scaled the mesh, so build each model at its size in the game (the game scales only growing sharks and small fish, by the user's choice). Bigger models need more pixels for the same studs; the build fails when studs drop below 4.5 px, and big sharks get them from shared stud tiles instead. A tiled plate bigger than its tile stretches the tile's studs, so every plate is cut to tile size (`scripts/stretch.py` checks). See "Scale" in style.md, and creatures.md for each tier's sizes and tiles. Giants past XXL can't hold studs of that size inside any budget; they use macro studs, a proposed exception waiting for the user's go-ahead (style.md, "Giants past XXL").
 
 ## When the toolkit doesn't fit
 

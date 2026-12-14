@@ -1,0 +1,172 @@
+{
+ "done": true,
+ "meshes": true,
+ "variants": [
+  {
+   "drawCalls": 5,
+   "frameP95": 10.097499995026737,
+   "frames": 468,
+   "scriptP50": 3.507999994326383,
+   "frameP99": 10.66309999441728,
+   "name": "serial, main thread",
+   "fish": 2000,
+   "group": "parallel",
+   "frameP50": 8.167299965862185
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 10.087800037581474,
+   "frames": 483,
+   "scriptP50": 0.000900006853044033,
+   "frameP99": 10.550100007094443,
+   "name": "1 worker",
+   "fish": 2000,
+   "group": "parallel",
+   "frameP50": 8.034600003156811
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 10.117400030139834,
+   "frames": 480,
+   "scriptP50": 0.000900006853044033,
+   "frameP99": 10.53269999101758,
+   "name": "2 workers",
+   "fish": 2000,
+   "group": "parallel",
+   "frameP50": 8.120899961795658
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 9.612400026526302,
+   "frames": 482,
+   "scriptP50": 0.000900006853044033,
+   "frameP99": 10.38309995783493,
+   "name": "4 workers",
+   "fish": 2000,
+   "group": "parallel",
+   "frameP50": 8.21840000571683
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 9.890999994240701,
+   "frames": 470,
+   "scriptP50": 0.000900006853044033,
+   "frameP99": 10.572500003036112,
+   "name": "8 workers",
+   "fish": 2000,
+   "group": "parallel",
+   "frameP50": 8.393600000999868
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 13.632100017275661,
+   "frames": 324,
+   "scriptP50": 7.050600019283593,
+   "frameP99": 14.319000008981675,
+   "name": "serial, main thread",
+   "fish": 4000,
+   "group": "parallel",
+   "frameP50": 12.270999955944717
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 13.660900003742427,
+   "frames": 325,
+   "scriptP50": 0.000900006853044033,
+   "frameP99": 14.544400037266314,
+   "name": "1 worker",
+   "fish": 4000,
+   "group": "parallel",
+   "frameP50": 12.177700002212077
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 14.06630000565201,
+   "frames": 317,
+   "scriptP50": 0.000900006853044033,
+   "frameP99": 14.977300015743822,
+   "name": "2 workers",
+   "fish": 4000,
+   "group": "parallel",
+   "frameP50": 12.501299963332713
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 14.788099972065538,
+   "frames": 303,
+   "scriptP50": 0.0008999486453831196,
+   "frameP99": 15.574400022160262,
+   "name": "4 workers",
+   "fish": 4000,
+   "group": "parallel",
+   "frameP50": 13.08549998793751
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 15.465800010133535,
+   "frames": 290,
+   "scriptP50": 0.000800006091594696,
+   "frameP99": 16.044999996665865,
+   "name": "8 workers",
+   "fish": 4000,
+   "group": "parallel",
+   "frameP50": 13.69900000281632
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 5.776599980890751,
+   "frames": 836,
+   "scriptP50": 0.8082999847829342,
+   "frameP99": 6.193400011397898,
+   "name": "0 hidden parts",
+   "fish": 450,
+   "group": "hidden",
+   "frameP50": 4.6993999858386815
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 5.768600036390126,
+   "frames": 826,
+   "scriptP50": 0.813600025139749,
+   "frameP99": 6.473199988249689,
+   "name": "2000 hidden parts",
+   "fish": 450,
+   "group": "hidden",
+   "frameP50": 4.780899966135621
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 6.24489999609068,
+   "frames": 815,
+   "scriptP50": 0.8074999786913395,
+   "frameP99": 6.813400017563254,
+   "name": "4000 hidden parts",
+   "fish": 450,
+   "group": "hidden",
+   "frameP50": 4.760499985422939
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 9.7121000289917,
+   "frames": 478,
+   "scriptP50": 3.703799971845001,
+   "frameP99": 10.282500006724149,
+   "name": "CastShadow off",
+   "fish": 2000,
+   "group": "shadows",
+   "frameP50": 8.261699986178428
+  },
+  {
+   "drawCalls": 5,
+   "frameP95": 9.893600014038384,
+   "frames": 474,
+   "scriptP50": 3.7334999651648104,
+   "frameP99": 10.381900006905198,
+   "name": "CastShadow on",
+   "fish": 2000,
+   "group": "shadows",
+   "frameP50": 8.326999959535897
+  }
+ ],
+ "date": "2026-11-03 05:10"
+}

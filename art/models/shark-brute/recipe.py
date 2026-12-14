@@ -650,3 +650,14 @@ EXPRESSIONS = dict(base_pose={"Root": (0, 0, 30)}, focus=(0, -3.9, 5.2), camera=
 HERO = dict(pose=pose({"Root": (0, 0, 32)}, {"UpperTorso": (-6, 0, 4), "Head": (-6, 0, -6), "Jaw": (6, 0, 0)},
                       brows(-6)),
             focus=(0, -0.8, 2.6), camera=dict(distance=30.0, height=4.0), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'brute',
+ 'limbs': True,
+ 'axis': 2,
+ 'no_head': True,
+ 'material': 'cartilage',
+ 'flesh': 'shark',
+ 'view': {'turn': (0, 0, 32), 'back': (0, 0, -58), 'height': 0.05, 'distance': 1.3}}

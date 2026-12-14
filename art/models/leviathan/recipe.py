@@ -370,3 +370,11 @@ DETAILS = [
     dict(label="PADDLE TAIL", pose={"Root": (6, 0, 140)}, focus=at(0, 3.2, 0.1 + RISE(3.2)), camera=cam(3.6, 0.6)),
     dict(label="FROM ABOVE", pose=pose({"Root": (0, 0, 0)}, swim(12)), focus=at(0, 0.0, 0.0), camera=cam(0.2, 11.0)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'serpent',
+ 'vertebrae': 28,
+ 'flesh': 'ember',
+ 'palette': {'bone': (200, 168, 106), 'bone_dark': (142, 110, 66)}}

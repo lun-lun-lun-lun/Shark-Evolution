@@ -5,6 +5,7 @@
 return {
 	FxBubble = "rbxassetid://125472469990684",
 	FxFoamAge = "rbxassetid://86966784830400",
+	FxWhitecap = "rbxassetid://113607209365731",
 	FxFoamRing = "rbxassetid://129590645285933",
 	FxFoamStrip = "rbxassetid://137802517058525",
 	FxWakeV = "rbxassetid://139487991700421",

@@ -8,19 +8,22 @@ Stamp kinds and their parameters (studs):
     x       arm, width, depth, count (1 or 2 side by side)  Weld-style X mark
     slash   length, width, depth                            scratch or crack
     zigzag  length, width, depth, teeth                     zigzag scratch
-    studs   size, gap, grid=(nx, ny), lift, alpha           raised classic studs
-    inlet   size, gap, grid=(nx, ny), lift, alpha           recessed squares
-
-alpha scales how strongly studs and inlets show (1 = full contrast), so they
-can read as a faint texture over the plate rather than solid bumps.
+    studs   size, gap, grid=(nx, ny), lift, alpha           Roblox's own studs
+    inlet   size, gap, grid=(nx, ny), lift, alpha           Roblox's own inlets
     gill    length, width, depth                            long inset slit
+
+Studs and inlets are Roblox's official Studs and Inlet surface textures (studkit.surfaces; user, 2026-11-01:
+"for any models or builds that use studs, make sure it uses one of the roblox official stud textures"): each
+is the engine's own cell, scaled so its stud is `size` across and turned to face the key light. alpha and lift
+only set how strongly it shows over the plate (alpha 1 and the default lift 0.28 = Roblox's full contrast), so
+studs can read as a faint texture rather than solid bumps.
 """
 import math
 import random
 
 import numpy as np
 
-from . import geo
+from . import geo, surfaces
 
 KEY_LIGHT = geo.norm((0.0, -0.45, 1.0))
 
@@ -121,19 +124,28 @@ def _line_sdf(X, Y, st, segs, width):
     return d
 
 
-def _grid_sdf(X, Y, st):
-    size, pitch = st["size"], st["size"] + st["gap"]
+def _centers(st):
+    """Where a stud or inlet stamp's studs sit, in face coordinates."""
     if st.get("centers"):
-        points = st["centers"]  # a stud field: centres already in face coordinates
-    else:
-        nx, ny = st["grid"]
-        points = [_to_frame(st, (i - (nx - 1) * 0.5) * pitch, (j - (ny - 1) * 0.5) * pitch)
-                  for i in range(nx) for j in range(ny)]
-    d = None
-    for cx, cy in points:
-        di = _rbox(X, Y, cx, cy, size * 0.5, size * 0.5, size * 0.24, st["ang"])
-        d = di if d is None else np.minimum(d, di)
-    return d
+        return st["centers"]  # a stud field: centres already in face coordinates
+    pitch = st["size"] + st["gap"]
+    nx, ny = st["grid"]
+    return [_to_frame(st, (i - (nx - 1) * 0.5) * pitch, (j - (ny - 1) * 0.5) * pitch)
+            for i in range(nx) for j in range(ny)]
+
+
+def _roblox(X, Y, st, light, px, footprint=False):
+    """A stud or inlet stamp drawn from Roblox's own cells (studkit.surfaces): the product of every stud's
+    cell, each turned so its lit side faces `light`; or, with footprint=True, how much each pixel the studs
+    cover."""
+    c, s = math.cos(st["ang"]), math.sin(st["ang"])
+    turn = surfaces.turn_for((light[0] * c + light[1] * s, -light[0] * s + light[1] * c))
+    out = np.zeros(X.shape, np.float32) if footprint else np.ones(X.shape, np.float32)
+    for cx, cy in _centers(st):
+        dx, dy = X - cx, Y - cy
+        cell = surfaces.sample(st["kind"], dx * c + dy * s, -dx * s + dy * c, st["size"], px, turn, footprint)
+        out = np.maximum(out, cell) if footprint else out * cell
+    return out
 
 
 def stud_field(f, size, gap, margin, rng=None, fill=None, drop=0.0):
@@ -204,15 +216,8 @@ def stamp_factor(X, Y, st, light, px):
         rim = _rim(d, px, st["width"] * 0.9)
         return 1.0 - _cover(d, px) * st["depth"] - rim * 0.14 * shade * (d > 0)
     if kind in ("studs", "inlet"):
-        d = _grid_sdf(X, Y, st)
-        gx, gy = _grad(d)
-        shade = gx * light[0] + gy * light[1]
-        rim = _rim(d, px, st["size"] * 0.18)
-        cov = _cover(d, px)
-        a = st.get("alpha", 1.0)
-        if kind == "studs":
-            return 1.0 + a * (cov * 0.05 + rim * st["lift"] * shade)
-        return 1.0 - a * (cov * 0.10 + rim * st["lift"] * shade)
+        strength = st.get("alpha", 1.0) * st["lift"] / STAMP_DEFAULTS[kind]["lift"]
+        return 1.0 + strength * (_roblox(X, Y, st, light, px) - 1.0)
     if kind == "gill":
         d = _rbox(X, Y, st["cx"], st["cy"], st["width"] * 0.5, st["length"] * 0.5,
                   st["width"] * 0.45, st["ang"])
@@ -226,7 +231,7 @@ def stamp_factor(X, Y, st, light, px):
 def stamp_cover(X, Y, st, px):
     """How much of each pixel a stud field covers, 0..1: where a field with a
     "color" paints its studs in that colour instead of the part's."""
-    return _cover(_grid_sdf(X, Y, st), px)
+    return _roblox(X, Y, st, (1.0, 1.0), px, footprint=True)
 
 
 def stamp_radius(st):

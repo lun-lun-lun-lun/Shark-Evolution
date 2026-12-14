@@ -1,4 +1,4 @@
-"""Bamboo shark: a Tiny (T) player shark, in the advanced stud style.
+"""Bamboo shark: a Small (S) player shark, at the smallest of S's sizes, in the advanced stud style.
 
 Built from the animal's general shape, with no references downloaded, on the
 lemon shark's rig through studkit.shark (the same bones, face rig and mouth
@@ -33,6 +33,18 @@ fins, the lightest colours):
   the chill House Cat, but a trough of a lower jaw, fleshy corners and a
   ridged throat running from red at the lips into a black gullet, like every
   shark's. Its tiny pegs stay as they were.
+- v11 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks"): a tail longer than its body, and
+  lower. The tail behind the second dorsal is drawn a quarter longer (0.5
+  studs), the pelvics and both dorsals sit half a stud further forward, the
+  first dorsal just behind the pelvics as on the real shark, and the tail
+  droops lower all the way back with a longer ribbon of a fin under it. The
+  head is rounder, wider and higher over the eyes. Its own feature besides
+  the bands: whisker barbels, long and thin, sweeping out past the sides of
+  the head (they were short pegs hanging straight down, which read as
+  tusks). The mouth stays small, its pegs half again as wide and so fewer
+  (squared teeth are flat plates whatever their form).
 
 Size: the lemon shark's tier, at its drawing's size. Axes: the shark faces -Y,
 +Z is up, and its left side is +X.
@@ -144,16 +156,34 @@ _REAL = [
 # tip curls back up. The head stays level, as it was.
 THICK = curve([(-1.60, 1.0), (-1.00, 1.05), (0.20, 1.12), (1.40, 1.32), (2.60, 1.52), (3.10, 1.55), (3.50, 1.45),
                (3.98, 1.25)])
-RISE = curve([(-2.80, 0.0), (-0.90, -0.17), (0.90, 0.12), (2.50, -0.18), (3.60, 0.0), (3.98, 0.12)])
-STATIONS = bend(sculpt([dict(st, w=st["w"] * THICK(st["y"])) for st in _REAL],
-                       [("bottom", -1.20, 1.30, 0.08), ("top", 1.9, 2.0, 0.05), ("bottom", 1.9, 2.0, 0.06)]), RISE)
+# v11 (user, 2026-11-24: "I want each one to feel more unique from each-other while
+# still best representing the shark"): a tail longer than its body, and lower.
+# Everything behind TAIL_FROM is drawn a quarter longer (_t), so the tail runs
+# 0.5 studs further; the pelvics and both dorsals sit further forward (below),
+# so the tail behind the pelvics is well over half the shark; and it droops
+# lower all the way back, its tip only just lifting. The head is rounder: wider
+# and higher over the eyes, on the same short snout.
+TAIL_FROM, TAIL_STRETCH = 2.0, 1.25
+
+
+def _t(y):
+    """Where v10's y is now: the tail behind TAIL_FROM is TAIL_STRETCH times as long."""
+    return y if y <= TAIL_FROM else TAIL_FROM + (y - TAIL_FROM) * TAIL_STRETCH
+
+
+RISE = curve([(-2.80, 0.0), (-1.10, -0.15), (0.40, 0.14), (2.30, -0.20), (3.60, -0.44), (4.20, -0.42),
+              (4.475, -0.32)])
+STATIONS = bend(sculpt([dict(st, y=_t(st["y"]), w=st["w"] * THICK(st["y"])) for st in _REAL],
+                       [("bottom", -1.20, 1.30, 0.08), ("top", 1.9, 2.0, 0.05), ("bottom", 1.9, 2.0, 0.06),
+                        ("width", -3.22, 0.55, 0.08), ("top", -3.12, 0.70, 0.07)]), RISE)
 # A small mouth under the front of the snout, smiling up at the corner.
 MOUTH = [(-3.40, -0.12), (-3.18, -0.16), (-2.96, -0.12), (-2.80, -0.09)]
-JOINTS = [-2.75, -1.30, -0.10, 1.00, 2.10, 3.00]
+JOINTS = [-2.75, -1.30, -0.10, 1.00, _t(2.10), _t(3.00)]
 # The colour line keeps v4's wave: studkit.shark.belly_line seeds it from the
 # stations, and new ones would reshuffle it, face and all.
-_WAVE = [(st["y"], st["line"]) for st in Shark(_REAL, MOUTH, corner=-2.96, eye=(-3.05, 0.20, 0.20), joints=JOINTS,
-                                                tail_end=3.70).stations]
+_WAVE = [(_t(st["y"]), st["line"]) for st in Shark(_REAL, MOUTH, corner=-2.96, eye=(-3.05, 0.20, 0.20),
+                                                    joints=[-2.75, -1.30, -0.10, 1.00, 2.10, 3.00],
+                                                    tail_end=3.70).stations]
 # Eyes (user, 2026-10-31: "I wanna see the eyes changed per shark the same way
 # the bodies were just now"): the House Cat's: drowsy cat's eyes, almond and
 # tipped up a little at the back, half shut by a heavy upper lid over a
@@ -184,10 +214,11 @@ DEEP = dict(gums="none", side_walls="gullet",
 # up), and close as before.
 LIDS = (0.1, 0.0, 0.12)
 SHARK = Shark(STATIONS, MOUTH, corner=-2.96, eye=(-3.05, 0.17, 0.19), joints=JOINTS, belly=_WAVE,
-              tail_end=3.70, brow_half=(0.13, 0.026, 0.05), brow_lift=0.02, arch=0.35, chin=0.7, iris=0.64,
+              tail_end=_t(3.70), brow_half=(0.13, 0.026, 0.05), brow_lift=0.02, arch=0.35, chin=0.7, iris=0.64,
               pupil=0.44, pupil_aspect=0.28, gaze=(0.0, -0.40), lid_rest=(0.40, 0.10), lid_tilt=(-8.0, 0.0),
               brow_tilt=2.0, brow_turn=34.0, gape=45, eye_aspect=1.28, eye_round=0.58, eye_slant=6.0, sparkle=1,
-              iris_ring=0.60, brow_end=-0.06, brow_taper=0.8, deep_mouth=DEEP, lid_shift=LIDS)
+              iris_ring=0.60, brow_end=-0.06, brow_taper=0.8, deep_mouth=DEEP, lid_shift=LIDS,
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 
@@ -214,10 +245,13 @@ def part(kind, k, y, i, j):
 
 
 def _barbels(mb):
-    """Two short barbels hang from the nostrils under the snout, as on a carpet shark."""
+    """Two whisker barbels from the nostrils under the snout, as on a carpet shark: long and thin, sweeping out past
+    the sides of the head and down, like a cat's whiskers (v11: they were short pegs hanging straight down, which
+    read as tusks)."""
     for s in (1, -1):
-        geo.limb(mb, [(0.15 * s, -3.58, -0.12), (0.19 * s, -3.48, -0.34)], (0.035, 0.022), _on_head,
-                 "barbel", name="barbel")
+        geo.limb(mb, [(0.20 * s, -3.59, -0.09), (0.37 * s, -3.64, -0.17), (0.53 * s, -3.58, -0.25),
+                      (0.63 * s, -3.46, -0.31)], (0.027, 0.021, 0.014, 0.008), _on_head, "barbel", overlap=0.01,
+                 name="barbel")
 
 
 def _side(y, z, inset=0.04):
@@ -251,21 +285,24 @@ def _mid(y):
 PECTORAL = curved_fin(_side(-2.34, _low(-2.34, 0.12)), _side(-1.68, _low(-1.68, 0.12)),
                       (BODY.surface_x(-1.68, _low(-1.68, 0.12)) + 0.54, -1.88, _low(-1.80, -0.16)), n=4, bow=0.16,
                       hollow=-0.36, tip_chord=0.32, thick=(0.15, 0.05))  # left fin (+X), mirrored for the right
-PELVIC = curved_fin(_side(-0.52, _low(-0.52, 0.09)), _side(-0.10, _low(-0.10, 0.09)),
-                    (BODY.surface_x(-0.10, _low(-0.10, 0.09)) + 0.40, -0.18, _low(-0.18, -0.05)), n=4, bow=0.12,
+# v11: the pelvics and both dorsals sit further forward, the first dorsal just behind the pelvics as on the real
+# shark, so the long tail behind them is most of the animal; the anal fin and the tail fin moved back with the tail.
+PELVIC = curved_fin(_side(-1.02, _low(-1.02, 0.09)), _side(-0.60, _low(-0.60, 0.09)),
+                    (BODY.surface_x(-0.60, _low(-0.60, 0.09)) + 0.40, -0.68, _low(-0.68, -0.05)), n=4, bow=0.12,
                     hollow=-0.32, tip_chord=0.20, thick=(0.13, 0.05))  # left fin (+X): a smaller paw
-DORSAL = curved_fin(_top(0.56), _top(1.10), (0, 1.06, BODY.top_z(0.84) + 0.40), n=4, bow=0.12, hollow=-0.20,
-                    tip_chord=0.16, thick=(0.15, 0.05))  # two round dorsals of one size, both far back
-DORSAL2 = curved_fin(_top(1.74), _top(2.24), (0, 2.20, BODY.top_z(2.0) + 0.38), n=4, bow=0.12, hollow=-0.20,
+DORSAL = curved_fin(_top(0.02), _top(0.58), (0, 0.54, BODY.top_z(0.30) + 0.40), n=4, bow=0.12, hollow=-0.20,
+                    tip_chord=0.16, thick=(0.15, 0.05))  # two round dorsals of one size
+DORSAL2 = curved_fin(_top(1.22), _top(1.74), (0, 1.70, BODY.top_z(1.48) + 0.38), n=4, bow=0.12, hollow=-0.20,
                      tip_chord=0.15, thick=(0.14, 0.05))
-ANAL = curved_fin(_under(2.40, 0.03), _under(2.98, 0.03), (0, 2.94, _low(2.80, -0.20)), n=3, bow=0.08, hollow=-0.20,
-                  tip_chord=0.18, thick=(0.11, 0.04))  # long and low, just ahead of the tail fin
+ANAL = curved_fin(_under(_t(2.48), 0.03), _under(_t(3.02), 0.03), (0, _t(2.99), _low(_t(2.86), -0.20)), n=3, bow=0.08,
+                  hollow=-0.20, tip_chord=0.18, thick=(0.11, 0.04))  # long and low, just ahead of the tail fin
 # The tail fin: a low fringe over the end of the tail and a long, low ribbon
 # under it, with no lower lobe; both roots overlap the tail's end.
-CAUDAL_UPPER = curved_fin(_top(3.20, 0.03), (0, 3.96, _mid(3.96)), (0, 3.98, BODY.top_z(3.8) + 0.12), n=4,
-                          bow=0.04, hollow=-0.10, tip_chord=0.16, thick=(0.11, 0.04))
-CAUDAL_LOWER = curved_fin(_under(2.96, 0.03), (0, 3.98, _mid(3.98)), (0, 3.86, BODY.bottom_z(3.8) - 0.30), n=4,
-                          bow=0.06, hollow=-0.16, tip_chord=0.30, thick=(0.12, 0.04))
+CAUDAL_UPPER = curved_fin(_top(_t(3.20), 0.03), (0, _t(3.96), _mid(_t(3.96))), (0, _t(3.98), BODY.top_z(_t(3.8)) + 0.12),
+                          n=4, bow=0.04, hollow=-0.10, tip_chord=0.16, thick=(0.11, 0.04))
+CAUDAL_LOWER = curved_fin(_under(_t(3.02), 0.03), (0, _t(3.98), _mid(_t(3.98))),
+                          (0, _t(3.86), BODY.bottom_z(_t(3.8)) - 0.34), n=4, bow=0.06, hollow=-0.16, tip_chord=0.36,
+                          thick=(0.12, 0.04))
 
 
 def _fins(mb):
@@ -299,8 +336,10 @@ def _fins(mb):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.05, 0.06), lower=(0.05, 0.06), bite='overbite', upper_style=dict(tip=0.4),
-                      lower_style=dict(tip=0.4))
+    # v11: the same small pegs, half again as wide and so fewer, the side ones kept bigger (shrink). Squared
+    # teeth are flat plates whatever their form (TOOTH_STYLE); the mouth stays modest.
+    SHARK.build_head(mb, part, upper=(0.075, 0.08), lower=(0.075, 0.08), bite='overbite', shrink=0.2,
+                      upper_style=dict(tip=0.4), lower_style=dict(tip=0.4))
     _barbels(mb)
     SHARK.build_eyes(mb)
     _fins(mb)
@@ -320,7 +359,7 @@ BONES = SHARK.bones([
     fin_bone("PectoralR", mirror(PECTORAL, -1), "Chest", (0.0, 0.5)),
     fin_bone("PectoralR2", mirror(PECTORAL, -1), "PectoralR", (0.5, 1.0)),
     fin_bone("Dorsal", DORSAL, "Spine2"),
-    fin_bone("Dorsal2", DORSAL2, "Spine4"),
+    fin_bone("Dorsal2", DORSAL2, "Spine3"),  # it moved forward (v11), so it rides the spine bone under it
 ])
 
 # ---------------------------------------------------------------- sheets
@@ -343,9 +382,9 @@ POSE_TESTS = [
                      {"PectoralL2": (0, -18, 0), "PectoralR2": (0, 18, 0)})),
 ]
 HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6), "Jaw": (10, 0, 0)}, swing(18, False)),
-            focus=at(*lift((0, -0.6, 0.0), RISE)), camera=cam(11.0, 1.2), phone_px=(96, 48))
-FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(*lift((0, 0.0, 0.2), RISE)),
-              camera=cam(10.0, 3.2))
+            focus=at(*lift((0, -0.4, 0.0), RISE)), camera=cam(11.6, 1.2), phone_px=(96, 48))
+FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(*lift((0, 0.6, 0.2), RISE)),
+              camera=cam(12.4, 3.9))
 EXPRESSIONS = SHARK.expressions(focus=at(0, -3.0, 0.05), camera=cam(3.8, 0.4))
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.2, 0.0), camera=cam(4.4, 0.5)),
@@ -363,7 +402,12 @@ DETAILS = [
          camera=cam(4.6, 0.15)),
     dict(label="BANDS FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=at(*lift((0, 0.2, 0.1), RISE)),
          camera=cam(6.0, 7.0)),
-    dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(*lift((0, 2.9, 0.1), RISE)), camera=cam(6.0, 0.8)),
-    dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(*lift((0, 0.1, 0.0), RISE)),
-         camera=cam(13.5, 0.3)),
+    dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(*lift((0, 3.3, 0.1), RISE)), camera=cam(6.4, 0.8)),
+    dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(*lift((0, 0.35, 0.0), RISE)),
+         camera=cam(14.0, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark'}

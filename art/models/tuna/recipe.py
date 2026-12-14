@@ -23,12 +23,12 @@ SEED = 9
 EXPORTS = [dict(suffix="_rigid")]
 
 PALETTE = {
-    "back": (38, 62, 112),        # navy
-    "body": (204, 212, 222),      # silver
-    "head": (204, 212, 222),
-    "belly": (240, 242, 246),
-    "fin": (246, 200, 56),        # yellow sickle fins and finlets: the signature
-    "fin_tip": (246, 200, 56),
+    "back": (0, 0, 120),  # deep navy, darker than the water
+    "body": (255, 0, 180),  # magenta flank: silver vanished in the water
+    "head": (255, 0, 180),
+    "belly": (255, 215, 0),
+    "fin": (255, 215, 0),  # yellow sickle fins and finlets: the signature
+    "fin_tip": (255, 215, 0),
     "eye_white": (250, 248, 240),
     "eye_iris": (206, 156, 66),
     "eye_pupil": (20, 18, 26),
@@ -231,3 +231,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, 0, 36)}, sway(10)), focus=(0, -0.2, 0.05),
             camera=dict(distance=6.4, height=0.5), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'fish', 'flesh': 'tuna', 'vertebrae': 10, 'ribs': 4}

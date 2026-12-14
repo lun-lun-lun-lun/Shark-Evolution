@@ -1,15 +1,15 @@
 {
   "model": "stingray",
-  "approved": "2026-10-31",
-  "note": "v2: a blue-spotted maskray seen from above, remade in the round-2 review (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-06",
+  "note": "v4: rounded pieces off its flat map (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "50469096fce33b92",
     "weights": "4f958599c71e3192",
-    "uvs": "7377ad48886ab6b0",
+    "uvs": "d1f626e744b8c06d",
     "rig": "1ecdc21ace5e083d",
-    "texture": "4b1b358772a9b0c0",
-    "materials": "c2c04e5d1c7efc6f",
-    "tint": "3a151d64e97bd07c"
+    "texture": "50f32e5186df1e53",
+    "materials": "302a4663e61229e1",
+    "tint": "e3a6c17cc2463985"
   },
   "triangles": 560,
   "bones": 10

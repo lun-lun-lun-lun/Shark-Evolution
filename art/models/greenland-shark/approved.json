@@ -1,13 +1,13 @@
 {
   "model": "greenland-shark",
-  "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v13: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "1ef669ba136fad08",
-    "weights": "eaac4a389d66783f",
-    "uvs": "ef24f3a5dd0d249f",
+    "weights": "58a09d6637abb8b1",
+    "uvs": "58f11e411f8b069a",
     "rig": "0ab059ebf9219166",
-    "texture": "b1e855cca78d86b3"
+    "texture": "38863b658ec0f3fb"
   },
   "triangles": 4848,
   "bones": 32

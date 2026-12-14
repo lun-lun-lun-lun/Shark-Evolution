@@ -1,0 +1,744 @@
+{
+ "build": "interpreted",
+ "date": "2026-11-03 05:11",
+ "seconds": 39,
+ "rows": [
+  {
+   "p50": 738.1999748758972,
+   "mean": 779.9905004988735,
+   "max": 1652.00000628829,
+   "name": "client frame",
+   "fishMovedPerFrame": 175.545,
+   "p95": 1081.1000247485936,
+   "variant": "before the pass (four scans, no cache)",
+   "group": "experiments",
+   "leg": "start",
+   "p99": 1343.8999885693192,
+   "n": 600
+  },
+  {
+   "p50": 176.69994849711657,
+   "mean": 190.2646670350805,
+   "max": 480.49999168142676,
+   "name": "client frame",
+   "fishMovedPerFrame": 37.35666666666667,
+   "p95": 274.59999546408653,
+   "variant": "shipped (grid, cache, distance updates, frustum)",
+   "group": "experiments",
+   "leg": "start",
+   "p99": 353.5000141710043,
+   "n": 600
+  },
+  {
+   "p50": 274.7999969869852,
+   "mean": 281.5201663179323,
+   "max": 666.8999558314681,
+   "name": "client frame",
+   "fishMovedPerFrame": 82.07333333333334,
+   "p95": 435.09999522939324,
+   "variant": "shipped, distance updates off",
+   "group": "experiments",
+   "leg": "start",
+   "p99": 565.9000016748905,
+   "n": 600
+  },
+  {
+   "p50": 240.8000291325152,
+   "mean": 255.7705000314551,
+   "max": 521.3999538682401,
+   "name": "client frame",
+   "fishMovedPerFrame": 76.4,
+   "p95": 369.40001882612705,
+   "variant": "shipped, frustum skipping off",
+   "group": "experiments",
+   "leg": "start",
+   "p99": 418.0999821983278,
+   "n": 600
+  },
+  {
+   "p50": 433.99998685345054,
+   "mean": 458.81933290123317,
+   "max": 1050.800026860088,
+   "name": "client frame",
+   "fishMovedPerFrame": 181.27666666666667,
+   "p95": 622.5000252015889,
+   "variant": "shipped, both off",
+   "group": "experiments",
+   "leg": "start",
+   "p99": 767.7000248804688,
+   "n": 600
+  },
+  {
+   "p50": 504.7000013291836,
+   "mean": 539.5728333193498,
+   "max": 1203.6000262014568,
+   "name": "client frame",
+   "fishMovedPerFrame": 79.50166666666667,
+   "p95": 744.0000190399587,
+   "variant": "before the pass (four scans, no cache)",
+   "group": "experiments",
+   "leg": "landmark",
+   "p99": 948.8000068813562,
+   "n": 600
+  },
+  {
+   "p50": 117.40002082660794,
+   "mean": 127.38166687389216,
+   "max": 416.0000244155526,
+   "name": "client frame",
+   "fishMovedPerFrame": 15.96,
+   "p95": 204.1999832727015,
+   "variant": "shipped (grid, cache, distance updates, frustum)",
+   "group": "experiments",
+   "leg": "landmark",
+   "p99": 269.9000178836286,
+   "n": 600
+  },
+  {
+   "p50": 147.60001795366406,
+   "mean": 161.1850000335835,
+   "max": 556.2999867834151,
+   "name": "client frame",
+   "fishMovedPerFrame": 36.81333333333333,
+   "p95": 241.6999777778983,
+   "variant": "shipped, distance updates off",
+   "group": "experiments",
+   "leg": "landmark",
+   "p99": 340.2999718673527,
+   "n": 600
+  },
+  {
+   "p50": 152.59999781847,
+   "mean": 166.53133381623775,
+   "max": 514.4999595358968,
+   "name": "client frame",
+   "fishMovedPerFrame": 33.51166666666666,
+   "p95": 260.80000679939985,
+   "variant": "shipped, frustum skipping off",
+   "group": "experiments",
+   "leg": "landmark",
+   "p99": 340.1999711059034,
+   "n": 600
+  },
+  {
+   "p50": 224.89996626973152,
+   "mean": 245.35766696014133,
+   "max": 639.6000389941037,
+   "name": "client frame",
+   "fishMovedPerFrame": 83.59333333333333,
+   "p95": 366.7999990284443,
+   "variant": "shipped, both off",
+   "group": "experiments",
+   "leg": "landmark",
+   "p99": 469.7000258602202,
+   "n": 600
+  },
+  {
+   "p50": 437.89995834231377,
+   "mean": 463.5766673406276,
+   "max": 1025.4000080749393,
+   "name": "client frame",
+   "fishMovedPerFrame": 52.053333333333335,
+   "p95": 646.1000302806497,
+   "variant": "before the pass (four scans, no cache)",
+   "group": "experiments",
+   "leg": "open sea",
+   "p99": 740.8999954350293,
+   "n": 600
+  },
+  {
+   "p50": 82.59998867288232,
+   "mean": 90.64699920903271,
+   "max": 236.69999791309237,
+   "name": "client frame",
+   "fishMovedPerFrame": 8.413333333333334,
+   "p95": 146.30000805482268,
+   "variant": "shipped (grid, cache, distance updates, frustum)",
+   "group": "experiments",
+   "leg": "open sea",
+   "p99": 179.09996677190065,
+   "n": 600
+  },
+  {
+   "p50": 98.69999485090375,
+   "mean": 111.54866709451501,
+   "max": 278.1000221148133,
+   "name": "client frame",
+   "fishMovedPerFrame": 18.956666666666667,
+   "p95": 173.60004130750895,
+   "variant": "shipped, distance updates off",
+   "group": "experiments",
+   "leg": "open sea",
+   "p99": 220.09998792782426,
+   "n": 600
+  },
+  {
+   "p50": 108.40001050382853,
+   "mean": 116.27650072720523,
+   "max": 344.3000023253262,
+   "name": "client frame",
+   "fishMovedPerFrame": 22.608333333333334,
+   "p95": 189.4999877549708,
+   "variant": "shipped, frustum skipping off",
+   "group": "experiments",
+   "leg": "open sea",
+   "p99": 259.4999969005585,
+   "n": 600
+  },
+  {
+   "p50": 158.8000450283289,
+   "mean": 177.2166665371818,
+   "max": 608.3000334911048,
+   "name": "client frame",
+   "fishMovedPerFrame": 53.98,
+   "p95": 270.7000239752233,
+   "variant": "shipped, both off",
+   "group": "experiments",
+   "leg": "open sea",
+   "p99": 392.20001781359315,
+   "n": 600
+  },
+  {
+   "schedule": "every frame",
+   "staleFish": 0,
+   "meanUsStart": 437.88416640988237,
+   "group": "experiments",
+   "errorPxP50": 0,
+   "meanUsLandmark": 313.13449998075765,
+   "fishMovedPerFrame": 106.28333333333333,
+   "meanUsOpenSea": 202.2421665606089,
+   "name": "update schedule",
+   "errorPxMax": 0,
+   "errorPxP95": 0
+  },
+  {
+   "schedule": "first tried: 2nd past 120, 4th past 200",
+   "staleFish": 19219,
+   "meanUsStart": 374.423666119886,
+   "group": "experiments",
+   "errorPxP50": 0.29205253097187395,
+   "meanUsLandmark": 199.6636662321786,
+   "fishMovedPerFrame": 54.28388888888889,
+   "meanUsOpenSea": 135.76733355876058,
+   "name": "update schedule",
+   "errorPxMax": 3.8354708362726666,
+   "errorPxP95": 1.376780843609934
+  },
+  {
+   "schedule": "2nd past 80, 4th past 160",
+   "staleFish": 21654,
+   "meanUsStart": 330.99833303519216,
+   "group": "experiments",
+   "errorPxP50": 0.3318142252558592,
+   "meanUsLandmark": 199.67483366296315,
+   "fishMovedPerFrame": 42.75555555555555,
+   "meanUsOpenSea": 127.42749929505712,
+   "name": "update schedule",
+   "errorPxMax": 3.8364530747448997,
+   "errorPxP95": 1.5566085937821013
+  },
+  {
+   "schedule": "3rd past 120, 6th past 200",
+   "staleFish": 22686,
+   "meanUsStart": 317.09666654933244,
+   "group": "experiments",
+   "errorPxP50": 0.4127796231406916,
+   "meanUsLandmark": 182.341499797379,
+   "fishMovedPerFrame": 45.16833333333334,
+   "meanUsOpenSea": 125.31116614506271,
+   "name": "update schedule",
+   "errorPxMax": 6.392613954444833,
+   "errorPxP95": 2.1550689719580696
+  },
+  {
+   "schedule": "shipped: 2nd past 60, 3rd past 120",
+   "staleFish": 21457,
+   "meanUsStart": 343.8071670825593,
+   "group": "experiments",
+   "errorPxP50": 0.2802653426372281,
+   "meanUsLandmark": 209.83116710946584,
+   "fishMovedPerFrame": 44.17333333333333,
+   "meanUsOpenSea": 143.36749891905734,
+   "name": "update schedule",
+   "errorPxMax": 2.557837142837739,
+   "errorPxP95": 1.2311322843413621
+  },
+  {
+   "schedule": "4th past 120, 8th past 200",
+   "staleFish": 24412,
+   "meanUsStart": 283.2466668526953,
+   "group": "experiments",
+   "errorPxP50": 0.49137620981100616,
+   "meanUsLandmark": 169.2108329734765,
+   "fishMovedPerFrame": 40.58222222222222,
+   "meanUsOpenSea": 120.07266690488905,
+   "name": "update schedule",
+   "errorPxMax": 8.928303691465386,
+   "errorPxP95": 2.9254094365281773
+  },
+  {
+   "landmark": 31.153333547990766,
+   "open sea": 31.721999791140355,
+   "candidatesPerFrame": 218.4788888888889,
+   "name": "grid cell",
+   "start": 35.37533436125766,
+   "cell": 50,
+   "group": "experiments",
+   "entries": 9860
+  },
+  {
+   "landmark": 28.426666491820168,
+   "open sea": 26.695833172804367,
+   "candidatesPerFrame": 220.83333333333334,
+   "name": "grid cell",
+   "start": 30.547833497015137,
+   "cell": 100,
+   "group": "experiments",
+   "entries": 3613
+  },
+  {
+   "landmark": 24.45483337699746,
+   "open sea": 22.9581668584918,
+   "candidatesPerFrame": 226.13111111111112,
+   "name": "grid cell",
+   "start": 28.270499509138364,
+   "cell": 200,
+   "group": "experiments",
+   "entries": 1769
+  },
+  {
+   "landmark": 25.038333357467007,
+   "open sea": 24.111333089725424,
+   "candidatesPerFrame": 233.0911111111111,
+   "name": "grid cell",
+   "start": 29.29850044893101,
+   "cell": 400,
+   "group": "experiments",
+   "entries": 1134
+  },
+  {
+   "landmark": 27.100666290304314,
+   "open sea": 22.311833454295993,
+   "candidatesPerFrame": 261.85333333333335,
+   "name": "grid cell",
+   "start": 31.996167090255764,
+   "cell": 800,
+   "group": "experiments",
+   "entries": 884
+  },
+  {
+   "group": "experiments",
+   "nsPerFish": 311.9549999246374,
+   "name": "fish CFrame",
+   "way": "CFrame.lookAlong, then a yaw"
+  },
+  {
+   "group": "experiments",
+   "nsPerFish": 263.20000004488975,
+   "name": "fish CFrame",
+   "way": "methods (before the pass)"
+  },
+  {
+   "group": "experiments",
+   "nsPerFish": 137.84100010525435,
+   "name": "fish CFrame",
+   "way": "no tail beat (far fish)"
+  },
+  {
+   "group": "experiments",
+   "nsPerFish": 257.12300033774227,
+   "name": "fish CFrame",
+   "way": "numbers, 12-number CFrame.new"
+  },
+  {
+   "group": "experiments",
+   "nsPerFish": 204.13000020198524,
+   "name": "fish CFrame",
+   "way": "vector library (shipped)"
+  },
+  {
+   "group": "experiments",
+   "bytesEach": 56,
+   "name": "CFrame on the heap"
+  },
+  {
+   "group": "experiments",
+   "bytesEach": 0,
+   "name": "Vector3 on the heap"
+  },
+  {
+   "name": "BulkMoveTo batching",
+   "group": "experiments",
+   "nsPerPart": 1000.8888784796,
+   "way": "one call (shipped)",
+   "parts": 450
+  },
+  {
+   "name": "BulkMoveTo batching",
+   "group": "experiments",
+   "nsPerPart": 995.3332806213034,
+   "way": "a call per 32 (a school)",
+   "parts": 450
+  },
+  {
+   "name": "BulkMoveTo batching",
+   "group": "experiments",
+   "nsPerPart": 959.3332652002573,
+   "way": "a call per 128",
+   "parts": 450
+  },
+  {
+   "name": "BulkMoveTo batching",
+   "group": "experiments",
+   "nsPerPart": 902.6666844470633,
+   "way": "one call, all hidden (Transparency 1)",
+   "parts": 450
+  },
+  {
+   "name": "BulkMoveTo batching",
+   "group": "experiments",
+   "nsPerPart": 1453.1999768223614,
+   "way": "one call (shipped)",
+   "parts": 2000
+  },
+  {
+   "name": "BulkMoveTo batching",
+   "group": "experiments",
+   "nsPerPart": 1484.1499796602875,
+   "way": "a call per 32 (a school)",
+   "parts": 2000
+  },
+  {
+   "name": "BulkMoveTo batching",
+   "group": "experiments",
+   "nsPerPart": 1450.6500156130642,
+   "way": "a call per 128",
+   "parts": 2000
+  },
+  {
+   "name": "BulkMoveTo batching",
+   "group": "experiments",
+   "nsPerPart": 1248.600019607693,
+   "way": "one call, all hidden (Transparency 1)",
+   "parts": 2000
+  },
+  {
+   "group": "experiments",
+   "name": "hide a pooled part",
+   "nsPerHideAndShow": 1355.400017928332,
+   "way": "Transparency 1, then 0 (shipped)"
+  },
+  {
+   "group": "experiments",
+   "name": "hide a pooled part",
+   "nsPerHideAndShow": 1143.90003727749,
+   "way": "LocalTransparencyModifier 1, then 0"
+  },
+  {
+   "group": "experiments",
+   "name": "hide a pooled part",
+   "nsPerHideAndShow": 2233.1999498419464,
+   "way": "parked far away and back, in BulkMoveTo"
+  },
+  {
+   "group": "experiments",
+   "name": "hide a pooled part",
+   "nsPerHideAndShow": 18172.300013247877,
+   "way": "Parent nil, then back (before the pass)"
+  },
+  {
+   "fish": 450,
+   "name": "bones instead of parts",
+   "nsPerFish": 138.88878230419425,
+   "group": "experiments",
+   "way": "Bone.Transform each"
+  },
+  {
+   "fish": 450,
+   "name": "bones instead of parts",
+   "nsPerFish": 716.8889149195618,
+   "group": "experiments",
+   "way": "Bone.CFrame each"
+  },
+  {
+   "fish": 450,
+   "name": "bones instead of parts",
+   "nsPerFish": 916.444437785281,
+   "group": "experiments",
+   "way": "parts, one BulkMoveTo (shipped)"
+  },
+  {
+   "p50": 1381.8999868817627,
+   "usPerFish": 1.3818999868817627,
+   "variant": "planned: 3D 8-stud cells, cap 7",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 1000
+  },
+  {
+   "p50": 1021.0000327788293,
+   "usPerFish": 1.0210000327788293,
+   "variant": "cap 4",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 1000
+  },
+  {
+   "p50": 1954.499981366098,
+   "usPerFish": 1.954499981366098,
+   "variant": "cap 12",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 1000
+  },
+  {
+   "p50": 1408.000010997057,
+   "usPerFish": 1.408000010997057,
+   "variant": "16-stud cells (8 of them round)",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 1000
+  },
+  {
+   "p50": 964.8999548517168,
+   "usPerFish": 0.9648999548517168,
+   "variant": "2D columns, 8 studs",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 1000
+  },
+  {
+   "p50": 1722.9999648407102,
+   "usPerFish": 1.7229999648407102,
+   "variant": "dense counting-sort grid",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 1000
+  },
+  {
+   "p50": 6201.500014867634,
+   "usPerFish": 1.5503750037169084,
+   "variant": "planned: 3D 8-stud cells, cap 7",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 4000
+  },
+  {
+   "p50": 4510.200000368059,
+   "usPerFish": 1.1275500000920147,
+   "variant": "cap 4",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 4000
+  },
+  {
+   "p50": 8388.100017327815,
+   "usPerFish": 2.097025004331954,
+   "variant": "cap 12",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 4000
+  },
+  {
+   "p50": 6707.2000238113105,
+   "usPerFish": 1.6768000059528276,
+   "variant": "16-stud cells (8 of them round)",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 4000
+  },
+  {
+   "p50": 4384.500032756478,
+   "usPerFish": 1.0961250081891194,
+   "variant": "2D columns, 8 studs",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 4000
+  },
+  {
+   "p50": 7313.499983865768,
+   "usPerFish": 1.828374995966442,
+   "variant": "dense counting-sort grid",
+   "group": "experiments",
+   "name": "tier-B variant",
+   "fish": 4000
+  },
+  {
+   "p50": 407.90002094581723,
+   "p95": 517.6999839022756,
+   "name": "packets",
+   "recordsPerPlayer": 50.211666666666666,
+   "entities": 500,
+   "group": "experiments",
+   "way": "per player, exact (built: naive)"
+  },
+  {
+   "p50": 328.1999961473048,
+   "p95": 405.0999996252358,
+   "name": "packets",
+   "recordsPerPlayer": 50.177499999999995,
+   "entities": 500,
+   "group": "experiments",
+   "way": "per player, grid then exact, encoded per player"
+  },
+  {
+   "p50": 224.0000176243484,
+   "p95": 296.9999914057553,
+   "name": "packets",
+   "recordsPerPlayer": 65.19,
+   "entities": 500,
+   "group": "experiments",
+   "way": "shared 128-stud columns copied whole (wiki)"
+  },
+  {
+   "p50": 356.1999765224755,
+   "p95": 450.89999912306666,
+   "name": "packets",
+   "recordsPerPlayer": 59.722500000000004,
+   "entities": 500,
+   "group": "experiments",
+   "way": "shared 64-stud columns copied whole"
+  },
+  {
+   "p50": 266.5999927558005,
+   "p95": 386.50003261864185,
+   "name": "packets",
+   "recordsPerPlayer": 50.096666666666664,
+   "entities": 500,
+   "group": "experiments",
+   "way": "shared records, exact per player (report's design 2)"
+  },
+  {
+   "p50": 1557.5999859720469,
+   "p95": 1988.0000036209822,
+   "name": "packets",
+   "recordsPerPlayer": 86.6925,
+   "entities": 2000,
+   "group": "experiments",
+   "way": "per player, exact (built: naive)"
+  },
+  {
+   "p50": 1003.4999577328563,
+   "p95": 1423.7999566830695,
+   "name": "packets",
+   "recordsPerPlayer": 86.69416666666667,
+   "entities": 2000,
+   "group": "experiments",
+   "way": "per player, grid then exact, encoded per player"
+  },
+  {
+   "p50": 788.1999481469393,
+   "p95": 1005.3000296466053,
+   "name": "packets",
+   "recordsPerPlayer": 91.46166666666667,
+   "entities": 2000,
+   "group": "experiments",
+   "way": "shared 128-stud columns copied whole (wiki)"
+  },
+  {
+   "p50": 910.6000070460141,
+   "p95": 1144.199981354177,
+   "name": "packets",
+   "recordsPerPlayer": 89.30166666666666,
+   "entities": 2000,
+   "group": "experiments",
+   "way": "shared 64-stud columns copied whole"
+  },
+  {
+   "p50": 992.9999941959977,
+   "p95": 1310.2999655529857,
+   "name": "packets",
+   "recordsPerPlayer": 86.705,
+   "entities": 2000,
+   "group": "experiments",
+   "way": "shared records, exact per player (report's design 2)"
+  },
+  {
+   "p50": 3291.499975603074,
+   "p95": 3659.8999868147075,
+   "name": "packets",
+   "recordsPerPlayer": 94.8875,
+   "entities": 5000,
+   "group": "experiments",
+   "way": "per player, exact (built: naive)"
+  },
+  {
+   "p50": 1789.9000085890293,
+   "p95": 2249.399956781417,
+   "name": "packets",
+   "recordsPerPlayer": 94.86833333333333,
+   "entities": 5000,
+   "group": "experiments",
+   "way": "per player, grid then exact, encoded per player"
+  },
+  {
+   "p50": 1685.8999733813107,
+   "p95": 2216.900000348687,
+   "name": "packets",
+   "recordsPerPlayer": 95,
+   "entities": 5000,
+   "group": "experiments",
+   "way": "shared 128-stud columns copied whole (wiki)"
+  },
+  {
+   "p50": 1928.5999587737024,
+   "p95": 2630.599949043244,
+   "name": "packets",
+   "recordsPerPlayer": 95,
+   "entities": 5000,
+   "group": "experiments",
+   "way": "shared 64-stud columns copied whole"
+  },
+  {
+   "p50": 2245.8999883383512,
+   "p95": 2696.6999866999686,
+   "name": "packets",
+   "recordsPerPlayer": 94.88666666666667,
+   "entities": 5000,
+   "group": "experiments",
+   "way": "shared records, exact per player (report's design 2)"
+  },
+  {
+   "name": "predator turn",
+   "group": "experiments",
+   "worstDegreesOff": 0.027976455118293345,
+   "nsPerTurn": 319.8359999805689,
+   "way": "CFrame.fromAxisAngle (built)"
+  },
+  {
+   "name": "predator turn",
+   "group": "experiments",
+   "worstDegreesOff": 0.03426402009603798,
+   "nsPerTurn": 128.56199988164008,
+   "way": "in the plane, vector library"
+  },
+  {
+   "name": "predator turn",
+   "group": "experiments",
+   "worstDegreesOff": 5.494011628026776,
+   "nsPerTurn": 107.43500024545938,
+   "way": "normalised lerp (approximate)"
+  },
+  {
+   "tableSortNs": 234.85000128857791,
+   "name": "sorting near schools",
+   "group": "experiments",
+   "schools": 20,
+   "insertionNs": 2386.149999802001
+  },
+  {
+   "tableSortNs": 705.8200018946081,
+   "name": "sorting near schools",
+   "group": "experiments",
+   "schools": 60,
+   "insertionNs": 20346.960000460967
+  },
+  {
+   "tableSortNs": 2186.344997608103,
+   "name": "sorting near schools",
+   "group": "experiments",
+   "schools": 150,
+   "insertionNs": 114392.07499788608
+  }
+ ]
+}

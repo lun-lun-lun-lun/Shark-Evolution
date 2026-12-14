@@ -1,14 +1,14 @@
 {
   "model": "ocean-sunfish",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "approved": "2026-11-06",
+  "note": "v3: rounded pieces off its flat map (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "ee387b7484cf738f",
     "weights": "34c2903fcb5d81d7",
-    "uvs": "24e1d25735c92217",
+    "uvs": "94c9ae78042c1f77",
     "rig": "59d13182fe468c82",
-    "texture": "cbc8f02fa9278995",
-    "tint": "42fe07bd9a27b0f4"
+    "texture": "3bbbf88e499d6087",
+    "tint": "c1a13e9e2bde30a7"
   },
   "triangles": 548,
   "bones": 4

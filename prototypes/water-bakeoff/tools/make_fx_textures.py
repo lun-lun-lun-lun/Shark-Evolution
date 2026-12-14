@@ -11,6 +11,7 @@ ridges; a breach throws up a skirt of streaky spray with droplets at the tips.
 
   FxBubble     a bubble: thin bright rim, faint body and a highlight
   FxFoamAge    a 4 × 4 flipbook of a foam patch ageing from dense churn to lace to islands
+  FxWhitecap   a 4 × 4 flipbook of a breaking crest: a thin bright line spilling back into lace
   FxFoamRing   a ring of lacy foam, for the ring a splash leaves
   FxFoamStrip  white water across a strip, dense in the middle and lacy at the edges
   FxWakeV      the V of ridges behind a fin: bright lines along both edges
@@ -331,6 +332,55 @@ def foam_age(frame: int = 256, grid_size: int = 4) -> Image.Image:
     return white(alpha, shade)
 
 
+def whitecap(frame: int = 256, grid_size: int = 4) -> Image.Image:
+    """A 4 × 4 flipbook of a stretch of breaking crest, for a ParticleEmitter playing it once over each
+    particle's life, the wave running towards +x. It starts as a thin bright line along the crest (y)
+    with a wavering front and ragged ends, so it forms instead of popping in. The line spills back into
+    foam behind it, which opens into lace and threads drawn out along the wave's travel and fades,
+    the front going first, as real whitecaps do over 1.5–5 s. The old patch was one oval whatever its
+    age, and many together read as flat white stains on the sea (Studio, 2026-11-05)."""
+    layers = foam_layers(frame, 12, 34)
+    warp_u = noise(frame, 7)
+    warp_v = noise(frame, 7)
+    # Two sizes of hole, drawn out along the travel: a broad web with fine lace in it.
+    broad = cells(frame, 11, 30, warp_u, warp_v, 0.9)[0]
+    fine = cells(frame, 26, 64, warp_v, warp_u, 0.6)[0]
+    grain = layers["grain"] - 0.5
+    x, y = grid(frame, frame)
+    span = smoothstep(1.0, 0.55, np.abs(y) + 0.5 * (noise(frame, 9) - 0.5))
+    front = 0.72 + 0.3 * (noise(frame, 5) - 0.5) + 0.07 * (noise(frame, 20) - 0.5)
+    ahead = smoothstep(-0.015, 0.015, front - x)
+    behind = np.maximum(front - x, 0)
+    count = grid_size * grid_size
+    alpha = np.zeros((frame * grid_size, frame * grid_size))
+    tone = np.ones((frame * grid_size, frame * grid_size, 3))
+    # Three tones, as painters build foam: small sun tops, a body tinted by the sky, and a blue underside at the edge of
+    # each hole that's still lighter than the water beside it. All white read as flat stains.
+    top, body, under = np.array([1.0, 1.0, 1.0]), np.array([0.82, 0.91, 0.97]), np.array([0.6, 0.77, 0.92])
+    for index in range(count):
+        age = index / (count - 1)
+        # How much foam each point has: all of it at the front, spilling further back with age and thinning.
+        reach = 0.05 + 0.8 * age**0.7
+        thinning = 1 - 0.55 * smoothstep(0.3, 0.95, age)
+        amount = span * ahead * np.exp(-behind / reach) * (0.7 + 0.3 * layers["patches"]) * thinning
+        # Holes grow as the foam thins, down to threads drawn out along the travel, with no hard outline.
+        radius = 0.1 + 0.62 * (1 - amount)
+        edge = 0.09 - 0.05 * age
+        lace = smoothstep(radius - edge, radius + edge, broad + 0.1 * grain)
+        lace = lace * (1 - (1 - smoothstep(0.1, 0.32, fine + 0.1 * grain)) * smoothstep(0.95, 0.35, amount))
+        row, column = divmod(index, grid_size)
+        rows = slice(row * frame, (row + 1) * frame)
+        columns = slice(column * frame, (column + 1) * frame)
+        alpha[rows, columns] = lace * smoothstep(0.03, 0.22, amount) * (0.75 + 0.25 * amount) * smoothstep(1.0, 0.82, age)
+        rim = smoothstep(radius + edge, radius + edge + 0.16, broad)[..., None]
+        sunlit = (smoothstep(0.45, 0.85, amount) * smoothstep(0.45, 0.7, layers["cloud"]))[..., None]
+        shaded = under * (1 - rim) + body * rim
+        tone[rows, columns] = shaded * (1 - sunlit) + top * sunlit
+    rgb = (np.clip(tone, 0, 1) * 255).round().astype(np.uint8)
+    a = (np.clip(alpha, 0, 1) * 255).round().astype(np.uint8)
+    return Image.fromarray(np.dstack([rgb, a]), "RGBA")
+
+
 def soft(size: int = 128) -> Image.Image:
     """A soft round blob: the turquoise glow of bubbles pushed under fresh foam."""
     x, y = grid(size, size)
@@ -354,6 +404,7 @@ def shore(width: int = 128, length: int = 256) -> Image.Image:
 TEXTURES = {
     "FxBubble": bubble,
     "FxFoamAge": foam_age,
+    "FxWhitecap": whitecap,
     "FxFoamRing": foam_ring,
     "FxFoamStrip": foam_strip,
     "FxWakeV": wake_v,

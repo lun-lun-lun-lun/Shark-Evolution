@@ -39,14 +39,24 @@ darker back):
 - Mouth (v8): a clean deep mouth, no gum ridge, as befits the gentle one: a
   shallow trough of a lower jaw with the cobbled pavement on its flat floor
   and the other half on the palate, fleshy corners and a throat into black.
+- v12 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): a shell-cracker's head. The
+  lower jaw is nearly twice as deep, deepest at the mouth's corners, under a
+  taller head; the jaw muscles bulge out at the cheeks, with a neck behind
+  them before the shoulders; the chest is a little deeper. The teeth along
+  the lips are half as many and twice the size, 12 above and 11 below, still
+  blunt, flat crushers, and the pavement is 5 by 5 stones again. The eyes,
+  brows and smile are as they were: the Gentle Strongman stays gentle.
 
 Size (proposed): 76.9 studs, 9.56 times the lemon shark's drawing. Axes: the shark faces
 -Y, +Z is up, and its left side is +X.
 """
 from studkit import geo
 from studkit import weights as W
-from studkit.shark import (TROUGH_LIP, Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt,
-                           station)
+from studkit.shark import (TROUGH_LIP, Shark, bend, curve, curved_fin, fin_bone, gill_slit, lift, mirror, pose,
+                           sculpt, station)
 
 NAME = "ptychodus"
 OBJECT_NAME = "Ptychodus"
@@ -115,14 +125,14 @@ STAMPS = {
 # (y, half width, top, bottom), at the drawing's scale: a broad, flat,
 # spade-shaped head, and a body about twice as wide as it is deep.
 _REAL = [
-    station(-3.90, 0.60, 0.08, -0.10),  # a broad, flat, spade-shaped snout
-    station(-3.78, 0.86, 0.16, -0.18),
-    station(-3.58, 1.04, 0.26, -0.26),  # front of the mouth: wide, for crushing
-    station(-3.30, 1.16, 0.36, -0.34),
-    station(-2.98, 1.22, 0.46, -0.42),
-    station(-2.64, 1.24, 0.54, -0.48),  # mouth corner
-    station(-2.20, 1.22, 0.62, -0.54),
-    station(-1.60, 1.16, 0.70, -0.58),
+    station(-3.90, 0.60, 0.10, -0.12),  # a broad, spade-shaped snout
+    station(-3.78, 0.86, 0.20, -0.24),
+    station(-3.58, 1.04, 0.32, -0.50),  # front of the mouth: wide, over a massive jaw for cracking shells (v12)
+    station(-3.30, 1.16, 0.44, -0.66),
+    station(-2.98, 1.22, 0.56, -0.78),
+    station(-2.64, 1.24, 0.66, -0.86),  # mouth corner: the jaw at its deepest
+    station(-2.20, 1.22, 0.70, -0.80),
+    station(-1.60, 1.16, 0.72, -0.66),
     station(-0.95, 1.08, 0.74, -0.58),
     station(-0.30, 0.98, 0.72, -0.55),
     station(0.35, 0.84, 0.66, -0.49),
@@ -147,10 +157,13 @@ def _widen(stations, f):
 
 
 RISE = curve([(-3.9, -0.26), (-2.9, -0.22), (-1.2, 0.0), (0.6, 0.02), (2.0, -0.02), (3.12, 0.04)])
-WIDTH = curve([(-3.9, 0.90), (-2.6, 0.90), (-1.4, 1.42), (-0.5, 1.36), (0.6, 1.20), (1.6, 1.18), (2.4, 1.26),
-               (3.12, 1.2)])
-STATIONS = bend(sculpt(_widen(_REAL, WIDTH), [("top", -3.0, 0.8, 0.08), ("bottom", -2.9, 0.8, 0.12),
-                                              ("top", -1.40, 1.3, 0.42), ("top", -0.65, 1.7, 0.34), ("bottom", -0.85, 1.75, 0.46),
+# v12: the jaw muscles bulge at the cheeks, over and behind the mouth's corners, with a neck behind them before
+# the shoulders swell out, so from above and head on the head is a heavy block of its own.
+WIDTH = curve([(-3.9, 0.90), (-2.6, 0.90), (-2.0, 0.96), (-1.2, 1.42), (-0.5, 1.36), (0.6, 1.20), (1.6, 1.18),
+               (2.4, 1.26), (3.12, 1.2)])
+STATIONS = bend(sculpt(_widen(_REAL, WIDTH), [("top", -3.0, 0.8, 0.08), ("width", -2.62, 0.55, 0.34),
+                                              ("top", -2.62, 0.5, 0.08),
+                                              ("top", -1.40, 1.3, 0.42), ("top", -0.65, 1.7, 0.34), ("bottom", -0.85, 1.75, 0.54),
                                               ("top", 2.2, 1.1, 0.12), ("bottom", 2.2, 1.1, 0.12)]), RISE)
 MOUTH = lift([(-3.58, -0.12), (-3.30, -0.17), (-2.98, -0.19), (-2.64, -0.14), (-2.46, -0.10)], RISE)
 # A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
@@ -185,7 +198,8 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.64, eye=(-3.12, 0.18 + RISE(-3.12), 0.2
               arch=0.3, chin=0.97, pupil=0.48, gaze=(0.15, -0.7), lid_rest=(0.16, 0.0), lid_tilt=(-18.0, 0.0),
               palate_lip="gum", gape=60, iris=0.68, eye_round=0.56, eye_slant=-10.0, sparkle=3, brow_curve=0.12,
               brow_end=-0.10, brow_taper=0.7, eye_turn=(-0.16, 0.10), deep_mouth=DEEP,
-              lid_shift=LIDS)
+              lid_shift=LIDS, slot_close=0.25,
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 HEAD_END = -2.40
@@ -330,16 +344,26 @@ def _fins(mb):
 
 def build(mb):
     # Blunt, square crushers along the lips: they grin with the mouth shut.
-    SHARK.build_head(mb, part, upper=(0.13, 0.11), lower=(0.13, 0.11), bite='grin',
-                      upper_style=dict(tip=0.8, tip_front=0.35), lower_style=dict(tip=0.8, tip_front=0.35))
-    # 4 by 4 bigger stones: at XXL's size (2026-10-31) its broad body's plates leave no room for the 5 by 5
-    # in 5,000 triangles; the stones grow to cover the same pavement.
-    _pavement(mb, rows=4, cols=4)
+    # v12: half as many, twice the size, on the massive jaw. Squared teeth are plates whatever their form; the front
+    # third keep their blunted points (tip_front), so the crushers sit behind pointed teeth and never read as a
+    # person's, and the Gentle Strongman keeps its cobblestone smile.
+    T = dict(tip=0.8, tip_front=0.35)
+    SHARK.build_head(mb, part, upper=(0.26, 0.18), lower=(0.26, 0.18), bite='grin', shrink=0.15,
+                     upper_style=T, lower_style=T)
+    # 5 by 5 stones again (v12): fewer, bigger lip teeth and gill slits in two pieces pay for the pavement that
+    # XXL's size had cut to 4 by 4 (2026-10-31).
+    _pavement(mb, rows=5, cols=5)
     SHARK.build_eyes(mb)
     _fins(mb)
-    # Gills: Five long slits.
-    SHARK.gills(mb, GILL_YS, z=0.08 + RISE(-2.2), length=0.38, sizes=(0.9, 1.0, 1.0, 0.95, 0.85), lean=6,
-                flap=0.024, stamp=False, slit="gill_slit")  # built slits: stamped ones need untiled plates
+    # Gills: Five long slits, built as thin dark plates on the skin (stamped ones need untiled plates), each in two
+    # pieces where the kit lays three: the triangles go to the jaw.
+    gz, sizes = 0.08 + RISE(-2.2), (0.9, 1.0, 1.0, 0.95, 0.85)
+    SHARK.gills(mb, GILL_YS, z=gz, length=0.38, sizes=sizes, lean=6, flap=0.024, stamp=False)
+    for s in (1, -1):
+        for y, k in zip(GILL_YS, sizes):
+            pt, n = BODY.surface_frame(y, gz, side=s)
+            gill_slit(mb, lambda yy, zz, s=s: BODY.surface_frame(yy, zz, side=s), pt, n, 0.38 * k, 0.04, 6, s,
+                      SHARK.weights(pt), "gill_slit", segments=2)
     SHARK.finish(mb)
 
 
@@ -385,10 +409,10 @@ EXPRESSIONS = SHARK.expressions(focus=at(0, -3.1, RISE(-3.1)), camera=cam(4.8, 0
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.3, -0.05 + RISE(-3.3)),
          camera=cam(5.6, 0.5)),
-    dict(label="COBBLESTONE JAWS", pose={"Root": (-20, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.3 + RISE(-3.0)),
-         camera=cam(5.6, 1.6)),
-    dict(label="BITE 3/4", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.3 + RISE(-3.0)),
-         camera=cam(6.0, 0.8)),
+    dict(label="COBBLESTONE JAWS", pose={"Root": (-20, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.7 + RISE(-3.0)),
+         camera=cam(7.6, 1.6)),
+    dict(label="BITE 3/4", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.7 + RISE(-3.0)),
+         camera=cam(8.4, 0.8)),
     # The deep mouth, wide open (studkit.shark, deep_mouth), framed by the mouth's length as the pilots' are.
     dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=_OPEN,
          camera=cam(_FAR, 0.25)),
@@ -402,3 +426,8 @@ DETAILS = [
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.7, 0.4), camera=cam(7.0, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.3), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark'}

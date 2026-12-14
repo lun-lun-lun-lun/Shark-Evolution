@@ -1,0 +1,182 @@
+{
+  "name": "LiveBench",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "../../../src/shared"
+      },
+      "EntityBench": {
+        "$path": "../bench",
+        "Client": {
+          "$className": "Folder",
+          "SchoolView": {
+            "$path": "../../../src/client/Fish/SchoolView.luau"
+          }
+        },
+        "Render": {
+          "$className": "Folder",
+          "controller": {
+            "$path": "../render/controller.luau"
+          },
+          "experiments": {
+            "$path": "../render/experiments.luau"
+          }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "LiveServer": {
+        "$path": "LiveServer.server.luau"
+      },
+      "ParallelServer": {
+        "$className": "Folder",
+        "S1": {
+          "$className": "Actor",
+          "Worker": {
+            "$path": "ServerWorker.server.luau"
+          }
+        },
+        "S2": {
+          "$className": "Actor",
+          "Worker": {
+            "$path": "ServerWorker.server.luau"
+          }
+        },
+        "S3": {
+          "$className": "Actor",
+          "Worker": {
+            "$path": "ServerWorker.server.luau"
+          }
+        },
+        "S4": {
+          "$className": "Actor",
+          "Worker": {
+            "$path": "ServerWorker.server.luau"
+          }
+        },
+        "S5": {
+          "$className": "Actor",
+          "Worker": {
+            "$path": "ServerWorker.server.luau"
+          }
+        },
+        "S6": {
+          "$className": "Actor",
+          "Worker": {
+            "$path": "ServerWorker.server.luau"
+          }
+        },
+        "S7": {
+          "$className": "Actor",
+          "Worker": {
+            "$path": "ServerWorker.server.luau"
+          }
+        },
+        "S8": {
+          "$className": "Actor",
+          "Worker": {
+            "$path": "ServerWorker.server.luau"
+          }
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "PlayerModule": {
+          "$path": "../../../src/stubs/PlayerModule.luau"
+        },
+        "PlayerScriptsLoader": {
+          "$path": "../../../src/stubs/PlayerScriptsLoader.client.luau"
+        },
+        "LiveClient": {
+          "$path": "LiveClient.client.luau"
+        },
+        "ParallelBench": {
+          "$className": "Folder",
+          "W1": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "../render/parallel/Worker.client.luau"
+            }
+          },
+          "W2": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "../render/parallel/Worker.client.luau"
+            }
+          },
+          "W3": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "../render/parallel/Worker.client.luau"
+            }
+          },
+          "W4": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "../render/parallel/Worker.client.luau"
+            }
+          },
+          "W5": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "../render/parallel/Worker.client.luau"
+            }
+          },
+          "W6": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "../render/parallel/Worker.client.luau"
+            }
+          },
+          "W7": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "../render/parallel/Worker.client.luau"
+            }
+          },
+          "W8": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "../render/parallel/Worker.client.luau"
+            }
+          }
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": false
+      },
+      "Seabed": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Locked": true,
+          "Size": [
+            2048,
+            4,
+            2048
+          ],
+          "Position": [
+            0,
+            -140,
+            0
+          ],
+          "Color": [
+            0.16,
+            0.22,
+            0.28
+          ],
+          "Material": "SmoothPlastic"
+        }
+      }
+    }
+  }
+}

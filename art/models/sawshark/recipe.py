@@ -29,13 +29,24 @@ following reports/Shark character design appeal.md (the juvenile band):
 - Mouth (v8): a clean deep mouth, as befits a curious shark: no gum ridge and
   no spare rows, but a trough of a lower jaw, fleshy corners and a ridged
   throat into black, with its small, neat teeth.
+- v13 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): the saw nearly half again as
+  long and a third broader at its root, on a snout that widens into it; 13
+  solid teeth a side where it had 10 flat ones, the big ones twice the length
+  and longest toward the middle, small ones between; the barbels twice as
+  long, streaming out and back like whiskers; the body a fifth slimmer behind
+  the head and the tail's streamer two fifths longer. The mouth stays small
+  under the saw's base (that is the sawshark's look), with 31 solid blades
+  where it had 41 flat teeth.
 
 Size (proposed): 2.12 times the lemon shark's drawing, plus the saw. Axes:
 the shark faces -Y, +Z is up, and its left side is +X.
 """
 from studkit import geo
 from studkit import weights as W
-from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, station
+from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, solid_tooth, station
 
 NAME = "sawshark"
 OBJECT_NAME = "Sawshark"
@@ -45,7 +56,7 @@ PERSONALITY = ("The Tinkerer (explorer): big round curious eyes sighting along i
 TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
 SEED = 191
-SCALE = 2.122002  # S: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
+SCALE = 2.122002  # S, its biggest size: two steps of 1.2 x 3.2^(1/6) above the lemon shark's (user, 2026-10-31)
 TILE = 1.2  # shared stud tile size in built studs
 
 PALETTE = {
@@ -79,7 +90,7 @@ PALETTE = {
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_pupil", "eye_hi", "brow", "lid", "lash",
                  "mouth", "tongue", "saw", "saw_mark", "barbel", "gum", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "ledge", "belly", "jaw", "fin", "fin_tip"],
-                  variants=3, seed=SEED)
+                  variants=3, seed=SEED, ngons=True)
 
 _FIELD = dict(size=0.12, gap=0.05, fill=(0.5, 1.0), drop=0.12)
 _FIN_FIELD = dict(_FIELD, size=0.11)
@@ -99,12 +110,14 @@ STAMPS = {
 
 # ---------------------------------------------------------------- shape
 
-# (y, half width, top, bottom), at the drawing's scale: the v4 shape, a
-# flattened head behind the saw, and a slim body.
+# (y, half width, top, bottom), at the drawing's scale: a flattened head
+# behind the saw, its snout a broad wedge that runs into the blade (v13: it
+# pinched in to a point narrower than the saw, which then read as stuck on),
+# and a slim body.
 _REAL = [
-    station(-3.75, 0.12, 0.06, -0.05),  # the saw's root at the snout tip
-    station(-3.58, 0.25, 0.14, -0.11),
-    station(-3.36, 0.37, 0.22, -0.17),
+    station(-3.75, 0.21, 0.06, -0.05),  # the saw's root at the snout tip, as wide as the blade
+    station(-3.58, 0.30, 0.13, -0.10),
+    station(-3.36, 0.39, 0.21, -0.17),
     station(-3.08, 0.46, 0.30, -0.23),  # front of the mouth, under the head
     station(-2.80, 0.52, 0.36, -0.27),
     station(-2.52, 0.55, 0.41, -0.30),  # mouth corner
@@ -122,10 +135,10 @@ _REAL = [
 ]
 # The Tinkerer, pushed past the real shark (style.md, "Silhouettes"): a
 # slender, straight arrow behind a long saw. Behind the head it's about a
-# sixth slimmer, the tail a sixth longer, and only the head tilts, raised a
-# touch along the saw as if sighting down it. The leopard shark swims in a
-# wave; this one holds still and looks.
-SLIM = curve([(-2.40, 1.0), (-1.00, 0.86), (2.00, 0.83)])
+# fifth slimmer (v13; it was a sixth), the tail a sixth longer, and only the
+# head tilts, raised a touch along the saw as if sighting down it. The leopard
+# shark swims in a wave; this one holds still and looks.
+SLIM = curve([(-2.40, 1.0), (-1.00, 0.82), (2.00, 0.76)])
 LONG = (1.10, 1.16)  # behind y=1.10, every length times 1.16
 
 
@@ -167,7 +180,8 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.52, eye=(-3.08, 0.12 + RISE(-3.08), 0.2
               eye_turn=(-0.10, 0.16), brow_half=(0.21, 0.046, 0.06), brow_lift=-0.085, brow_tilt=12.0,
               brow_cock=(40.0, 0.015), brow_cock_side="R", scale=SCALE, tile=TILE, chin=0.65, iris=0.66,
               pupil=0.50, gaze=(0.6, 0.2), gape=60, eye_round=0.55, sparkle=2, brow_curve=0.18, brow_taper=0.85,
-              brow_turn=13.0, deep_mouth=DEEP, lid_shift=LIDS)
+              brow_turn=13.0, deep_mouth=DEEP, lid_shift=LIDS,
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 TAIL_END = STATIONS[-1]["y"]
@@ -183,10 +197,12 @@ GILL_PLATES = SHARK.plates_under(GILL_YS)
 # The saw: (y, half width) along the blade from its root inside the snout
 # to its tip, SAW_T thick either side of its centre line, which runs from
 # the snout tip and tilts up SAW_TILT per stud (the curious look along it).
-# Longer and thicker than v4's, so it reads side-on at phone size.
-SAW = [(-3.66, 0.17), (-4.25, 0.15), (-4.90, 0.12), (-5.55, 0.09), (-5.80, 0.05)]
-SAW_Z, SAW_T, SAW_TILT = 0.002 + RISE(-3.66), 0.06, 0.10
-SAW_TEETH = 10  # per side, alternating big and small
+# v13: nearly half again as long (2.14 to 3.10 drawn studs, two fifths of the
+# body behind it) and a third broader at the root, a tapering blade.
+SAW = [(-3.66, 0.23), (-4.40, 0.20), (-5.20, 0.16), (-6.00, 0.12), (-6.52, 0.09), (-6.76, 0.04)]
+SAW_Z, SAW_T, SAW_TILT = 0.002 + RISE(-3.66), 0.06, 0.08
+SAW_TEETH = 13  # per side, alternating big and small
+SAW_BANDS = 13  # lengths along the blade, every other one a dark band
 
 
 def saw_z(y):
@@ -219,21 +235,30 @@ def _saw(mb):
     """The signature: a flat blade edged with teeth, big and small in turn,
     and two barbels hanging from its middle. All on Head."""
     # Marked like a ruler (user, 2026-10-31: "give some sharks patterned bodies/fins, depends on the shark,
-    # pattern shouldnt be the same"): the blade in 9 lengths, every other one a dark band, the root's pale.
-    ys = [SAW[0][0] + (SAW[-1][0] - SAW[0][0]) * k / 9 for k in range(10)]
+    # pattern shouldnt be the same"): the blade in lengths, every other one a dark band, the root's pale.
+    ys = [SAW[0][0] + (SAW[-1][0] - SAW[0][0]) * k / SAW_BANDS for k in range(SAW_BANDS + 1)]
     rings = [[(w, y, saw_z(y) + SAW_T), (w, y, saw_z(y) - SAW_T), (-w, y, saw_z(y) - SAW_T), (-w, y, saw_z(y) + SAW_T)]
              for y, w in ((y, _saw_half(y)) for y in ys)]
     geo.loft(mb, rings, _on_head, lambda i, j, pts: "saw_mark" if i % 2 and j != -1 else "saw", name="saw")
-    y0, y1 = -3.98, -5.62
+    # v13: the teeth are solid (a pyramid on a diamond base as thick as the blade, where they were flat plates
+    # that vanished edge-on), bigger, raked back a little, and the big ones grow toward the middle of the blade.
+    y0, y1 = SAW[0][0] - 0.34, SAW[-1][0] + 0.22
     for s in (1, -1):
         for k in range(SAW_TEETH):
-            y = y0 + (y1 - y0) * k / (SAW_TEETH - 1)
+            u = k / (SAW_TEETH - 1)
+            y = y0 + (y1 - y0) * u
             big = k % 2 == 0
-            geo.tooth(mb, (s * (_saw_half(y) - 0.01), y, saw_z(y)), (0, 1, 0), geo.norm((s, 0.30, 0)), (0, 0, 1),
-                      0.10 if big else 0.07, 0.30 if big else 0.16, 0.05, _on_head)
-        yb = -4.70
-        geo.limb(mb, [(s * 0.05, yb, saw_z(yb) - 0.02), (s * 0.09, yb + 0.12, saw_z(yb) - 0.46)], (0.026, 0.016),
-                 _on_head, "barbel", name="barbel")
+            swell = 1.0 - 0.45 * abs(u - 0.45) / 0.55  # the longest stand just short of the middle
+            length = (0.58 if big else 0.26) * swell
+            width = 0.17 if big else 0.11
+            solid_tooth(mb, (s * (_saw_half(y) - 0.02), y, saw_z(y)), (0, 1, 0), geo.norm((s, 0.32, 0)), (0, 0, 1),
+                        width, length, (SAW_T * 0.9, SAW_T * 0.9), _on_head, form="blade")
+        # The barbels: a pair of long whiskers from the middle of the blade, twice as long as they were, streaming
+        # out and back in the water like a catfish's: hanging straight down they read as a pair of legs.
+        yb = -5.05
+        geo.limb(mb, [(s * 0.07, yb, saw_z(yb) - 0.03), (s * 0.26, yb + 0.22, saw_z(yb) - 0.22),
+                      (s * 0.40, yb + 0.58, saw_z(yb) - 0.36), (s * 0.46, yb + 0.98, saw_z(yb) - 0.42)],
+                 (0.036, 0.028, 0.020, 0.012), _on_head, "barbel", overlap=0.01, name="barbel")
 
 
 def _flank(y, f, inset=0.04):
@@ -271,7 +296,7 @@ PELVIC = curved_fin(_flank(longer(0.42), -0.62), _flank(longer(0.88), -0.62),
                     (0.52, longer(0.92), BODY.bottom_z(longer(0.80)) - 0.22), n=3, bow=0.06, hollow=0.10,
                     tip_chord=0.05, thick=(0.10, 0.04))  # left fin (+X), small
 CAUDAL_UPPER = curved_fin(_top(longer(2.66), 0.02), (0, TAIL_END - 0.02, _zc(TAIL_END) + 0.03),
-                          (0, TAIL_END + 0.90, _zc(TAIL_END) + 0.42), n=5, bow=0.06, hollow=0.12, tip_chord=0.12,
+                          (0, TAIL_END + 1.25, _zc(TAIL_END) + 0.50), n=5, bow=0.06, hollow=0.12, tip_chord=0.12,
                           thick=(0.13, 0.04))  # a long, low streamer
 CAUDAL_LOWER = curved_fin(_under(longer(2.84), 0.02), (0, TAIL_END - 0.02, _zc(TAIL_END) - 0.01),
                           (0, TAIL_END + 0.08, _zc(TAIL_END) - 0.24), n=3, bow=0.05, hollow=0.08, tip_chord=0.05,
@@ -314,8 +339,11 @@ def _fins(mb):
 def build(mb):
     # The last upper teeth at each corner are left out (end, 2026-11-01): in BIG BITE 3/4 the far corner's stood
     # out past the stretched cheek.
-    SHARK.build_head(mb, part, upper=(0.08, 0.12), lower=(0.08, 0.12), bite='overbite',
-                     upper_style=dict(end=0.12))
+    # v13: small still (a small mouth under the saw is the sawshark's look), but solid: blades, thick at the root,
+    # a quarter wider, so fewer of them.
+    T = dict(form="blade", thick=0.5, profile=[(0.0, 0.9), (0.25, 1.0), (1.0, 0.6)])
+    SHARK.build_head(mb, part, upper=(0.10, 0.12), lower=(0.10, 0.12), bite='overbite', shrink=0.2,
+                     upper_style=dict(T, end=0.12), lower_style=dict(T, square=True, stand=0.5))
     _saw(mb)
     SHARK.build_eyes(mb)
     _fins(mb)
@@ -344,9 +372,9 @@ swing, at, cam = SHARK.swing, SHARK.at, SHARK.cam
 ANGRY, HAPPY = SHARK.brows(22), SHARK.brows(-12)
 SWIPE = {"Head": (0, 0, 22), "Chest": (0, 0, 8)}  # a sideways swipe of the saw
 
-CAMERA = dict(distance=23.5 * SCALE, height=1.0 * SCALE, target=at(0, -0.7, 0.1), lens=50, size=(800, 560),
+CAMERA = dict(distance=26.5 * SCALE, height=1.0 * SCALE, target=at(0, -1.0, 0.1), lens=50, size=(800, 560),
               sun=3.6, ambient=1.0)
-POSE_CAMERA = dict(distance=16.6 * SCALE, height=0.8 * SCALE, target=at(0, -0.7, 0.1))
+POSE_CAMERA = dict(distance=22.0 * SCALE, height=0.8 * SCALE, target=at(0, -1.2, 0.1))
 POSE_TESTS = [
     ("REST", {"Root": (0, 0, 90)}),
     ("TAIL LEFT", pose({"Root": (90, 0, 0)}, swing(60, True))),
@@ -360,16 +388,18 @@ POSE_TESTS = [
                      {"PectoralL2": (0, -18, 0), "PectoralR2": (0, 18, 0)})),
 ]
 HERO = dict(pose=pose({"Root": (-8, -6, 32), "Head": (0, 0, -6), "Jaw": (10, 0, 0)}, swing(18, False)),
-            focus=at(0, -1.2, 0.1), camera=cam(12.5, 1.4), phone_px=(96, 48))
-FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, -0.6, 0.2), camera=cam(11.0, 3.2))
+            focus=at(0, -1.5, 0.15), camera=cam(14.2, 1.5), phone_px=(96, 48))
+FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, swing(14, True)), focus=at(0, -1.0, 0.2), camera=cam(12.4, 3.6))
 EXPRESSIONS = SHARK.expressions(focus=at(*lift((0, -3.0, 0.05), RISE)), camera=cam(4.2, 0.4))
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(*lift((0, -3.6, 0.0), RISE)),
-         camera=cam(6.0, 0.5)),
-    dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(*lift((0, -3.6, 0.0), RISE)),
-         camera=cam(6.6, 0.8)),
-    dict(label="THE SAW", pose={"Root": (0, 0, 180)}, focus=at(0, -4.7, saw_z(-4.7)), camera=cam(3.8, 4.0)),
-    dict(label="BITE", pose={"Root": (0, 0, 0), "Jaw": (GAPE, 0, 0)}, focus=at(*lift((0, -2.9, -0.15), RISE)), camera=cam(4.6, 0.6)),
+         camera=cam(6.8, 0.5)),
+    dict(label="HEAD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(*lift((0, -4.0, 0.05), RISE)),
+         camera=cam(8.2, 0.8)),
+    dict(label="THE SAW", pose={"Root": (0, 0, 180)}, focus=at(0, -5.0, saw_z(-5.0)), camera=cam(4.4, 5.6)),
+    # From under the saw, which hides the mouth from straight ahead.
+    dict(label="BITE", pose={"Root": (0, 0, 24), "Jaw": (GAPE, 0, 0)}, focus=at(*lift((0, -3.0, -0.35), RISE)),
+         camera=cam(6.4, -1.6)),
     # The deep mouth, wide open (studkit.shark, deep_mouth).
     dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.77, 0.02),
          camera=cam(5.0, 0.25)),
@@ -379,6 +409,11 @@ DETAILS = [
     # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
     dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.60, 0.00),
          camera=cam(5.0, 0.15)),
-    dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 3.1, 0.3), camera=cam(6.4, 0.8)),
-    dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, -0.7, 0.1), camera=cam(15.0, 0.3)),
+    dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 3.4, 0.4), camera=cam(7.2, 0.8)),
+    dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, -1.1, 0.1), camera=cam(17.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark'}

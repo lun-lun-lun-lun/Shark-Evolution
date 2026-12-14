@@ -1,0 +1,1904 @@
+{
+ "tag": "final30-q2",
+ "when": "2026-11-09 19:10",
+ "interpreted": true,
+ "bots": 19,
+ "seconds": 8.0,
+ "quality": 2,
+ "fps": 30.5,
+ "scenes": {
+  "empty": {
+   "client": {
+    "seconds": 8.59,
+    "allocKbps": 232.5,
+    "device": {
+     "loopStepNs": 7.4,
+     "touch": false,
+     "viewport": [
+      1332,
+      638
+     ],
+     "studio": true,
+     "quality": "QualityLevel10"
+    },
+    "memoryMb": 3121,
+    "frames": 262,
+    "drawn": {
+     "ui2dDrawcalls": 1,
+     "instances": 71393,
+     "shadowDrawcalls": 2,
+     "moving": 12,
+     "primitives": 5039,
+     "ui2dTriangles": 66,
+     "drawcalls": 35,
+     "ui3dDrawcalls": 0,
+     "triangles": 18883
+    },
+    "net": {
+     "physRecvKbps": 0,
+     "recvKbps": 0,
+     "physSendKbps": 0,
+     "sendKbps": 0.45
+    },
+    "memory": {
+     "GraphicsMeshParts": 6.6,
+     "Animation": 0.3,
+     "Script": 283.3,
+     "GraphicsTextureCharacter": 6.1,
+     "HttpCache": 0.3,
+     "Internal": 2015.9,
+     "Gui": 63.4,
+     "Instances": 134.5,
+     "Sounds": 18.3,
+     "BaseParts": 30.5,
+     "GraphicsSpatialHash": 0.9,
+     "GraphicsParticles": 16.6,
+     "GraphicsParts": 6.7,
+     "Signals": 27.9,
+     "LuaHeap": 1093.8,
+     "GraphicsTexture": 83.1
+    },
+    "frameMs": [
+     32.781,
+     32.863,
+     35.154,
+     36.094,
+     36.92
+    ],
+    "slots": {
+     "SharkController": [
+      0.0598,
+      0.0516,
+      0.1052,
+      0.211
+     ],
+     "Eating": [
+      0.0203,
+      0.0197,
+      0.0244,
+      0.073
+     ],
+     "UnderwaterFx": [
+      0.1004,
+      0.097,
+      0.1274,
+      0.195
+     ],
+     "RiderLooks": [
+      0.0638,
+      0.0606,
+      0.0812,
+      0.126
+     ],
+     "SharkLooks": [
+      0.1195,
+      0.1138,
+      0.1524,
+      0.27
+     ],
+     "WaterLook": [
+      0.0079,
+      0.002,
+      0.0192,
+      0.077
+     ],
+     "Foam": [
+      0.0124,
+      0.0111,
+      0.021,
+      0.045
+     ],
+     "FishLooks": [
+      0.0024,
+      0.0024,
+      0.0031,
+      0.004
+     ],
+     "SharkSounds": [
+      0.0218,
+      0.0182,
+      0.0315,
+      0.239
+     ],
+     "Explore": [
+      0.0188,
+      0.018,
+      0.0237,
+      0.048
+     ],
+     "Dev": [
+      0.0384,
+      0.0024,
+      0.2325,
+      0.397
+     ],
+     "HunterLooks": [
+      0.0008,
+      0.0007,
+      0.0011,
+      0.002
+     ],
+     "CarcassLooks": [
+      0.0027,
+      0.0021,
+      0.0027,
+      0.139
+     ],
+     "SharkCamera": [
+      0.0518,
+      0.056,
+      0.0793,
+      0.141
+     ],
+     "EatEffects": [
+      0.0007,
+      0.0007,
+      0.0011,
+      0.001
+     ],
+     "Splashes": [
+      0.014,
+      0.0155,
+      0.0226,
+      0.121
+     ],
+     "Droplets": [
+      0.0006,
+      0.0005,
+      0.0009,
+      0.002
+     ],
+     "WaterSurface": [
+      0.1038,
+      0.1057,
+      0.1541,
+      0.222
+     ],
+     "Whitecaps": [
+      0.0015,
+      0.0014,
+      0.0021,
+      0.004
+     ],
+     "Hud": [
+      0.1176,
+      0.084,
+      0.2225,
+      0.321
+     ],
+     "Water": [
+      0.0346,
+      0.0329,
+      0.047,
+      0.1
+     ],
+     "Sfx": [
+      0.0058,
+      0.0052,
+      0.0084,
+      0.041
+     ],
+     "PeopleLooks": [
+      0.0019,
+      0.0019,
+      0.0025,
+      0.005
+     ],
+     "Music": [
+      0.0199,
+      0.0175,
+      0.0291,
+      0.104
+     ],
+     "FishLive": [
+      0.0018,
+      0.0015,
+      0.0031,
+      0.02
+     ],
+     "WorldSounds": [
+      0.0096,
+      0.0064,
+      0.0475,
+      0.066
+     ]
+    },
+    "counters": {},
+    "game": {
+     "fishDrawn": 0,
+     "sharks": 1,
+     "schools": 0,
+     "ridersShown": 1,
+     "people": 0,
+     "sharksSwimming": 1,
+     "carcasses": 0,
+     "hunters": 0,
+     "qualityFps": 60,
+     "qualityRate": 60,
+     "liveCreatures": 0,
+     "quality": 2
+    },
+    "scriptMs": [
+     0.8326,
+     0.8146,
+     1.0309,
+     1.1511,
+     1.275
+    ],
+    "heapKb": 10645,
+    "engineNet": {
+     "recvKbps": 24.624,
+     "physicsPackets": 0.052,
+     "physicsKbps": 0.0,
+     "dataPackets": 0.0,
+     "dataKbps": 0.0
+    }
+   },
+   "server": {
+    "players": 1,
+    "seconds": 8.56,
+    "memoryMb": 3121,
+    "frames": 261,
+    "instances": 67630,
+    "recvKbps": 0,
+    "allocKbps": 38.5,
+    "frameMs": [
+     32.795,
+     32.859,
+     35.971,
+     38.645,
+     41.816
+    ],
+    "slots": {
+     "WoundService": [
+      0.0019,
+      0.0017,
+      0.0027,
+      0.025
+     ],
+     "GrowthService": [
+      0.0013,
+      0.0008,
+      0.0044,
+      0.007
+     ],
+     "HunterService": [
+      0.0051,
+      0.0009,
+      0.0159,
+      0.031
+     ],
+     "EatClaims": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "MovementGuard": [
+      0.0024,
+      0.001,
+      0.0075,
+      0.012
+     ],
+     "EatService": [
+      0.0076,
+      0.0049,
+      0.0243,
+      0.078
+     ]
+    },
+    "counters": {},
+    "sendKbps": 26.58,
+    "scriptMs": [
+     0.0184,
+     0.0167,
+     0.038,
+     0.0559,
+     0.085
+    ],
+    "heapKb": 4003
+   }
+  },
+  "fish": {
+   "client": {
+    "seconds": 8.62,
+    "allocKbps": 517,
+    "device": {
+     "loopStepNs": 6.9,
+     "touch": false,
+     "viewport": [
+      1332,
+      638
+     ],
+     "studio": true,
+     "quality": "QualityLevel10"
+    },
+    "memoryMb": 3118,
+    "frames": 263,
+    "drawn": {
+     "ui2dDrawcalls": 1,
+     "instances": 71962,
+     "shadowDrawcalls": 2,
+     "moving": 179,
+     "primitives": 5223,
+     "ui2dTriangles": 66,
+     "drawcalls": 39,
+     "ui3dDrawcalls": 0,
+     "triangles": 86107
+    },
+    "net": {
+     "physRecvKbps": 0,
+     "recvKbps": 0,
+     "physSendKbps": 0,
+     "sendKbps": 0.44
+    },
+    "memory": {
+     "GraphicsMeshParts": 7,
+     "Animation": 0.3,
+     "Script": 283.3,
+     "GraphicsTextureCharacter": 6.1,
+     "HttpCache": 0.3,
+     "Internal": 2018.9,
+     "Gui": 63.4,
+     "Instances": 134.9,
+     "Sounds": 21.2,
+     "BaseParts": 31.2,
+     "GraphicsSpatialHash": 0.9,
+     "GraphicsParticles": 16.6,
+     "GraphicsParts": 6.9,
+     "Signals": 28.1,
+     "LuaHeap": 1099.2,
+     "GraphicsTexture": 83.1
+    },
+    "frameMs": [
+     32.781,
+     32.904,
+     34.979,
+     35.5,
+     36.393
+    ],
+    "slots": {
+     "SharkController": [
+      0.0567,
+      0.049,
+      0.0924,
+      0.213
+     ],
+     "Eating": [
+      0.1426,
+      0.1377,
+      0.1754,
+      0.29
+     ],
+     "UnderwaterFx": [
+      0.0987,
+      0.094,
+      0.1303,
+      0.204
+     ],
+     "RiderLooks": [
+      0.0607,
+      0.0583,
+      0.0765,
+      0.125
+     ],
+     "SharkLooks": [
+      0.1124,
+      0.1067,
+      0.141,
+      0.213
+     ],
+     "WaterLook": [
+      0.0071,
+      0.0022,
+      0.0184,
+      0.024
+     ],
+     "Foam": [
+      0.0123,
+      0.011,
+      0.0197,
+      0.039
+     ],
+     "FishLooks": [
+      0.4518,
+      0.4378,
+      0.5405,
+      0.949
+     ],
+     "SharkSounds": [
+      0.0209,
+      0.0175,
+      0.0272,
+      0.186
+     ],
+     "Explore": [
+      0.0197,
+      0.018,
+      0.0267,
+      0.067
+     ],
+     "Dev": [
+      0.0396,
+      0.0025,
+      0.2373,
+      0.329
+     ],
+     "HunterLooks": [
+      0.0007,
+      0.0006,
+      0.001,
+      0.002
+     ],
+     "CarcassLooks": [
+      0.0026,
+      0.0023,
+      0.0035,
+      0.011
+     ],
+     "SharkCamera": [
+      0.0513,
+      0.0569,
+      0.0781,
+      0.11
+     ],
+     "EatEffects": [
+      0.0008,
+      0.0008,
+      0.0011,
+      0.002
+     ],
+     "Splashes": [
+      0.0136,
+      0.0149,
+      0.0211,
+      0.13
+     ],
+     "Droplets": [
+      0.0005,
+      0.0005,
+      0.0008,
+      0.001
+     ],
+     "WaterSurface": [
+      0.0817,
+      0.085,
+      0.123,
+      0.231
+     ],
+     "Whitecaps": [
+      0.0015,
+      0.0013,
+      0.002,
+      0.015
+     ],
+     "Hud": [
+      0.1166,
+      0.0834,
+      0.221,
+      0.332
+     ],
+     "Water": [
+      0.0339,
+      0.0318,
+      0.0455,
+      0.077
+     ],
+     "Sfx": [
+      0.0084,
+      0.0077,
+      0.0118,
+      0.029
+     ],
+     "PeopleLooks": [
+      0.003,
+      0.0027,
+      0.0038,
+      0.041
+     ],
+     "Music": [
+      0.0203,
+      0.0176,
+      0.031,
+      0.133
+     ],
+     "FishLive": [
+      0.0049,
+      0.0023,
+      0.017,
+      0.039
+     ],
+     "WorldSounds": [
+      0.0146,
+      0.0063,
+      0.0499,
+      0.066
+     ]
+    },
+    "counters": {
+     "recvBlinkPackets": 0.2,
+     "recvBlinkBytes": 7.2,
+     "fishMoved": 5093.7
+    },
+    "game": {
+     "fishDrawn": 167,
+     "sharks": 1,
+     "schools": 40,
+     "ridersShown": 1,
+     "people": 0,
+     "sharksSwimming": 1,
+     "carcasses": 0,
+     "hunters": 0,
+     "qualityFps": 60,
+     "qualityRate": 60,
+     "liveCreatures": 0,
+     "quality": 2
+    },
+    "scriptMs": [
+     1.3769,
+     1.3513,
+     1.6209,
+     1.8121,
+     2.224
+    ],
+    "heapKb": 11590,
+    "engineNet": {
+     "recvKbps": 0.428,
+     "physicsPackets": 0.065,
+     "physicsKbps": 0.001,
+     "dataPackets": 0.0,
+     "dataKbps": 0.0
+    }
+   },
+   "server": {
+    "players": 1,
+    "seconds": 8.59,
+    "memoryMb": 3118,
+    "frames": 262,
+    "instances": 67859,
+    "recvKbps": 0,
+    "allocKbps": 1.3,
+    "frameMs": [
+     32.795,
+     32.879,
+     35.008,
+     35.227,
+     36.393
+    ],
+    "slots": {
+     "WoundService": [
+      0.0019,
+      0.0017,
+      0.0028,
+      0.005
+     ],
+     "GrowthService": [
+      0.0013,
+      0.0008,
+      0.0043,
+      0.007
+     ],
+     "HunterService": [
+      0.0048,
+      0.0009,
+      0.0163,
+      0.07
+     ],
+     "EatClaims": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "MovementGuard": [
+      0.0026,
+      0.001,
+      0.0081,
+      0.038
+     ],
+     "EatService": [
+      0.0124,
+      0.0041,
+      0.0603,
+      0.146
+     ]
+    },
+    "counters": {},
+    "sendKbps": 0.42,
+    "scriptMs": [
+     0.023,
+     0.0148,
+     0.0729,
+     0.1436,
+     0.159
+    ],
+    "heapKb": 3373
+   }
+  },
+  "big": {
+   "client": {
+    "seconds": 8.59,
+    "allocKbps": 820.1,
+    "device": {
+     "loopStepNs": 7.7,
+     "touch": false,
+     "viewport": [
+      1332,
+      638
+     ],
+     "studio": true,
+     "quality": "QualityLevel10"
+    },
+    "memoryMb": 3145,
+    "frames": 262,
+    "drawn": {
+     "ui2dDrawcalls": 1,
+     "instances": 73826,
+     "shadowDrawcalls": 46,
+     "moving": 375,
+     "primitives": 5433,
+     "ui2dTriangles": 66,
+     "drawcalls": 58,
+     "ui3dDrawcalls": 0,
+     "triangles": 198152
+    },
+    "net": {
+     "physRecvKbps": 0,
+     "recvKbps": 0,
+     "physSendKbps": 0,
+     "sendKbps": 0.45
+    },
+    "memory": {
+     "GraphicsMeshParts": 20.7,
+     "Animation": 0.8,
+     "Script": 283.3,
+     "GraphicsTextureCharacter": 18,
+     "HttpCache": 0.3,
+     "Internal": 2048.2,
+     "Gui": 63.4,
+     "Instances": 135.6,
+     "Sounds": 21.5,
+     "BaseParts": 32,
+     "GraphicsSpatialHash": 0.9,
+     "GraphicsParticles": 16.6,
+     "GraphicsParts": 7.5,
+     "Signals": 28.3,
+     "LuaHeap": 1105.7,
+     "GraphicsTexture": 85.6
+    },
+    "frameMs": [
+     32.787,
+     32.868,
+     35.804,
+     41.626,
+     44.23
+    ],
+    "slots": {
+     "SharkController": [
+      0.0595,
+      0.0527,
+      0.0967,
+      0.157
+     ],
+     "Eating": [
+      0.2569,
+      0.2466,
+      0.3063,
+      0.495
+     ],
+     "UnderwaterFx": [
+      0.1061,
+      0.1,
+      0.1477,
+      0.201
+     ],
+     "RiderLooks": [
+      0.062,
+      0.0581,
+      0.0948,
+      0.134
+     ],
+     "SharkLooks": [
+      0.0977,
+      0.0863,
+      0.1489,
+      0.219
+     ],
+     "WaterLook": [
+      0.0074,
+      0.002,
+      0.0188,
+      0.045
+     ],
+     "Foam": [
+      0.0123,
+      0.0115,
+      0.0163,
+      0.055
+     ],
+     "FishLooks": [
+      0.667,
+      0.644,
+      0.8015,
+      0.996
+     ],
+     "SharkSounds": [
+      0.0221,
+      0.0186,
+      0.0349,
+      0.108
+     ],
+     "Explore": [
+      0.0191,
+      0.0183,
+      0.0247,
+      0.045
+     ],
+     "Dev": [
+      0.0412,
+      0.0024,
+      0.248,
+      0.47
+     ],
+     "HunterLooks": [
+      0.0009,
+      0.0009,
+      0.0013,
+      0.002
+     ],
+     "CarcassLooks": [
+      0.0029,
+      0.0026,
+      0.004,
+      0.048
+     ],
+     "SharkCamera": [
+      0.051,
+      0.0539,
+      0.0776,
+      0.114
+     ],
+     "EatEffects": [
+      0.0008,
+      0.0008,
+      0.0012,
+      0.002
+     ],
+     "Splashes": [
+      0.0138,
+      0.0167,
+      0.0194,
+      0.036
+     ],
+     "Droplets": [
+      0.0005,
+      0.0005,
+      0.0007,
+      0.001
+     ],
+     "WaterSurface": [
+      0.0928,
+      0.0986,
+      0.1289,
+      0.2
+     ],
+     "Whitecaps": [
+      0.0014,
+      0.0014,
+      0.0019,
+      0.008
+     ],
+     "Hud": [
+      0.1181,
+      0.084,
+      0.2221,
+      0.306
+     ],
+     "Water": [
+      0.0341,
+      0.0328,
+      0.0431,
+      0.056
+     ],
+     "Sfx": [
+      0.0098,
+      0.0089,
+      0.0145,
+      0.033
+     ],
+     "PeopleLooks": [
+      0.1061,
+      0.107,
+      0.1482,
+      0.263
+     ],
+     "Music": [
+      0.0192,
+      0.0176,
+      0.0283,
+      0.072
+     ],
+     "FishLive": [
+      0.3099,
+      0.2899,
+      0.4559,
+      1.876
+     ],
+     "WorldSounds": [
+      0.019,
+      0.0064,
+      0.0752,
+      0.167
+     ]
+    },
+    "counters": {
+     "recvBlinkPackets": 1.2,
+     "recvBlinkBytes": 43.3,
+     "fishMoved": 7046.2
+    },
+    "game": {
+     "fishDrawn": 231,
+     "sharks": 1,
+     "schools": 73,
+     "ridersShown": 1,
+     "people": 7,
+     "sharksSwimming": 1,
+     "carcasses": 0,
+     "hunters": 0,
+     "qualityFps": 60,
+     "qualityRate": 60,
+     "liveCreatures": 4,
+     "quality": 2
+    },
+    "scriptMs": [
+     2.1319,
+     2.0902,
+     2.5542,
+     2.9677,
+     3.754
+    ],
+    "heapKb": 13049,
+    "engineNet": {
+     "recvKbps": 0.516,
+     "physicsPackets": 0.044,
+     "physicsKbps": 0.001,
+     "dataPackets": 0.0,
+     "dataKbps": 0.0
+    }
+   },
+   "server": {
+    "players": 1,
+    "seconds": 8.59,
+    "memoryMb": 3145,
+    "frames": 262,
+    "instances": 67859,
+    "recvKbps": 0,
+    "allocKbps": 1.9,
+    "frameMs": [
+     32.793,
+     32.848,
+     35.845,
+     42.604,
+     44.239
+    ],
+    "slots": {
+     "WoundService": [
+      0.0018,
+      0.0018,
+      0.0026,
+      0.003
+     ],
+     "GrowthService": [
+      0.0014,
+      0.0008,
+      0.0045,
+      0.014
+     ],
+     "HunterService": [
+      0.0049,
+      0.0008,
+      0.016,
+      0.023
+     ],
+     "EatClaims": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "MovementGuard": [
+      0.0027,
+      0.001,
+      0.0083,
+      0.04
+     ],
+     "EatService": [
+      0.0162,
+      0.0042,
+      0.0927,
+      0.194
+     ]
+    },
+    "counters": {},
+    "sendKbps": 0.45,
+    "scriptMs": [
+     0.027,
+     0.0157,
+     0.1011,
+     0.1707,
+     0.211
+    ],
+    "heapKb": 3812
+   }
+  },
+  "bots": {
+   "client": {
+    "seconds": 8.56,
+    "allocKbps": 1723,
+    "device": {
+     "loopStepNs": 7.6,
+     "touch": false,
+     "viewport": [
+      1332,
+      638
+     ],
+     "studio": true,
+     "quality": "QualityLevel10"
+    },
+    "memoryMb": 3169,
+    "frames": 261,
+    "drawn": {
+     "ui2dDrawcalls": 1,
+     "instances": 76680,
+     "shadowDrawcalls": 66,
+     "moving": 514,
+     "primitives": 5734,
+     "ui2dTriangles": 66,
+     "drawcalls": 74,
+     "ui3dDrawcalls": 0,
+     "triangles": 291761
+    },
+    "net": {
+     "physRecvKbps": 0,
+     "recvKbps": 0,
+     "physSendKbps": 0,
+     "sendKbps": 0.42
+    },
+    "memory": {
+     "GraphicsMeshParts": 35.2,
+     "Animation": 0.8,
+     "Script": 283.3,
+     "GraphicsTextureCharacter": 18,
+     "HttpCache": 0.2,
+     "Internal": 2072.2,
+     "Gui": 63.5,
+     "Instances": 137.5,
+     "Sounds": 24.4,
+     "BaseParts": 33.7,
+     "GraphicsSpatialHash": 0.9,
+     "GraphicsParticles": 16.6,
+     "GraphicsParts": 7.9,
+     "Signals": 29,
+     "LuaHeap": 1103.1,
+     "GraphicsTexture": 94.4
+    },
+    "frameMs": [
+     32.776,
+     32.842,
+     36.152,
+     38.609,
+     42.837
+    ],
+    "slots": {
+     "SharkController": [
+      0.062,
+      0.0552,
+      0.0982,
+      0.141
+     ],
+     "Eating": [
+      0.2575,
+      0.2472,
+      0.3047,
+      0.521
+     ],
+     "UnderwaterFx": [
+      0.1074,
+      0.1049,
+      0.1299,
+      0.249
+     ],
+     "RiderLooks": [
+      0.565,
+      0.5303,
+      0.8246,
+      1.672
+     ],
+     "SharkLooks": [
+      1.0884,
+      1.0804,
+      1.3199,
+      1.803
+     ],
+     "WaterLook": [
+      0.0071,
+      0.002,
+      0.0184,
+      0.036
+     ],
+     "Foam": [
+      0.011,
+      0.011,
+      0.0196,
+      0.041
+     ],
+     "FishLooks": [
+      0.6729,
+      0.6532,
+      0.8219,
+      1.037
+     ],
+     "SharkSounds": [
+      0.022,
+      0.0191,
+      0.0286,
+      0.11
+     ],
+     "Explore": [
+      0.0213,
+      0.0203,
+      0.0272,
+      0.052
+     ],
+     "Dev": [
+      0.054,
+      0.0024,
+      0.3331,
+      0.594
+     ],
+     "HunterLooks": [
+      0.0009,
+      0.0009,
+      0.0014,
+      0.002
+     ],
+     "CarcassLooks": [
+      0.0028,
+      0.0026,
+      0.0043,
+      0.009
+     ],
+     "SharkCamera": [
+      0.0503,
+      0.0542,
+      0.0731,
+      0.154
+     ],
+     "EatEffects": [
+      0.0008,
+      0.0008,
+      0.0012,
+      0.002
+     ],
+     "Splashes": [
+      0.0146,
+      0.0174,
+      0.0213,
+      0.058
+     ],
+     "Droplets": [
+      0.0005,
+      0.0005,
+      0.0007,
+      0.001
+     ],
+     "WaterSurface": [
+      0.0999,
+      0.1043,
+      0.1385,
+      0.227
+     ],
+     "Whitecaps": [
+      0.0014,
+      0.0014,
+      0.002,
+      0.003
+     ],
+     "Hud": [
+      0.17,
+      0.1186,
+      0.3526,
+      0.442
+     ],
+     "Water": [
+      0.0351,
+      0.0331,
+      0.0449,
+      0.074
+     ],
+     "Sfx": [
+      0.0097,
+      0.009,
+      0.012,
+      0.039
+     ],
+     "PeopleLooks": [
+      0.1071,
+      0.1131,
+      0.1549,
+      0.24
+     ],
+     "Music": [
+      0.0195,
+      0.0177,
+      0.027,
+      0.128
+     ],
+     "FishLive": [
+      0.3061,
+      0.2996,
+      0.4162,
+      0.83
+     ],
+     "WorldSounds": [
+      0.0188,
+      0.0064,
+      0.0736,
+      0.164
+     ]
+    },
+    "counters": {
+     "recvBlinkPackets": 0.8,
+     "recvBlinkBytes": 25.4,
+     "fishMoved": 7047.3
+    },
+    "game": {
+     "fishDrawn": 231,
+     "sharks": 20,
+     "schools": 73,
+     "ridersShown": 15,
+     "people": 7,
+     "sharksSwimming": 14,
+     "carcasses": 0,
+     "hunters": 0,
+     "qualityFps": 60,
+     "qualityRate": 60,
+     "liveCreatures": 4,
+     "quality": 2
+    },
+    "scriptMs": [
+     3.7062,
+     3.6605,
+     4.2751,
+     4.9188,
+     5.203
+    ],
+    "heapKb": 16924,
+    "engineNet": {
+     "recvKbps": 9.797,
+     "physicsPackets": 10.908,
+     "physicsKbps": 9.88,
+     "dataPackets": 0.0,
+     "dataKbps": 0.0
+    }
+   },
+   "server": {
+    "players": 1,
+    "seconds": 8.56,
+    "memoryMb": 3169,
+    "frames": 261,
+    "instances": 69056,
+    "recvKbps": 0,
+    "allocKbps": 1.6,
+    "frameMs": [
+     32.8,
+     32.872,
+     36.088,
+     39.356,
+     43.833
+    ],
+    "slots": {
+     "WoundService": [
+      0.0021,
+      0.0019,
+      0.0031,
+      0.006
+     ],
+     "GrowthService": [
+      0.0014,
+      0.0008,
+      0.0045,
+      0.025
+     ],
+     "HunterService": [
+      0.0045,
+      0.0009,
+      0.0141,
+      0.052
+     ],
+     "EatClaims": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "MovementGuard": [
+      0.0026,
+      0.0012,
+      0.0079,
+      0.053
+     ],
+     "EatService": [
+      0.016,
+      0.0041,
+      0.0927,
+      0.198
+     ]
+    },
+    "counters": {},
+    "sendKbps": 0.65,
+    "scriptMs": [
+     0.0266,
+     0.0151,
+     0.1033,
+     0.1666,
+     0.218
+    ],
+    "heapKb": 3909
+   }
+  },
+  "swim": {
+   "client": {
+    "seconds": 8.59,
+    "allocKbps": 1235.3,
+    "device": {
+     "loopStepNs": 7.9,
+     "touch": false,
+     "viewport": [
+      1332,
+      638
+     ],
+     "studio": true,
+     "quality": "QualityLevel10"
+    },
+    "memoryMb": 3172,
+    "frames": 262,
+    "drawn": {
+     "ui2dDrawcalls": 1,
+     "instances": 75099,
+     "shadowDrawcalls": 2,
+     "moving": 414,
+     "primitives": 5598,
+     "ui2dTriangles": 66,
+     "drawcalls": 47,
+     "ui3dDrawcalls": 0,
+     "triangles": 85835
+    },
+    "net": {
+     "physRecvKbps": 0,
+     "recvKbps": 0,
+     "physSendKbps": 0,
+     "sendKbps": 0.42
+    },
+    "memory": {
+     "GraphicsMeshParts": 35.2,
+     "Animation": 0.8,
+     "Script": 283.3,
+     "GraphicsTextureCharacter": 18,
+     "HttpCache": 0.2,
+     "Internal": 2068.8,
+     "Gui": 59.4,
+     "Instances": 137.4,
+     "Sounds": 25.4,
+     "BaseParts": 33.7,
+     "GraphicsSpatialHash": 0.9,
+     "GraphicsParticles": 16.6,
+     "GraphicsParts": 7.6,
+     "Signals": 28.9,
+     "LuaHeap": 1103.9,
+     "GraphicsTexture": 94.4
+    },
+    "frameMs": [
+     32.802,
+     32.886,
+     37.234,
+     43.059,
+     45.544
+    ],
+    "slots": {
+     "SharkController": [
+      0.092,
+      0.086,
+      0.1377,
+      0.193
+     ],
+     "Eating": [
+      0.109,
+      0.1041,
+      0.1419,
+      0.207
+     ],
+     "UnderwaterFx": [
+      0.115,
+      0.1099,
+      0.1538,
+      0.285
+     ],
+     "RiderLooks": [
+      0.4388,
+      0.4689,
+      0.7167,
+      2.715
+     ],
+     "SharkLooks": [
+      0.9153,
+      1.0838,
+      1.3673,
+      2.669
+     ],
+     "WaterLook": [
+      0.0166,
+      0.0021,
+      0.0768,
+      0.145
+     ],
+     "Foam": [
+      0.0273,
+      0.0228,
+      0.0517,
+      0.188
+     ],
+     "FishLooks": [
+      0.2833,
+      0.3392,
+      0.4523,
+      0.875
+     ],
+     "SharkSounds": [
+      0.0317,
+      0.02,
+      0.1068,
+      0.158
+     ],
+     "Explore": [
+      0.0221,
+      0.0206,
+      0.0295,
+      0.07
+     ],
+     "Dev": [
+      0.0611,
+      0.0026,
+      0.3839,
+      0.79
+     ],
+     "HunterLooks": [
+      0.0008,
+      0.0007,
+      0.0012,
+      0.003
+     ],
+     "CarcassLooks": [
+      0.0025,
+      0.0024,
+      0.0036,
+      0.006
+     ],
+     "SharkCamera": [
+      0.0502,
+      0.0511,
+      0.0732,
+      0.175
+     ],
+     "EatEffects": [
+      0.0007,
+      0.0007,
+      0.0011,
+      0.001
+     ],
+     "Splashes": [
+      0.0158,
+      0.0166,
+      0.0272,
+      0.088
+     ],
+     "Droplets": [
+      0.0005,
+      0.0005,
+      0.0008,
+      0.001
+     ],
+     "WaterSurface": [
+      0.1025,
+      0.0942,
+      0.1599,
+      0.481
+     ],
+     "Whitecaps": [
+      0.0015,
+      0.0014,
+      0.0021,
+      0.003
+     ],
+     "Hud": [
+      0.2214,
+      0.1487,
+      0.4414,
+      0.822
+     ],
+     "Water": [
+      0.0357,
+      0.0335,
+      0.0492,
+      0.134
+     ],
+     "Sfx": [
+      0.0217,
+      0.0206,
+      0.0322,
+      0.06
+     ],
+     "PeopleLooks": [
+      0.0499,
+      0.0259,
+      0.0414,
+      1.129
+     ],
+     "Music": [
+      0.0203,
+      0.0181,
+      0.03,
+      0.104
+     ],
+     "FishLive": [
+      0.2299,
+      0.2781,
+      0.39,
+      0.791
+     ],
+     "WorldSounds": [
+      0.0192,
+      0.0067,
+      0.0741,
+      0.169
+     ]
+    },
+    "counters": {
+     "fishMoved": 1738.5
+    },
+    "game": {
+     "fishDrawn": 240,
+     "sharks": 20,
+     "schools": 73,
+     "ridersShown": 14,
+     "people": 0,
+     "sharksSwimming": 13,
+     "carcasses": 0,
+     "hunters": 0,
+     "qualityFps": 60,
+     "qualityRate": 60,
+     "liveCreatures": 4,
+     "quality": 2
+    },
+    "scriptMs": [
+     2.8848,
+     3.1326,
+     4.0832,
+     4.8927,
+     7.732
+    ],
+    "heapKb": 17473,
+    "engineNet": {
+     "recvKbps": 9.676,
+     "physicsPackets": 10.938,
+     "physicsKbps": 9.907,
+     "dataPackets": 0.0,
+     "dataKbps": 0.0
+    }
+   },
+   "server": {
+    "players": 1,
+    "seconds": 8.56,
+    "memoryMb": 3172,
+    "frames": 261,
+    "instances": 69056,
+    "recvKbps": 0,
+    "allocKbps": 1.2,
+    "frameMs": [
+     32.793,
+     32.886,
+     37.232,
+     43.105,
+     44.535
+    ],
+    "slots": {
+     "WoundService": [
+      0.002,
+      0.0019,
+      0.003,
+      0.006
+     ],
+     "GrowthService": [
+      0.0015,
+      0.0008,
+      0.0046,
+      0.034
+     ],
+     "HunterService": [
+      0.0044,
+      0.0009,
+      0.0144,
+      0.047
+     ],
+     "EatClaims": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "MovementGuard": [
+      0.0024,
+      0.0012,
+      0.0074,
+      0.011
+     ],
+     "EatService": [
+      0.0073,
+      0.004,
+      0.0234,
+      0.134
+     ]
+    },
+    "counters": {},
+    "sendKbps": 0.67,
+    "scriptMs": [
+     0.0176,
+     0.0142,
+     0.0386,
+     0.0619,
+     0.148
+    ],
+    "heapKb": 3940
+   }
+  },
+  "hunted": {
+   "client": {
+    "seconds": 8.58,
+    "allocKbps": 805.7,
+    "device": {
+     "loopStepNs": 7.5,
+     "touch": false,
+     "viewport": [
+      1332,
+      638
+     ],
+     "studio": true,
+     "quality": "QualityLevel10"
+    },
+    "memoryMb": 3189,
+    "frames": 262,
+    "drawn": {
+     "ui2dDrawcalls": 1,
+     "instances": 76719,
+     "shadowDrawcalls": 14,
+     "moving": 263,
+     "primitives": 5737,
+     "ui2dTriangles": 66,
+     "drawcalls": 71,
+     "ui3dDrawcalls": 0,
+     "triangles": 127244
+    },
+    "net": {
+     "physRecvKbps": 0,
+     "recvKbps": 0,
+     "physSendKbps": 0,
+     "sendKbps": 0.47
+    },
+    "memory": {
+     "GraphicsMeshParts": 37.6,
+     "Animation": 0.8,
+     "Script": 283.3,
+     "GraphicsTextureCharacter": 18,
+     "HttpCache": 0.2,
+     "Internal": 2068.8,
+     "Gui": 59,
+     "Instances": 137.4,
+     "Sounds": 29.9,
+     "BaseParts": 33.8,
+     "GraphicsSpatialHash": 0.9,
+     "GraphicsParticles": 16.6,
+     "GraphicsParts": 7.8,
+     "Signals": 28.9,
+     "LuaHeap": 1095.8,
+     "GraphicsTexture": 95.1
+    },
+    "frameMs": [
+     32.786,
+     32.786,
+     38.231,
+     43.773,
+     44.577
+    ],
+    "slots": {
+     "SharkController": [
+      0.1059,
+      0.0904,
+      0.2112,
+      0.303
+     ],
+     "Eating": [
+      0.1346,
+      0.1383,
+      0.1829,
+      0.276
+     ],
+     "UnderwaterFx": [
+      0.1177,
+      0.1127,
+      0.1598,
+      0.284
+     ],
+     "RiderLooks": [
+      0.3921,
+      0.2471,
+      2.332,
+      3.076
+     ],
+     "SharkLooks": [
+      0.4187,
+      0.4527,
+      0.7584,
+      1.324
+     ],
+     "WaterLook": [
+      0.0198,
+      0.002,
+      0.0884,
+      0.183
+     ],
+     "Foam": [
+      0.0323,
+      0.0318,
+      0.0713,
+      0.152
+     ],
+     "FishLooks": [
+      0.1183,
+      0.125,
+      0.2302,
+      0.364
+     ],
+     "SharkSounds": [
+      0.0224,
+      0.0192,
+      0.0349,
+      0.132
+     ],
+     "Explore": [
+      0.0217,
+      0.0206,
+      0.0269,
+      0.061
+     ],
+     "Dev": [
+      0.0608,
+      0.0026,
+      0.3806,
+      0.807
+     ],
+     "HunterLooks": [
+      0.0418,
+      0.0414,
+      0.0619,
+      0.097
+     ],
+     "CarcassLooks": [
+      0.0025,
+      0.0024,
+      0.0036,
+      0.006
+     ],
+     "SharkCamera": [
+      0.0503,
+      0.0504,
+      0.0747,
+      0.244
+     ],
+     "EatEffects": [
+      0.0432,
+      0.0007,
+      0.2509,
+      0.398
+     ],
+     "Splashes": [
+      0.0205,
+      0.017,
+      0.04,
+      0.109
+     ],
+     "Droplets": [
+      0.0005,
+      0.0005,
+      0.0007,
+      0.001
+     ],
+     "WaterSurface": [
+      0.1013,
+      0.094,
+      0.2183,
+      0.421
+     ],
+     "Whitecaps": [
+      0.0015,
+      0.0014,
+      0.002,
+      0.004
+     ],
+     "Hud": [
+      0.2134,
+      0.1693,
+      0.4393,
+      1.262
+     ],
+     "Water": [
+      0.035,
+      0.0327,
+      0.0463,
+      0.14
+     ],
+     "Sfx": [
+      0.025,
+      0.0237,
+      0.0366,
+      0.082
+     ],
+     "PeopleLooks": [
+      0.0587,
+      0.0298,
+      0.0907,
+      2.617
+     ],
+     "Music": [
+      0.0356,
+      0.0353,
+      0.0581,
+      0.129
+     ],
+     "FishLive": [
+      0.1295,
+      0.0921,
+      0.4154,
+      0.726
+     ],
+     "WorldSounds": [
+      0.0232,
+      0.0101,
+      0.0808,
+      0.224
+     ]
+    },
+    "counters": {
+     "recvHunterPackets": 11.4,
+     "recvBlinkBytes": 15.8,
+     "recvBlinkPackets": 0.2,
+     "fishMoved": 651.9,
+     "recvHunterBytes": 456.8
+    },
+    "game": {
+     "fishDrawn": 240,
+     "sharks": 20,
+     "schools": 73,
+     "ridersShown": 15,
+     "people": 7,
+     "sharksSwimming": 5,
+     "carcasses": 0,
+     "hunters": 3,
+     "qualityFps": 60,
+     "qualityRate": 60,
+     "liveCreatures": 4,
+     "quality": 2
+    },
+    "scriptMs": [
+     2.2264,
+     2.0516,
+     4.145,
+     5.9667,
+     6.905
+    ],
+    "heapKb": 15570,
+    "engineNet": {
+     "recvKbps": 11.204,
+     "physicsPackets": 11.412,
+     "physicsKbps": 10.339,
+     "dataPackets": 0.0,
+     "dataKbps": 0.0
+    }
+   },
+   "server": {
+    "players": 1,
+    "seconds": 8.6,
+    "memoryMb": 3189,
+    "frames": 262,
+    "instances": 69056,
+    "recvKbps": 0,
+    "allocKbps": 11.4,
+    "frameMs": [
+     32.808,
+     32.786,
+     38.828,
+     42.778,
+     44.577
+    ],
+    "slots": {
+     "WoundService": [
+      0.0022,
+      0.0019,
+      0.0032,
+      0.021
+     ],
+     "GrowthService": [
+      0.0026,
+      0.0008,
+      0.0175,
+      0.041
+     ],
+     "HunterService": [
+      0.0324,
+      0.0011,
+      0.1044,
+      0.321
+     ],
+     "EatClaims": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "MovementGuard": [
+      0.0023,
+      0.001,
+      0.0071,
+      0.028
+     ],
+     "EatService": [
+      0.0131,
+      0.0039,
+      0.077,
+      0.169
+     ]
+    },
+    "counters": {},
+    "sendKbps": 1.32,
+    "scriptMs": [
+     0.0527,
+     0.0154,
+     0.1583,
+     0.2653,
+     0.328
+    ],
+    "heapKb": 4223
+   }
+  }
+ },
+ "errors": []
+}

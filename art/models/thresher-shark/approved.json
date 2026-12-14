@@ -1,13 +1,13 @@
 {
   "model": "thresher-shark",
   "approved": "2026-11-01",
-  "note": "v9: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "note": "v11: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "5619ce86b5db80b8",
-    "weights": "83a376c2c497afea",
+    "weights": "30a4dc455fc95d5d",
     "uvs": "ee17376b8db1f460",
     "rig": "5b17186ee00422fa",
-    "texture": "de6436bcca535b52"
+    "texture": "e07c01686d4a2f8b"
   },
   "triangles": 4110,
   "bones": 33

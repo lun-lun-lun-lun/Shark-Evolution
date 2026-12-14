@@ -47,7 +47,7 @@ States and emotes (style.md, "States" and "Faces") are poses of the Jaw, Brow, E
 - **Big bites** (`chomp(deg, upper)`): open the mouth `deg` degrees in all, a third more than `gape` and at most 100° unless given, `upper` of it (0.35) on UpperJaw swinging up (rx < 0) and the rest on Jaw dropping (rx > 0). The jaws pivot inside the head, so the snout and head arch up, the throat drops and the corners part. Pitching Root up 10° as well reads as a lunge.
 - **What bones can't do:** Roblox bones move by CFrame (rotation and position) and can't scale, so pupils can't shrink. Swap the eye mesh instead if a frenzy state needs it.
 
-The recipe's `look()`, `lids()`, `brows()`, `smile()`, `wide()`, `bite()` and `chomp()` helpers build these poses, and expressions.png shows the set: neutral, gaze, blink, happy, angry, sleepy, surprised, wink, smile, frown and smirk.
+In the game, `src/client/Look/SharkFace.luau` makes these poses live (the wiki's animation page, Faces), from `src/shared/Swim/SharkFaces.luau`, which `prototypes/shark-swim/tools/make_faces.py` generates from the viewer export's bones and each recipe's `SHARK`. Keep a recipe loadable in plain Python, with its shark in `SHARK`, and rerun the tool after changing a face. The recipe's `look()`, `lids()`, `brows()`, `smile()`, `wide()`, `bite()` and `chomp()` helpers build these poses, and expressions.png shows the set: neutral, gaze, blink, happy, angry, sleepy, surprised, wink, smile, frown and smirk.
 
 The layout follows [animation](../../../../wiki/systems/animation.md). It plans one skinned MeshPart "with a few bones: spine, tail, jaw and fins", animated by an Animator through one Animation Graph. The spine bones radiate from the centre, so the head can steer while the tail sweeps. A bite is a single Jaw rotation, and a big bite adds UpperJaw. The fins get their own bones because the user wants them posable.
 
@@ -64,6 +64,7 @@ The jaws don't hinge at the mouth's corner (user, 2026-10-31: "the body doesnt b
 ## Weights
 
 - **Body vertices:** by their position along Y. Each joint region gets one bone, blended over ±0.2 studs at each joint (`studkit.weights.chain`).
+- **Player sharks bend smoothly** (`Shark(spine_blend="smooth")`, 2026-11-01): each spine joint behind the neck blends over 45% of the shorter bone beside it (`SMOOTH_BLEND`), so the swimming body curves instead of bending at elbows. The neck keeps ±0.22 (`SPINE_BLEND`), so the face, jaws and mouth keep their weights. The user, with a clip of a dragged sea creature: "Make sure the sharks move like this ingame and are able to move like this with the turning twisting and bending and bending fins".
 - **Rigid pieces** (jaw, teeth, eyes, brows): 100% on one bone, so they don't smear when the body bends.
   - **Teeth are rigid on one jaw** (`Shark.tooth_mix`, `teeth(rigid=True)`; a deep mouth's teeth, its spare rows' too, 2026-11-01): each tooth takes one set of weights, its root's: the jaws' share without the cheek's split behind the corner, so an upper tooth rides UpperJaw and a lower one Jaw, plus the corner bones near a corner. Weighted corner by corner, a tooth at a mouth corner whose tip and root fell on different jaws stretched up to 8 times long in a big bite (the mako's).
 - **Fins:** by span. The root blends with the body bone and the tip with the second fin bone.
@@ -97,18 +98,41 @@ These follow Roblox's [export requirements](https://create.roblox.com/docs/art/m
 
 NPCs also export `<name>_rigid.fbx` through `EXPORTS` (toolkit.md): the same faces and colour map with no armature, for the anchored pool. Skinned meshes appear not to instance, so only the 20–30 nearest NPCs use the skinned file ([D9](../../../../wiki/decisions.md#d9-fish-and-shark-rendering)).
 
-## Importing into Studio (not verified yet)
+## The parts mesh (2026-11-05)
 
-No model from this toolkit has been imported yet. On the first import, check each of these and write down the answer here:
+`<name>_parts.fbx` is a second export, one skinned mesh under one armature, in one material with one colour map. Its bones:
 
-- Which importer scale setting makes the model the length that `report.json` gives.
-- Which way the model faces. Roblox's forward is −Z. If the model faces backward, change the FBX forward axis in `studkit/blender_io.py`.
-- That the importer creates the bones, and that rotating Jaw and the Spine bones deforms the mesh.
-- That the colour map arrives. If it doesn't, set it as the MeshPart's TextureID or a SurfaceAppearance ColorMap.
-- That a `_rigid.fbx` imports as a plain MeshPart, and that copies of it share one draw call (Shift+F2).
-- For a tinted NPC: that a SurfaceAppearance with `AlphaMode` TintMask and different `Color` values tints only the masked areas (creatures.md, "Colour variants are tints").
+- `Root`, at the origin.
+- `R01`…: a chain of ring bones along the body from the head, each holding the skeleton inside its stretch. It's what a carcass bends on.
+- `S01`…: one per chunk, hanging from the ring it mostly sits in, its skin weighted 100% to it. It's what comes off.
+- `Skull`: the head's bones and a copy of the teeth, which wait out of sight until a head chunk goes, or they'd show through an open mouth.
+- `L01`…: what hangs from nothing but the flesh round it (`Sk.free` in `studkit/insides.py`): a fin's rays and spine, a limb's rod, a whale's pelvis, a gill cover, a wing's spar and ribs, an engine. At most `MAX_FREE` 12 on a model, each hanging from a ring. They wait out of sight until the chunk that holds them goes, then fall on their own (2026-11-06, the user: "if the bone isnt connected to anything, it should fall off when that part gets bitten off").
+
+Roblox's bones can move and turn but not scale, so a chunk that's gone has its bone moved 100,000 studs away: never scaled, never a `Transparency` change. The colour map is the model's map (S × S) with a band S/2 tall above it, so S × 1.5 S; its UVs change only in the V they're stored at. The importer may centre the mesh differently: `CarcassLooks` measures where it landed from the bones.
+
+**Don't import them without the developer's yes.** On 2026-11-06 importing these got the developer's Roblox account banned for Sexual Content, over a round flesh disc in the colour map, since replaced ([Uploading to Roblox](../../../../AGENTS.md#uploading-to-roblox), [Flesh](../../../../wiki/systems/sections-and-skeletons.md#flesh-proposed)). That import ended with none in the place. Their redrawn versions went up later that day at the developer's word and work in the game (68 of them, in Place1). For a new or changed one, with that yes: `python tools/gather_imports.py parts` copies them to `art/import/parts/` (leaving out what's always swallowed whole; `parts <name>` gathers one); File > Import, and on the next Play the server's `DevImports` moves them to `ReplicatedStorage.PartMeshes`. Until a species is there, it's drawn whole from its rigid mesh, and every rule still runs.
+
+## Importing into Studio
+
+Importing uploads every mesh and colour map to Roblox under the developer's account, where each is judged on its own. Read [Uploading to Roblox](../../../../AGENTS.md#uploading-to-roblox) first: look at each colour map flat and small, and ask.
+
+To import the whole roster at once, run `python tools/gather_imports.py`: it copies each player shark's `.fbx` and each calm-school fish's `_rigid.fbx` (renamed to `<name>.fbx`) into `art/import/`. In Studio, File > Import 3D, open that folder, select every file and Open: they go into the importer's import queue, and one Import brings them all in. The game moves them out of Workspace by name as it starts (`src/server/Dev/DevImports.luau`).
+
+All 45 models (35 sharks, 10 rigid fish) were imported this way into the map prototype's place on 2026-11-01, with the importer's default settings. What it does with this toolkit's exports:
+
+- **Size:** as built. The default settings keep the export's studs, so each model comes in at the length `report.json` gives (the great white 36.15 studs, the tuna 3.08). The game still measures each shark against its rig before sizing it (`SharkRig.scaleOf`), in case a setting changes.
+- **Facing:** Roblox's forward. The importer turns each export so its snout, at the FBX's +Z, points to −Z, with up still +Y. Nothing in `studkit/blender_io.py` needs changing. Rigid fish are turned the same way: the game reads the turn off an imported shark's bones (`SharkRig.exportAxes`), and `FishConfig.MESH_FRONT` is −Z.
+- **Bones:** every bone of every rig arrives under the MeshPart, and each shark's bones fit its rig with no miss (0.0000). Driving them bends the mesh in the game. Each skinned import also gets an `AnimationController` and an `InitialPoses` folder of CFrameValues, which do no harm.
+- **Colour map:** arrives as the MeshPart's `TextureID`, with no SurfaceAppearance.
+- **Rigid fish:** each imports as one plain MeshPart named `<Species>_rigid` inside a Model named for the file.
+- **Warnings:** the queue marked the dwarf lanternshark and the sixgill shark with a warning icon, without saying why; both imported and fit like the rest.
+- **Still to check:** that copies of a rigid mesh share one draw call (Shift+F2), and that a SurfaceAppearance with `AlphaMode` TintMask and different `Color` values tints only the masked areas (creatures.md, "Colour variants are tints").
+- **For agents driving Studio:** the file dialog's File name box holds at most 260 characters, so quoted names go in about 13 at a time; the queue's add-file button adds more. Once the Import Queue panel is undocked, plain clicks pass through it to the window behind; a drag that starts and ends on a button presses it.
 
 ## Animation
 
 - Pose the `.blend` in Pose Mode to try things out.
 - Real animations will come from the Animation Graph described on the animation page, which has an open question about bone count. Keep the bone names above stable, because animations target bones by name.
+- The swimming body (the wiki's animation page, "Swimming body"; `prototypes/shark-viewer/swim.js`) poses `Root`, `Head`, `Chest`, `Spine1`–`Spine4`, `Tail`, `Jaw` and the fin bones every frame. It finds them by name and reads the spine as one chain: `Head` runs neck → snout, `Chest` centre → neck, and `Spine1`–`Spine4` and `Tail` from the centre back. Keep that layout, and keep each fin's bones a chain from the body out (`PectoralL` → `PectoralL2`, `TailUpper` → `TailWhip`).
+- To see a shark swim, export it to the viewer (`python prototypes/shark-viewer/tools/export.py <name>`) and open the viewer (its README). In Roblox, import its `.fbx` into the swim test place (`prototypes/shark-swim/`), or into the game's place under `ReplicatedStorage.SharkMeshes`, named for its species (`lemon-shark`): the game then draws every shark of that species with the mesh instead of its stand-in of parts.
+- After changing a shark's bones, rerun the viewer's export and then `python prototypes/shark-swim/tools/make_rigs.py`. It writes `src/shared/Swim/SharkRigs.luau`, which the game and the test place read each shark's bone tails from, since Roblox keeps only the heads; the game's stand-ins are built from it too.

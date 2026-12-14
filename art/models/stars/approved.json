@@ -1,13 +1,13 @@
 {
   "model": "stars",
-  "approved": "2026-10-31",
-  "note": "v2: retopo, 6912 -> 3984 triangles: fewer plates per star (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v3: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "e9babbe140e1ab70",
     "weights": "130cc09f752d46ed",
     "uvs": "890f914f85372e78",
     "rig": "d54c20d295554e8f",
-    "texture": "5039df317fe698b0"
+    "texture": "9835bc388d9a85b6"
   },
   "triangles": 3984,
   "bones": 4

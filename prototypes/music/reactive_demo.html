@@ -1,0 +1,564 @@
+<title>Shark Music Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Titillium+Web:wght@400;600;700&display=swap">
+<style>
+/* One dark underwater look, the game's own HUD colours and faces. One phone-width column of big controls. */
+:root {
+  --bg: #04101b;
+  --bg-2: #0a1c2c;
+  --ink: #eaf8ff;
+  --ink-dim: rgba(234, 248, 255, .68);
+  --line: rgba(170, 235, 255, .18);
+  --aqua: #5fe6f0;
+  --coral: #ff8a7a;
+  --danger: #ff4d5e;
+  --warn: #ffb547;
+  --gold: #ffd45c;
+  --glass: rgba(14, 40, 62, .6);
+  --on-accent: #04101b;
+  --f-word: "Titillium Web", "Segoe UI", system-ui, sans-serif;
+  --f-num: "Roboto Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+body {
+  background: linear-gradient(180deg, var(--bg-2), var(--bg) 340px);
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-word);
+  font-size: 16px;
+  line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 28px;
+}
+main { display: grid; gap: 18px; max-width: 460px; margin-inline: auto; }
+h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+p { margin: 0; }
+.lead { color: var(--ink-dim); margin-top: 4px; }
+.label { font-family: var(--f-num); font-size: 12px; letter-spacing: .08em; color: var(--ink-dim); }
+section { display: grid; gap: 8px; min-width: 0; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 56px;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform .08s ease;
+}
+button:active:not(:disabled) { transform: scale(.97); }
+button:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+
+.songs { display: grid; gap: 6px; }
+.song { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; text-align: left; padding: 10px 12px; min-height: 64px; }
+.song strong { font-size: 17px; }
+.song .where { grid-column: 1; color: var(--ink-dim); font-weight: 400; font-size: 14px; line-height: 1.3; }
+.song .feel { grid-column: 2; grid-row: 1 / span 2; font-family: var(--f-num); font-size: 12px; font-weight: 400; color: var(--ink-dim); text-align: right; white-space: pre; }
+.song[aria-checked="true"] { border-color: var(--aqua); background: rgba(95, 230, 240, .12); }
+.song[aria-checked="true"] strong { color: var(--aqua); }
+#mood { color: var(--ink-dim); font-size: 14px; min-height: 20px; }
+
+#start { background: var(--aqua); color: var(--on-accent); border-color: transparent; font-size: 18px; font-weight: 700; }
+#start.on { background: var(--glass); color: var(--ink); border-color: var(--line); }
+
+.states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.states button { min-height: 72px; line-height: 1.2; }
+.states button[aria-pressed="true"][data-state="swim"] { background: var(--aqua); color: var(--on-accent); border-color: transparent; }
+.states button[aria-pressed="true"][data-state="close"] { background: var(--warn); color: var(--on-accent); border-color: transparent; }
+.states button[aria-pressed="true"][data-state="charge"] { background: var(--danger); color: var(--on-accent); border-color: transparent; }
+
+.once { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.once button { min-height: 64px; line-height: 1.2; }
+#tier { border-color: var(--gold); }
+#die { border-color: var(--danger); }
+#leave { border-color: var(--aqua); }
+#sting-note { min-height: 20px; color: var(--ink-dim); font-family: var(--f-num); font-size: 13px; }
+
+.meters { display: grid; gap: 7px; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.meter { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 10px; font-family: var(--f-num); font-size: 13px; }
+.track { height: 10px; background: rgba(170, 235, 255, .1); border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; }
+#m-calm { background: var(--aqua); }
+#m-tense { background: var(--warn); }
+#m-full { background: var(--danger); }
+.now { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--f-num); font-size: 13px; color: var(--ink-dim); font-variant-numeric: tabular-nums; padding-top: 3px; }
+
+#run { min-height: 52px; }
+#run[aria-pressed="true"] { border-color: var(--aqua); }
+#run-step { min-height: 24px; color: var(--aqua); font-weight: 600; }
+.notes { color: var(--ink-dim); font-size: 14px; display: grid; gap: 6px; }
+#error { color: var(--coral); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } button:active:not(:disabled) { transform: none; } }
+</style>
+
+<main>
+  <header>
+    <h1>Shark Music Demo</h1>
+    <p class="lead">Seven songs, one for each part of the bay, each at three intensities. Pick one, tell it what your shark is doing, and the music follows on the beat.</p>
+  </header>
+
+  <section aria-label="Songs">
+    <span class="label">SONG</span>
+    <div class="songs" id="songs" role="radiogroup" aria-label="Song"></div>
+    <p id="mood"></p>
+  </section>
+
+  <button id="start" type="button" disabled>Loading music…</button>
+  <p id="error" hidden></p>
+
+  <section aria-label="What's happening">
+    <span class="label">WHAT'S HAPPENING</span>
+    <div class="states">
+      <button type="button" data-state="swim" aria-pressed="true" disabled>Swimming</button>
+      <button type="button" data-state="close" aria-pressed="false" disabled>Hunter close</button>
+      <button type="button" data-state="charge" aria-pressed="false" disabled>Hunter charging</button>
+    </div>
+  </section>
+
+  <section aria-label="Moments">
+    <div class="once">
+      <button id="tier" type="button" disabled>Grow a tier</button>
+      <button id="die" type="button" disabled>Die</button>
+      <button id="leave" type="button" disabled>Leave the sea</button>
+    </div>
+    <p id="sting-note" aria-live="polite"></p>
+  </section>
+
+  <section aria-label="What's playing">
+    <span class="label">WHAT'S PLAYING</span>
+    <div class="meters">
+      <div class="meter"><span>calm</span><div class="track"><div class="fill" id="m-calm"></div></div></div>
+      <div class="meter"><span>tense</span><div class="track"><div class="fill" id="m-tense"></div></div></div>
+      <div class="meter"><span>full</span><div class="track"><div class="fill" id="m-full"></div></div></div>
+      <div class="now"><span id="now-bar">bar 1</span><span id="now-chord">–</span></div>
+    </div>
+  </section>
+
+  <section aria-label="Sample run">
+    <button id="run" type="button" aria-pressed="false" disabled>Play a sample run (1 min)</button>
+    <p id="run-step" aria-live="polite"></p>
+  </section>
+
+  <div class="notes">
+    <p>Listen on your phone's speaker first, since most players will. No sound on an iPhone? Turn off silent mode.</p>
+    <p>Eating plays no music, so a feeding frenzy can't turn into a jumble of notes.</p>
+    <p>Nothing here is on Roblox. The tunes are original, and the samples are CC0, from Versilian Studios' VCSL and VSCO 2 Community Edition.</p>
+  </div>
+</main>
+
+<script>
+(() => {
+  const LAYERS = ["calm", "tense", "full"];
+  const RANK = { swim: 0, close: 1, charge: 2 };
+  // A tier chime is quiet on purpose; over louder music it gets a little help.
+  const TIER_GAIN = { swim: 1.0, close: 1.3, charge: 1.8 };
+  // How quickly a layer moves, as time constants: a rise fades in, at 90% of its new level in
+  // about 1.2 s; a fall takes longer, about 2.8 s, so the music settles.
+  const RISE_S = 0.5;
+  const FALL_S = 1.2;
+  const DIE_MS = 7000;
+  const LEAVE_MS = 8000;
+  // A sample run: seconds from the start, then what happens.
+  const RUN = [
+    [0, "state", "swim", "Swimming, nothing around"],
+    [6, "tier", null, "You grow a tier"],
+    [12, "state", "close", "A hunter closes in"],
+    [20, "state", "charge", "It charges"],
+    [27, "tier", null, "You grow a tier in the fight"],
+    [31, "state", "swim", "Got away"],
+    [39, "state", "close", "Another hunter"],
+    [46, "leave", null, "You make it out of the sea"],
+    [56, "end", null, "Back in the water"],
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const stateButtons = [...document.querySelectorAll("[data-state]")];
+  const controls = [...stateButtons, $("tier"), $("die"), $("leave"), $("run")];
+
+  let songs = [];
+  let song = null;
+  let plan = null;
+  let ctx = null;
+  let startTime = 0;
+  let state = "swim";
+  let playing = false;
+  let loading = false;
+  let backTimer = 0;
+  let runTimers = [];
+  let sources = [];
+  let buffers = {};
+  const gains = {};
+  const meters = {};
+  const meterData = new Float32Array(1024);
+  let out = null;
+
+  function showError(message) {
+    $("error").textContent = message;
+    $("error").hidden = false;
+    $("start").textContent = "Couldn't load the music";
+    $("start").disabled = true;
+  }
+
+  function context() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    return ctx;
+  }
+
+  async function fetchJson(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    return response.json();
+  }
+
+  async function loadSong(entry) {
+    loading = true;
+    for (const control of controls) control.disabled = true;
+    $("start").disabled = true;
+    $("start").textContent = `Loading ${entry.title}…`;
+    $("error").hidden = true;
+    try {
+      const audio = context();
+      const next = await fetchJson(`${entry.id}/map.json`);
+      const files = [...LAYERS, "stings"];
+      const decoded = {};
+      let done = 0;
+      await Promise.all(
+        files.map(async (name) => {
+          const response = await fetch(`${entry.id}/${name}.mp3`);
+          if (!response.ok) throw new Error(`${entry.id}/${name}.mp3: ${response.status}`);
+          const data = await response.arrayBuffer();
+          decoded[name] = await new Promise((resolve, reject) => audio.decodeAudioData(data, resolve, reject));
+          done += 1;
+          $("start").textContent = `Loading ${entry.title}… ${done} of ${files.length}`;
+        })
+      );
+      // Only one song's audio is kept decoded at a time: about 85 MB, a lot for a cheap phone.
+      plan = next;
+      buffers = decoded;
+      song = entry;
+      loading = false;
+      return true;
+    } catch (problem) {
+      console.error(problem);
+      loading = false;
+      showError("The music didn't load. Check your connection and reload this page.");
+      return false;
+    }
+  }
+
+  function buildGraph() {
+    // A safety limit at the end, so a sting on top of everything can't clip.
+    out = ctx.createDynamicsCompressor();
+    out.threshold.value = -2;
+    out.knee.value = 0;
+    out.ratio.value = 20;
+    out.attack.value = 0.003;
+    out.release.value = 0.12;
+    out.connect(ctx.destination);
+    meters.output = ctx.createAnalyser();
+    meters.output.fftSize = 1024;
+    out.connect(meters.output);
+    for (const name of LAYERS) {
+      gains[name] = ctx.createGain();
+      gains[name].gain.value = 0;
+      meters[name] = ctx.createAnalyser();
+      meters[name].fftSize = 1024;
+      gains[name].connect(meters[name]);
+      gains[name].connect(out);
+    }
+  }
+
+  function startLayers() {
+    if (!out) buildGraph();
+    startTime = ctx.currentTime + 0.15;
+    // Every layer starts on the same sample, playing all the time. Only their levels change.
+    sources = LAYERS.map((name) => {
+      const source = ctx.createBufferSource();
+      source.buffer = buffers[name];
+      source.loop = true;
+      source.loopStart = plan.padSeconds;
+      source.loopEnd = plan.padSeconds + plan.loopSeconds;
+      source.connect(gains[name]);
+      source.start(startTime, plan.padSeconds);
+      return source;
+    });
+    moveLayers(plan.states[state], startTime, 0.05);
+  }
+
+  function stopLayers() {
+    const when = ctx.currentTime;
+    moveLayers({ calm: 0, tense: 0, full: 0 }, when, 0.08);
+    for (const source of sources) source.stop(when + 0.5);
+    sources = [];
+  }
+
+  function startMusic() {
+    context().resume();
+    startLayers();
+    playing = true;
+    $("start").textContent = "Pause";
+    $("start").classList.add("on");
+    $("start").disabled = false;
+    for (const control of controls) control.disabled = false;
+    requestAnimationFrame(draw);
+  }
+
+  function pauseOrResume() {
+    if (ctx.state === "running") {
+      stopRun();
+      ctx.suspend();
+      $("start").textContent = "Resume";
+    } else {
+      ctx.resume();
+      $("start").textContent = "Pause";
+    }
+  }
+
+  async function pickSong(entry) {
+    if (loading || (song && entry.id === song.id)) return;
+    for (const button of $("songs").children) button.setAttribute("aria-checked", String(button.dataset.id === entry.id));
+    $("mood").textContent = entry.mood;
+    stopRun();
+    clearTimeout(backTimer);
+    $("sting-note").textContent = "";
+    const wasPlaying = playing;
+    if (wasPlaying) {
+      if (ctx.state !== "running") await ctx.resume();
+      stopLayers();
+      playing = false;
+    }
+    if (!(await loadSong(entry))) return;
+    if (wasPlaying) startMusic();
+    else {
+      $("start").disabled = false;
+      $("start").textContent = "Start the music";
+    }
+  }
+
+  // The next time on the music's grid, so every change lands in time.
+  function nextOnGrid(step) {
+    const since = ctx.currentTime + 0.02 - startTime;
+    return startTime + Math.ceil(since / step) * step;
+  }
+
+  function moveLayers(levels, when, timeConstant) {
+    for (const name of LAYERS) {
+      const gain = gains[name].gain;
+      gain.cancelScheduledValues(when);
+      gain.setTargetAtTime(levels[name], when, timeConstant);
+    }
+  }
+
+  function pressState(next) {
+    for (const button of stateButtons) button.setAttribute("aria-pressed", String(button.dataset.state === next));
+  }
+
+  function setState(next) {
+    clearTimeout(backTimer);
+    const rising = RANK[next] >= RANK[state];
+    state = next;
+    pressState(next);
+    const when = rising ? nextOnGrid(plan.slotSeconds) : nextOnGrid(plan.beatSeconds);
+    moveLayers(plan.states[next], when, rising ? RISE_S : FALL_S);
+  }
+
+  function playRegion(offset, length, when, level) {
+    const source = ctx.createBufferSource();
+    source.buffer = buffers.stings;
+    const gain = ctx.createGain();
+    gain.gain.value = level;
+    source.connect(gain);
+    gain.connect(out);
+    source.start(when, offset, length);
+  }
+
+  function chordAt(position) {
+    const index = plan.chords.findIndex((chord) => position >= chord.start && position < chord.end);
+    return index < 0 ? 0 : index;
+  }
+
+  function tierUp() {
+    // On the next beat, as a chime from the chord playing then, so it always fits. Too close
+    // to a chord change, it waits for the next chord instead.
+    let when = nextOnGrid(plan.stingGridSeconds || plan.beatSeconds);
+    let position = (when - startTime) % plan.loopSeconds;
+    let index = chordAt(position);
+    const left = plan.chords[index].end - position;
+    if (left < plan.tier.fitSeconds) {
+      when += left;
+      index = (index + 1) % plan.chords.length;
+    }
+    playRegion(plan.tier.starts[index], plan.tier.cellSeconds - 0.05, when, TIER_GAIN[state]);
+    $("sting-note").textContent = `tier chime over ${plan.chords[index].name}: ${plan.chimes[index].join(" ")}`;
+  }
+
+  function cutAndReturn(waitMs, words) {
+    state = "swim";
+    pressState(null);
+    clearTimeout(backTimer);
+    backTimer = setTimeout(() => {
+      pressState("swim");
+      moveLayers(plan.states.swim, nextOnGrid(plan.beatSeconds), 1.5);
+      $("sting-note").textContent = words;
+    }, waitMs);
+  }
+
+  function die() {
+    const when = nextOnGrid(plan.slotSeconds);
+    const [offset, length] = plan.die;
+    playRegion(offset, length, when, 1);
+    moveLayers({ calm: 0, tense: 0, full: 0 }, when, 0.05);
+    $("sting-note").textContent = "eaten: the music cuts out";
+    cutAndReturn(DIE_MS, "respawned: calm again");
+  }
+
+  function leave() {
+    const when = nextOnGrid(plan.stingGridSeconds || plan.beatSeconds);
+    const [offset, length] = plan.leave;
+    playRegion(offset, length, when, 1);
+    // The sea's music drains away under the cadence: drier, brighter, the surface.
+    moveLayers({ calm: 0, tense: 0, full: 0 }, when, 0.35);
+    $("sting-note").textContent = "out of the sea: the music resolves";
+    cutAndReturn(LEAVE_MS, "back in the water (in a game, the run would end here)");
+  }
+
+  function stopRun() {
+    for (const timer of runTimers) clearTimeout(timer);
+    runTimers = [];
+    $("run").setAttribute("aria-pressed", "false");
+    $("run").textContent = "Play a sample run (1 min)";
+    $("run-step").textContent = "";
+  }
+
+  function startRun() {
+    stopRun();
+    setState("swim");
+    $("run").setAttribute("aria-pressed", "true");
+    $("run").textContent = "Stop the sample run";
+    runTimers = RUN.map(([seconds, what, value, words]) =>
+      setTimeout(() => {
+        if (words) $("run-step").textContent = words;
+        if (what === "state") setState(value);
+        if (what === "tier") tierUp();
+        if (what === "leave") leave();
+        if (what === "end") {
+          stopRun();
+          $("run-step").textContent = words;
+        }
+      }, seconds * 1000)
+    );
+  }
+
+  function level(name) {
+    meters[name].getFloatTimeDomainData(meterData);
+    let sum = 0;
+    for (let i = 0; i < meterData.length; i += 1) sum += meterData[i] * meterData[i];
+    return Math.sqrt(sum / meterData.length);
+  }
+
+  function draw() {
+    if (!playing) return;
+    for (const name of LAYERS) {
+      const db = 20 * Math.log10(Math.max(level(name), 1e-5));
+      // -50 dB reads as empty and -8 dB as full.
+      const amount = Math.min(1, Math.max(0, (db + 50) / 42));
+      $(`m-${name}`).style.transform = `scaleX(${amount.toFixed(3)})`;
+    }
+    const position = Math.max(ctx.currentTime - startTime, 0) % plan.loopSeconds;
+    $("now-bar").textContent = `bar ${Math.floor(position / plan.barSeconds) + 1} of ${plan.bars}`;
+    $("now-chord").textContent = plan.chords[chordAt(position)].name;
+    requestAnimationFrame(draw);
+  }
+
+  function listSongs() {
+    for (const entry of songs) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "song";
+      button.setAttribute("role", "radio");
+      button.setAttribute("aria-checked", "false");
+      button.dataset.id = entry.id;
+      const title = document.createElement("strong");
+      title.textContent = entry.title;
+      const where = document.createElement("span");
+      where.className = "where";
+      where.textContent = entry.place;
+      const feel = document.createElement("span");
+      feel.className = "feel";
+      feel.textContent = `${entry.key}\n${entry.meter}`;
+      button.append(title, feel, where);
+      button.addEventListener("click", () => pickSong(entry));
+      $("songs").append(button);
+    }
+  }
+
+  async function init() {
+    try {
+      songs = await fetchJson("songs.json");
+    } catch (problem) {
+      console.error(problem);
+      showError("The song list didn't load. Check your connection and reload this page.");
+      return;
+    }
+    listSongs();
+    const first = songs[0];
+    $("songs").children[0].setAttribute("aria-checked", "true");
+    $("mood").textContent = first.mood;
+    if (await loadSong(first)) {
+      $("start").disabled = false;
+      $("start").textContent = "Start the music";
+    }
+  }
+
+  $("start").addEventListener("click", () => (playing ? pauseOrResume() : startMusic()));
+  for (const button of stateButtons) {
+    button.addEventListener("click", () => {
+      stopRun();
+      setState(button.dataset.state);
+    });
+  }
+  $("tier").addEventListener("click", tierUp);
+  $("die").addEventListener("click", () => {
+    stopRun();
+    die();
+  });
+  $("leave").addEventListener("click", () => {
+    stopRun();
+    leave();
+  });
+  $("run").addEventListener("click", () => ($("run").getAttribute("aria-pressed") === "true" ? stopRun() : startRun()));
+
+  // For checking the running page from a script.
+  window.sharkDemo = {
+    get state() {
+      return state;
+    },
+    get song() {
+      return song && song.id;
+    },
+    get contextState() {
+      return ctx && ctx.state;
+    },
+    get plan() {
+      return plan;
+    },
+    pick: (id) => pickSong(songs.find((entry) => entry.id === id)),
+    levels: () => Object.fromEntries([...LAYERS, "output"].map((name) => [name, level(name)])),
+    gains: () => Object.fromEntries(LAYERS.map((name) => [name, gains[name].gain.value])),
+    buffers: () => Object.fromEntries(Object.entries(buffers).map(([name, buffer]) => [name, buffer.duration])),
+  };
+
+  init();
+})();
+</script>

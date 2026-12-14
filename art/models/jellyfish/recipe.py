@@ -25,13 +25,13 @@ SEED = 47
 EXPORTS = [dict(suffix="_rigid")]
 
 PALETTE = {
-    "bell": (214, 164, 238),      # pastel lavender
-    "rim": (255, 196, 246),
-    "under": (236, 196, 246),
-    "oral": (242, 176, 232),
-    "tentacle": (250, 206, 250),
+    "bell": (190, 0, 255),  # electric violet
+    "rim": (255, 0, 180),
+    "under": (120, 0, 210),
+    "oral": (190, 0, 255),  # the bell's own violet: from below, any contrast here makes a mark in the middle of a round shape
+    "tentacle": (255, 0, 180),
     "eye_pupil": (40, 26, 56),
-    "blush": (255, 150, 200),
+    "blush": (255, 0, 180),
 }
 PALETTE_PARTS = ["oral", "tentacle", "eye_pupil", "blush"]
 
@@ -145,3 +145,12 @@ DETAILS = [
 ]
 HERO = dict(pose={"Root": (-8, 0, 30), **drift(8)}, focus=(0, 0, -0.5), camera=dict(distance=5.2, height=0.9),
             phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'jelly',
+ 'axis': 2,
+ 'no_head': True,
+ 'sections': 4,
+ 'view': {'turn': (0, 0, 32), 'back': (0, 0, -58), 'height': 0.05, 'distance': 1.3}}

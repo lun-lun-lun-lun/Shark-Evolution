@@ -1,4 +1,4 @@
-"""Shrimp swarm: the first food a Tiny shark finds, eaten in bites.
+"""Shrimp swarm: the first food a starter shark finds, eaten in bites.
 
 A loose cloud of a dozen tiny stud-style shrimp, built as one mesh, so the game
 draws a whole swarm for the cost of one fish (creatures.md, "Other release
@@ -22,8 +22,8 @@ SEED = 37
 EXPORTS = [dict(suffix="_rigid")]
 
 PALETTE = {
-    "shrimp": (250, 152, 128),    # pink-orange krill
-    "shrimp_tail": (255, 186, 160),
+    "shrimp": (255, 70, 0),  # red-orange krill
+    "shrimp_tail": (255, 215, 0),
     "eye_pupil": (20, 18, 26),
 }
 PALETTE_PARTS = ["shrimp", "shrimp_tail", "eye_pupil"]

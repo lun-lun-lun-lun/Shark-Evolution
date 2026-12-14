@@ -1,4 +1,4 @@
-"""Barracuda: the AI hunter that chases Tiny to Small sharks.
+"""Barracuda: the AI hunter that chases Small and Medium sharks.
 
 A stud-style great barracuda, built from what the fish looks like rather than a
 photo: a long, slim torpedo with a pointed head, a jutting lower jaw full of
@@ -10,7 +10,7 @@ so players learn that dead eyes mean danger and bright eyes mean another
 player. Its fangs show at rest, since menace is its whole job.
 
 Size (proposed, 2026-10-31): 10 studs long, a little longer than the 7.9-stud
-lemon shark, so it can threaten T and S sharks. It's on shared stud tiles, and
+lemon shark, so it can threaten S and M sharks. It's on shared stud tiles, and
 its dark bars are thin flat plates on the flank: as painted stamps they needed
 the flank's own plates in the map, which pushed the studs under 4.5 px.
 
@@ -42,10 +42,15 @@ PALETTE = {
     "tooth": (246, 244, 236),
     "tooth_side": (200, 204, 210),
     "bar": (50, 58, 66),          # the dark bars across the flank
+    # The ends of the body, the jaw and the tail fin's roots, as flat swatches. As islands of their own they were rounded
+    # pieces in the colour map with a stud in the middle (style.md, "What looks wrong"; the user, 2026-11-06).
+    "body_cap": (190, 200, 206),
+    "jaw_cap": (214, 220, 224),
+    "fin_cap": (96, 112, 120),
 }
-PALETTE_PARTS = ["eye_iris", "eye_pupil", "tooth", "tooth_side", "bar"]
+PALETTE_PARTS = ["eye_iris", "eye_pupil", "tooth", "tooth_side", "bar", "body_cap", "jaw_cap", "fin_cap"]
 
-TINT_PARTS = ["back", "body", "fin"]
+TINT_PARTS = ["back", "body", "fin", "body_cap", "fin_cap"]
 TINTS = [
     ("BLUE", (100, 160, 255)),
     ("GREEN", (120, 214, 140)),
@@ -95,7 +100,7 @@ def _body(mb):
 
     def part(i, j, pts):
         if j == -1:
-            return "body"
+            return "body_cap"
         kind, k = body.ring_edge(j, n_half)
         if kind == "bottom":
             return "belly"
@@ -112,7 +117,7 @@ JAW = [(-5.00, 0.06, -0.06, -0.16), (-4.20, 0.18, -0.09, -0.30), (-3.20, 0.28, -
 
 def _jaw(mb):
     rings = [[(w, y, zt), (w, y, zb), (-w, y, zb), (-w, y, zt)] for y, w, zt, zb in JAW]
-    geo.loft(mb, rings, lambda p, i: {"Jaw": 1.0}, lambda i, j, pts: "jaw", name="jaw")
+    geo.loft(mb, rings, lambda p, i: {"Jaw": 1.0}, lambda i, j, pts: "jaw_cap" if j == -1 else "jaw", name="jaw")
     for s in (1, -1):
         for y in (-4.35, -3.85):
             # Upper fangs hang from the snout over the jaw's sides; lower fangs stand up from it.
@@ -182,8 +187,8 @@ def _fins(mb):
     geo.fin(mb, DORSAL1, fin_w, hint=(1, 0, 0), tip_s=2.0, name="dorsal", tile=TILE)
     geo.fin(mb, DORSAL2, fin_w, hint=(1, 0, 0), tip_s=2.0, name="dorsal", tile=TILE)
     geo.fin(mb, ANAL, fin_w, hint=(1, 0, 0), tip_s=2.0, name="anal", tile=TILE)
-    geo.fin(mb, CAUDAL_UPPER, fin_w, hint=(1, 0, 0), tip_s=0.6, root_cap=True, name="caudal", tile=TILE)
-    geo.fin(mb, CAUDAL_LOWER, fin_w, hint=(1, 0, 0), tip_s=0.6, root_cap=True, name="caudal", tile=TILE)
+    geo.fin(mb, CAUDAL_UPPER, fin_w, hint=(1, 0, 0), tip_s=0.6, root_cap=True, root_part="fin_cap", name="caudal", tile=TILE)
+    geo.fin(mb, CAUDAL_LOWER, fin_w, hint=(1, 0, 0), tip_s=0.6, root_cap=True, root_part="fin_cap", name="caudal", tile=TILE)
     for s in (1, -1):
         geo.fin(mb, _mirror(PECTORAL, s), fin_w, hint=(0.3 * s, 0, 1), tip_s=2.0, name="pectoral", tile=TILE)
 
@@ -240,3 +245,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, 0, 36)}, sway(10), {"Jaw": (8, 0, 0)}), focus=(0, -0.8, 0.1),
             camera=dict(distance=17.0, height=1.0), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'fish', 'vertebrae': 14, 'ribs': 7, 'neural': 0.5, 'haemal': 0.5, 'skull_end': 0.2}

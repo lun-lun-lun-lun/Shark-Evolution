@@ -1,0 +1,37 @@
+{
+  "name": "SharkSwim",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$className": "Folder",
+        "Swim": {
+          "$path": "../../src/shared/Swim"
+        },
+        "Movement": {
+          "$path": "../../src/shared/Movement"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client",
+          "Look": {
+            "$path": "../../src/client/Look"
+          }
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    }
+  }
+}

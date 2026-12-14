@@ -1,4 +1,4 @@
-"""Dwarf lanternshark: a Tiny (T) player shark, in the advanced stud style.
+"""Dwarf lanternshark: a Small (S) player shark, at the smallest of S's sizes, in the advanced stud style.
 
 Built from the animal's general shape, with no references downloaded, on the
 lemon shark's rig through studkit.shark: the same bones, face rig and mouth
@@ -36,6 +36,18 @@ reports/Shark character design appeal.md like the lemon shark:
   the shy Night-Light, but a trough of a lower jaw, fleshy corners and a
   ridged throat running from red at the lips into a black gullet, like every
   shark's. Its tiny needles stay as they were.
+- v13 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks"): a big-headed pup. The cranium
+  domes 0.2 studs higher and bulges 0.16 wider each side round bigger eyes
+  (0.42 from 0.362), the spoon is broader at its tip, and the body behind
+  slims harder to a thinner tail stock, so the head is about twice as deep as
+  the body. Its mouth stays small, with the real shark's two kinds of teeth,
+  solid: needles (daggers) hanging from the upper lip, and along the lower
+  jaw a neat saw of broad blades side by side, leaning toward the corners,
+  on a chin 0.1 deeper. Its own feature: a pale thorn of a spine standing
+  clear in front of each low dorsal, taller than the fin and raked back over
+  it, the second the longer (they were slivers on the fins' front edges).
 - The same length as the lemon shark (7.9 studs), so the tier shares one size
   (proposed).
 
@@ -43,7 +55,9 @@ Axes: the shark faces -Y, +Z is up, and its left side is +X. 1 unit = 1 stud.
 """
 from studkit import body, geo
 from studkit import weights as W
-from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, station
+import math
+
+from studkit.shark import Shark, bend, curve, curved_fin, fin_bone, lift, mirror, pose, sculpt, solid_tooth, station
 
 NAME = "dwarf-lanternshark"
 OBJECT_NAME = "DwarfLanternshark"
@@ -157,11 +171,18 @@ _REAL = [
 # biggest part, a domed cranium round the roster's biggest eyes, on a body
 # slimmed behind it to a long, thin tail stock.
 RISE = curve([(-4.00, -0.32), (-2.30, -0.10), (-0.60, 0.08), (1.10, 0.05), (2.60, -0.12), (3.42, -0.30)])
-SLIM = curve([(-2.00, 1.0), (-1.20, 0.92), (0.00, 0.82), (1.30, 0.76), (2.40, 0.70), (3.10, 0.80)])
+# v13 (user, 2026-11-24: "I want each one to feel more unique from each-other while
+# still best representing the shark"): a big-headed pup. The cranium domes higher
+# and bulges wider round bigger eyes, the spoon of the snout is broader at its
+# tip, the chin a little deeper for the lower jaw's saw, and the body behind
+# slims harder to a thinner tail stock, so the head is twice as deep as the
+# body where it was half again.
+SLIM = curve([(-2.00, 1.0), (-1.20, 0.84), (0.00, 0.70), (1.30, 0.64), (2.40, 0.60), (3.10, 0.75)])
 STATIONS = bend(sculpt([dict(st, w=st["w"] * SLIM(st["y"])) for st in _REAL],
-                       [("top", -2.40, 0.90, 0.15), ("bottom", -2.45, 0.70, 0.03),
-                        ("top", 0.5, 2.0, -0.16), ("bottom", 0.5, 2.0, -0.10),
-                        ("top", 2.6, 0.9, -0.05), ("bottom", 2.6, 0.9, -0.04)]), RISE)
+                       [("top", -2.40, 1.00, 0.36), ("bottom", -2.60, 0.80, 0.10), ("width", -2.45, 1.10, 0.16),
+                        ("width", -3.72, 0.45, 0.08),
+                        ("top", 0.5, 2.0, -0.22), ("bottom", 0.5, 2.0, -0.12),
+                        ("top", 2.6, 0.9, -0.07), ("bottom", 2.6, 0.9, -0.05)]), RISE)
 # The mouth sits well back under the snout and smiles up at the corner.
 _MOUTH = [(-3.25, -0.16), (-2.95, -0.26), (-2.62, -0.29), (-2.30, -0.23), (-2.10, -0.19)]
 MOUTH = lift(_MOUTH, RISE)
@@ -200,11 +221,12 @@ DEEP = dict(gums="none", side_walls="gullet",
 # further in and higher, where the domed cranium is tallest (lid_shift, drawn
 # studs: inward, back, up). Any higher and they poke out of the top of the head.
 LIDS = (0.25, 0.0, 0.175)
-SHARK = Shark(STATIONS, MOUTH, corner=-2.30, eye=(-2.58, 0.06 + RISE(-2.58), 0.362), joints=JOINTS, belly=_WAVE,
+SHARK = Shark(STATIONS, MOUTH, corner=-2.30, eye=(-2.58, 0.12 + RISE(-2.58), 0.42), joints=JOINTS, belly=_WAVE,
               tail_end=2.95, brow_half=(0.20, 0.036, 0.06), brow_lift=0.06, iris=0.70, pupil=0.50,
               gaze=(-0.40, -0.40), brow_tilt=32.0, brow_turn=10.0, gape=55, eye_round=0.56, eye_slant=-6.0,
               sparkle=3, eye_rim=0.14, iris_ring=0.85, brow_curve=0.04, brow_end=-0.20, brow_taper=0.6,
-              deep_mouth=DEEP, lid_shift=LIDS)
+              deep_mouth=DEEP, lid_shift=LIDS,
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 
@@ -277,22 +299,22 @@ def _mid(y):
 PECTORAL = curved_fin(_side(-1.86, _low(-1.86, 0.30)), _side(-1.38, _low(-1.38, 0.26)),
                       (BODY.surface_x(-1.30, _low(-1.30, 0.20)) + 0.30, -1.14, _low(-1.20, -0.14)), n=4, bow=0.12,
                       hollow=-0.25, tip_chord=0.18, thick=(0.15, 0.05))  # left fin (+X), mirrored for the right
-DORSAL = curved_fin(_top(0.32), _top(0.80), (0, 0.80, BODY.top_z(0.60) + 0.40), n=4, bow=0.12, hollow=-0.20,
+DORSAL = curved_fin(_top(0.36), _top(0.80), (0, 0.84, BODY.top_z(0.60) + 0.30), n=4, bow=0.12, hollow=-0.20,
                     tip_chord=0.14, thick=(0.15, 0.05))
-DORSAL2 = curved_fin(_top(1.42), _top(2.00), (0, 1.98, BODY.top_z(1.72) + 0.50), n=4, bow=0.12, hollow=-0.20,
+DORSAL2 = curved_fin(_top(1.46), _top(2.00), (0, 2.02, BODY.top_z(1.72) + 0.38), n=4, bow=0.12, hollow=-0.20,
                      tip_chord=0.14, thick=(0.15, 0.05))  # a little bigger, as on a real lanternshark
 
 
-def _spine(fin, bone):
-    """A pale spine up the front of a dorsal, from inside the back to just above
-    the fin's leading edge: (root, tip, bone)."""
-    le0, le1 = fin[0]["le"], fin[-1]["le"]
-    root = (0, le0[1] - 0.05, BODY.top_z(le0[1] - 0.05) - 0.06)
-    tip = geo.add(geo.lerp(le0, le1, 0.92), (0, -0.04, 0.10))
-    return root, tip, bone
+def _spine(fin, bone, length, lean=30.0):
+    """A pale spine standing clear in front of a dorsal, taller than the fin
+    and raked back over it, as a real lanternshark's (v13: they were slivers
+    lying on the fins' front edges): (root, direction, length, bone)."""
+    y = fin[0]["le"][1] - 0.13
+    a = math.radians(lean)
+    return (0.0, y, BODY.top_z(y) - 0.06), (0.0, math.sin(a), math.cos(a)), length, bone
 
 
-SPINES = [_spine(DORSAL, "Dorsal"), _spine(DORSAL2, "Dorsal2")]
+SPINES = [_spine(DORSAL, "Dorsal", 0.66), _spine(DORSAL2, "Dorsal2", 0.86)]  # the second is the longer, as in life
 PELVIC = curved_fin(_side(1.02, _low(1.02, 0.07)), _side(1.34, _low(1.34, 0.07)),
                     (BODY.surface_x(1.34, _low(1.34, 0.07)) + 0.20, 1.42, _low(1.34, -0.16)), n=3, bow=0.08,
                     hollow=-0.20, tip_chord=0.12, thick=(0.10, 0.04))  # left fin (+X): tiny, tucked in
@@ -320,10 +342,10 @@ def _fins(mb):
             hint=(1, 0, 0), tip_s=0.75, name="dorsal")
     geo.fin(mb, DORSAL2, lambda p, sp: SHARK.weights(p) if sp < 0.2 else {"Dorsal2": 1.0},
             hint=(1, 0, 0), tip_s=0.75, name="dorsal2")
-    for root, tip, bone in SPINES:
-        d = geo.sub(tip, root)
-        along = geo.norm((0.0, d[2], -d[1]))
-        geo.tooth(mb, root, along, d, (1, 0, 0), 0.10, geo.length(d), 0.08, {bone: 1.0}, parts=("spine", "spine"))
+    for root, d, length, bone in SPINES:
+        # A solid thorn (studkit.shark.solid_tooth, "dagger"): ridged down its front and curving back over the fin.
+        solid_tooth(mb, root, (1.0, 0.0, 0.0), d, (0.0, -d[2], d[1]), 0.20, length, (0.09, 0.10), {bone: 1.0},
+                    form="dagger", bend=0.22, parts=("spine", "spine"))
 
     def lobe(bone):
         def w(p, sp):
@@ -337,7 +359,12 @@ def _fins(mb):
 
 
 def build(mb):
-    SHARK.build_head(mb, part, upper=(0.05, 0.08), lower=(0.05, 0.08), bite='overbite')
+    # v13: solid teeth of the real lanternshark's two kinds. Upper: tiny needles (daggers) hanging in the slot.
+    # Lower: a neat little saw, broad blades side by side, each as wide as its place in the row (a width over the
+    # row's spacing is cut to it), all leaning toward the corners.
+    SHARK.build_head(mb, part, upper=(0.09, 0.13), lower=(0.30, 0.12), bite="overbite", shrink=0.2,
+                     upper_style=dict(form="dagger", thick=0.7, bend=0.2),
+                     lower_style=dict(form="blade", thick=0.6, rake=22, square=True, stand=0.4))
     SHARK.build_eyes(mb)
     _lamps(mb)
     _fins(mb)
@@ -412,3 +439,8 @@ DETAILS = [
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=lift((0, 0.0, 0.1), RISE),
          camera=dict(distance=13.5, height=0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark'}

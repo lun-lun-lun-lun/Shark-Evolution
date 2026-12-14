@@ -22,8 +22,8 @@ local BakeoffConfig = {
 	VARIANT_LABELS = {
 		Off = "Off: no water surface (baseline)",
 		M0 = "M0: mesh water, tier 0 (ripple frames, untilted swell at a lower rate, splashes and wakes)",
-		M1 = "M1: mesh water, tier 1 (adds the peaked bone swell and whitecaps)",
-		M2 = "M2: mesh water, tier 2 (adds heaves from big splashes)",
+		M1 = "M1: mesh water, tier 1 (adds the peaked bone swell, whitecaps and splash heaves)",
+		M2 = "M2: mesh water, tier 2 (adds faster bones, more foam and its glow)",
 		T = "T: Terrain water (built-in look, same splashes)",
 	} :: { [string]: string },
 

@@ -1,13 +1,13 @@
 {
   "model": "planets",
-  "approved": "2026-10-31",
-  "note": "v2: retopo, 9970 -> 5764 triangles: fewer plates per planet, latitude rows on the gas giants (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v3: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "717078c3fe2936f5",
     "weights": "73c3aada60fda65a",
     "uvs": "7e426a5ce7b6af26",
     "rig": "c299bd0356df3181",
-    "texture": "8324e0c7348d154f",
+    "texture": "83ae55ad33394f94",
     "materials": "d000a70f97f802cf"
   },
   "triangles": 5764,

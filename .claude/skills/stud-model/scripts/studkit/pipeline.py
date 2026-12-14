@@ -110,8 +110,19 @@ def run(recipe, recipe_path, out_dir, do_render=True, only_views=None):
         suffix = ex["suffix"]
         keep = _keep_faces(mb, ex.get("drop_parts", ()))
         rigged = ex.get("rig", False)
-        var = blender_io.make_mesh(object_name + ex.get("object_suffix", suffix), mb, lay,
-                                   arm if rigged else None, mat, keep=keep)
+        posed = ex.get("pose")
+        if posed is not None and not rigged:
+            # A rigid mesh in a pose: skinned, posed, and baked where the bones put it (toolkit.md, "EXPORTS").
+            skin = blender_io.make_mesh(object_name + ex.get("object_suffix", suffix) + "Skin", mb, lay, arm, mat,
+                                        keep=keep)
+            render.apply_pose(arm, posed)
+            var = blender_io.bake_pose(object_name + ex.get("object_suffix", suffix), skin)
+            blender_io.reset_pose(arm)
+            bpy.context.view_layer.update()
+            blender_io.remove_object(skin)
+        else:
+            var = blender_io.make_mesh(object_name + ex.get("object_suffix", suffix), mb, lay,
+                                       arm if rigged else None, mat, keep=keep)
         path = os.path.join(out_dir, recipe.NAME + suffix + ".fbx")
         if rigged:
             blender_io.export_fbx(path, var, arm)
@@ -176,6 +187,10 @@ def run(recipe, recipe_path, out_dir, do_render=True, only_views=None):
                   outputs=outputs, seconds=round(time.time() - t0, 1))
     with open(os.path.join(out_dir, "report.json"), "w") as fh:
         json.dump(report, fh, indent=2, default=str)
+    # Its sections and skeleton: a second export of its own, last, since it starts a fresh scene (studkit.parts).
+    if getattr(recipe, "INSIDES", None) and not os.environ.get("STUDKIT_NO_PARTS"):
+        from . import parts
+        parts.run(recipe, mb, lay, img, out_dir, do_render=do_render)
     return report
 
 

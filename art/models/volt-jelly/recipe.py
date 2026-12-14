@@ -401,3 +401,14 @@ EXPRESSIONS = dict(base_pose={"Root": (0, 0, 0)}, focus=(0, -2.2, 1.55), camera=
                           ("ZAP", pose(look(0.0, 0.0), crackle(10)))])
 HERO = dict(pose=pose({"Root": (-12, 0, 28)}, drift(8), crackle(3)), focus=(0, 0, -5.2),
             camera=dict(distance=37.0, height=2.6), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'jelly',
+ 'axis': 2,
+ 'no_head': True,
+ 'sections': 6,
+ 'view': {'turn': (0, 0, 32), 'back': (0, 0, -58), 'height': 0.05, 'distance': 1.3},
+ 'flesh': 'volt',
+ 'palette': {'organ': (120, 220, 255)}}

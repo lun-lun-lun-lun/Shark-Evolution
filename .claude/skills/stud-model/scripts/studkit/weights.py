@@ -19,11 +19,13 @@ def chain(y, bones, joints, blend=0.2):
 
     bones:  names in +Y order, e.g. ["Head", "Chest", "Spine1", ..., "Tail"]
     joints: the Y of each boundary between consecutive bones (len(bones) - 1)
-    blend:  half-width of the blend zone around each joint, in studs
+    blend:  half-width of the blend zone around each joint, in studs, or a
+            list with one per joint
     """
     for i, j in enumerate(joints):
-        if abs(y - j) < blend:
-            t = smoothstep((y - (j - blend)) / (2.0 * blend))
+        b = blend[i] if isinstance(blend, (list, tuple)) else blend
+        if abs(y - j) < b:
+            t = smoothstep((y - (j - b)) / (2.0 * b))
             return normalize({bones[i]: 1.0 - t, bones[i + 1]: t})
     k = sum(1 for j in joints if y >= j)
     return {bones[k]: 1.0}

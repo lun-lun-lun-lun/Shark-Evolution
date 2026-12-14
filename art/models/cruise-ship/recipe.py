@@ -555,3 +555,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (0, 0, -40)}, radar(25)), focus=(0.0, -22.0, 44.0), camera=dict(distance=360.0, height=150.0),
             phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'ship', 'frames': 18, 'decks': (-0.4, -0.1, 0.2, 0.5, 0.75)}

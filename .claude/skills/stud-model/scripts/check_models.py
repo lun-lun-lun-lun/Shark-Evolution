@@ -36,7 +36,7 @@ def build(name):
     try:
         cmd = [BLENDER, "-b", "--factory-startup", "--python", os.path.join(HERE, "build.py"),
                "--", recipe, "--no-render", "--out", out]
-        run = subprocess.run(cmd, capture_output=True, text=True)
+        run = subprocess.run(env=dict(os.environ, STUDKIT_NO_PARTS="1"), args=cmd, capture_output=True, text=True)
         report_path = os.path.join(out, "report.json")
         if not os.path.exists(report_path):
             tail = "\n".join((run.stdout + run.stderr).strip().splitlines()[-15:])

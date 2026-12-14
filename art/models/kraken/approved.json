@@ -1,13 +1,13 @@
 {
   "model": "kraken",
-  "approved": "2026-10-31",
-  "note": "v3: retopo, one shared stud tile 2 times as wide, 8752 -> 5844 triangles (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v4: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "747e74de1949278d",
     "weights": "144cc730caff2d60",
     "uvs": "0243bdf33d0f90de",
     "rig": "5f089d4d13fc2ebe",
-    "texture": "9afa2ef1b8bced4f",
+    "texture": "b1388cbdcba05331",
     "materials": "a55bb335c742eb5d"
   },
   "triangles": 5844,

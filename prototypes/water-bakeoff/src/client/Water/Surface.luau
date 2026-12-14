@@ -6,13 +6,21 @@
 -- camera in whole FLIPBOOK_STUDS and the ripples stay put in the world. The swell is written
 -- round-robin to the patch's bones, which it lifts, tilts and shifts sideways towards the crests.
 -- Gameplay follows the swell (decision D15), so every tier draws it; tier 0 updates fewer bones a
--- frame and doesn't tilt them. The top is half see-through over opaque depth sheets; the underside
--- is opaque, so the sun rays under it draw (WaterConfig.UNDERSIDE_TRANSPARENCY).
+-- frame and doesn't tilt them. The top and the underside are see-through, the top over depth sheets
+-- that fade what's deeper, the deepest opaque (WaterConfig.DEPTH_SHEET_DEPTHS).
 -- Changing a skinned mesh's material costs a render spike, so a frame step changes only the side of
 -- the patch the camera can see; the plain parts cost nothing and switch between the top's and the
 -- underside's look when the camera crosses the surface.
 -- Each frame samples the swell a row of bones at a time (Swell.sampleRow) and writes each bone one
--- CFrame built from a quaternion, with no trigonometry for the tilt.
+-- CFrame built from a quaternion, with no trigonometry for the tilt. Splashes' heave (Ripples) adds
+-- to the swell's height and slope, and the bones under a dent that's still forming are written every
+-- frame, as it moves too fast for the round-robin.
+-- The patch steps and the swell fades around the water's centre: the camera, or, when the shark it
+-- follows is further than FOCUS_REACH (a big shark's far camera), a point FOCUS_REACH short of it.
+-- Rogue waves (Rogue.luau), when they're on, stand on the swell with a fade of their own that reaches
+-- nearly to the patch's edge, so one shows rising from further off than the swell is drawn.
+-- The patch sits ahead of where the camera looks, so sun rays and foam draw after it rather than under
+-- its see-through surface, and under water the frame is opaque too (WaterConfig.PATCH_LEAD).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -20,6 +28,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WaterConfig = require(Shared:WaitForChild("Water"):WaitForChild("WaterConfig"))
 local Swell = require(Shared.Water.Swell)
+local Rogue = require(Shared.Water.Rogue)
 local Flipbook = require(script.Parent.Flipbook)
 local Ripples = require(script.Parent.Ripples)
 
@@ -32,7 +41,14 @@ local STEP = WaterConfig.FLIPBOOK_STUDS
 local EXTENT = WaterConfig.WATER_EXTENT
 local FULL = WaterConfig.SWELL_FULL_RADIUS
 local ZERO = WaterConfig.SWELL_ZERO_RADIUS
+local ROGUE_FULL = WaterConfig.ROGUE_FULL_RADIUS
+local ROGUE_ZERO = WaterConfig.ROGUE_ZERO_RADIUS
 local MAX_OFFSET = WaterConfig.SURFACE_MAX_OFFSET
+local FOCUS_REACH = WaterConfig.FOCUS_REACH
+local PATCH_LEAD = WaterConfig.PATCH_LEAD
+-- How much better another axis must face the view than the current one, before the patch's lead changes to it.
+local LEAD_HYSTERESIS = 0.1
+local SHEET_LEAD = PATCH_LEAD + 2 * WaterConfig.FLIPBOOK_STUDS
 local HYSTERESIS = WaterConfig.CROSSING_HYSTERESIS
 local EPSILON = 0.003
 -- The time step used to read the surface's vertical speed and acceleration, and preallocated
@@ -45,7 +61,6 @@ for index = 1, 60 do
 end
 local STILL_SPEED = NumberRange.new(0.05)
 local FRAME_Y = SEA - 0.1
-local SHEET_Y = SEA - WaterConfig.DEPTH_SHEET_DEPTH - 0.5
 
 -- The frame's four parts around the patch, as (x offset, z offset, x size, z size) from the patch
 -- centre: a pinwheel of west, north, east and south, each reaching past one corner of the patch, so
@@ -73,8 +88,16 @@ local patchParts: { BasePart } = {}
 local patchOffsets: { CFrame } = {}
 local patchTop: BasePart? = nil
 local patchBottom: BasePart? = nil
+-- The patch's model, the template it's a copy of and the folder it sits in, for letting it go while the tile sea
+-- draws and making it again if the sea is ever handed back (freePatch, restorePatch).
+local patchModel: Model? = nil
+local patchTemplate: Model? = nil
+local surfaceFolder: Instance? = nil
+local patchFreed = false
 local frameParts: { BasePart } = {}
 local sheetParts: { BasePart } = {}
+local sheetHeights: { number } = {} -- each sheet's y, as its level puts it
+local sheetLayouts: { { number } | false } = {} -- where an opaque level's sheet sits, or false for a one-piece sheet
 local moveParts: { BasePart } = {}
 local moveCFrames: { CFrame } = {}
 local sheetCFrames: { CFrame } = {}
@@ -96,15 +119,45 @@ local anchorRotation = CFrame.identity
 local boneCount = 0
 local usingTemplate = false
 local running = false
+-- The other sea (wiki/systems/water.md, FFT tile water): while a place has it on, the patch, frame and sheets stay
+-- out of sight, and every height asked of this module is gameplay's surface, which is that sea's.
+local tiles = false
+local tilesNow = 0
 local visible = true
-local sheetShown = false
+-- Which depth sheets show: 0 none, 1 all of them (over the swell patch), 2 only the opaque ones (setSheets).
+local sheetMode = 0
+-- Whether the camera is over a tile sea, for its sheets.
+local tileAbove = true
 local above = true
 local tier = 0
 local frameIndex = 0
 local patchX = math.huge
 local patchZ = math.huge
+local sheetsX = math.huge
+local sheetsZ = math.huge
 local refreshAll = true
 local shownFrame = 0
+-- The water's centre (Surface.setFocus), and the shark the camera follows.
+local centreX = 0
+local centreZ = 0
+local focus: Vector3? = nil
+-- The axis the patch leads along under water: one of ±x and ±z.
+local leadX = 1
+local leadZ = 0
+-- Whether the frame is opaque under water (Surface.setFrameOpaque).
+local frameOpaque = true
+-- The colour of the sea's top: WaterConfig's, or the zone's from the look (Surface.setTopColour).
+local topColour = WaterConfig.TOP_COLOUR
+-- The sea paint: one Texture on the patch's top and one on each of the frame's parts, showing one image pinned to the
+-- world. Each part maps the image from an origin of its own (the mesh's centre, a plain part's +x +z corner), with u
+-- towards -x and v towards -z, and an offset moves it along +x and +z (Studio, 2026-11-05). It bends with the bones.
+local PAINT = WaterConfig.PAINT_STUDS
+local PAINT_INTERVAL = 1 / WaterConfig.PAINT_HZ
+local paints: { Texture } = {}
+local paintParts: { BasePart } = {}
+local paintOriginX: { number } = {}
+local paintShown = false
+local paintDue = 0
 
 local Surface = {}
 
@@ -118,6 +171,17 @@ local function fade(r: number): number
 	return x * x * (3 - 2 * x)
 end
 
+-- A rogue wave's fade: wider than the swell's, out to just inside the patch's edge.
+local function rogueFade(r: number): number
+	if r <= ROGUE_FULL then
+		return 1
+	elseif r >= ROGUE_ZERO then
+		return 0
+	end
+	local x = 1 - (r - ROGUE_FULL) / (ROGUE_ZERO - ROGUE_FULL)
+	return x * x * (3 - 2 * x)
+end
+
 local function prepare(part: BasePart)
 	part.Anchored = true
 	part.CanCollide = false
@@ -127,16 +191,36 @@ local function prepare(part: BasePart)
 	part.Locked = true
 end
 
+-- How see-through the top is (Surface.setTransparency), and the underside from it.
+local topClear: number = WaterConfig.SURFACE_TRANSPARENCY
+local function underClear(): number
+	return 1 - math.min(1, (1 - topClear) * WaterConfig.UNDERSIDE_OPACITY)
+end
+
 local function topLook(part: BasePart)
 	part.Material = WaterConfig.FLIPBOOK_TOP_MATERIAL
-	part.Color = WaterConfig.TOP_COLOUR
-	part.Transparency = WaterConfig.SURFACE_TRANSPARENCY
+	part.Color = topColour
+	part.Transparency = topClear
 end
 
 local function undersideLook(part: BasePart)
 	part.Material = WaterConfig.FLIPBOOK_UNDER_MATERIAL
 	part.Color = WaterConfig.UNDERSIDE_COLOUR
-	part.Transparency = WaterConfig.UNDERSIDE_TRANSPARENCY
+	part.Transparency = underClear()
+end
+
+-- Opaque while there are sun rays, so it always draws before them: its parts' centres swing past the side of the
+-- view as the camera turns, and see-through ones then drew over the rays there at some headings and under them at
+-- others. With no rays the order doesn't matter, and the dark night sky through the patch would show its edge
+-- against an opaque frame.
+local function frameUndersideLook(part: BasePart)
+	if frameOpaque then
+		part.Material = WaterConfig.FLIPBOOK_UNDER_MATERIAL
+		part.Color = WaterConfig.FRAME_UNDER_COLOUR
+		part.Transparency = 0
+	else
+		undersideLook(part)
+	end
 end
 
 -- A plain part stands in for the patch when the template is missing: no swell, and it switches
@@ -153,6 +237,7 @@ end
 
 local function buildPatch(template: Model?, parent: Instance)
 	local model = if template then template:Clone() else fallbackPatch()
+	patchModel = model
 	local anchor: BasePart? = nil
 	for _, descendant in model:GetDescendants() do
 		if descendant:IsA("BasePart") then
@@ -218,22 +303,57 @@ local function buildPatch(template: Model?, parent: Instance)
 	end
 end
 
+-- Only seen from above, so it's taken away at other times. A part's LocalTransparencyModifier doesn't hide its Texture.
+local function showPaint()
+	local show = running and visible and above and tier >= WaterConfig.PAINT_MIN_TIER
+	if show ~= paintShown then
+		paintShown = show
+		for index, texture in paints do
+			texture.Parent = if show then paintParts[index] else nil
+		end
+	end
+end
+
+local function addPaint(part: BasePart)
+	local texture = Instance.new("Texture")
+	texture.Name = "SeaPaint"
+	texture.Texture = WaterConfig.PAINT_TEXTURE
+	texture.Face = Enum.NormalId.Top
+	texture.StudsPerTileU = PAINT
+	texture.StudsPerTileV = PAINT
+	table.insert(paints, texture)
+	table.insert(paintParts, part)
+	table.insert(paintOriginX, 0)
+end
+
+local function setPaintOrigin(index: number, x: number, z: number)
+	paintOriginX[index] = x
+	paints[index].OffsetStudsV = -z % PAINT
+end
+
 local function setVisible(value: boolean)
 	visible = value
 	local modifier = if value then 0 else 1
 	for _, part in moveParts do
 		part.LocalTransparencyModifier = modifier
 	end
+	showPaint()
+end
+
+-- Mode 2 is for a see-through tile sea: a see-through sheet under it would draw over or under each tile by where
+-- their centres fall, and the tiles' centres are everywhere, so only the opaque level shows there.
+local function setSheets(mode: number)
+	if mode ~= sheetMode then
+		sheetMode = mode
+		for index, sheet in sheetParts do
+			local show = mode == 1 or (mode == 2 and sheetLayouts[index] ~= false)
+			sheet.LocalTransparencyModifier = if show then 0 else 1
+		end
+	end
 end
 
 local function showSheets(show: boolean)
-	if show ~= sheetShown then
-		sheetShown = show
-		local modifier = if show then 0 else 1
-		for _, sheet in sheetParts do
-			sheet.LocalTransparencyModifier = modifier
-		end
-	end
+	setSheets(if show then 1 else 0)
 end
 
 local function flattenBones()
@@ -249,8 +369,27 @@ local function flattenBones()
 	end
 end
 
--- Step the patch, the frame and the sheets to the camera, in whole FLIPBOOK_STUDS.
-local function movePatch(x: number, z: number)
+-- Step the patch and the frame to (x, z) and the sheets to (underX, underZ), in whole FLIPBOOK_STUDS. The sheets
+-- centre on the water's centre, not the patch's: they meet in a seam, and the one with its centre behind the camera
+-- draws over the surface, so the seam showed as a line across the sea when they led the view (Studio, 2026-11-05).
+local function moveSheets(underX: number, underZ: number)
+	sheetsX = underX
+	sheetsZ = underZ
+	for index in sheetParts do
+		local layout = sheetLayouts[index]
+		if layout then
+			local at = layout :: { number }
+			sheetCFrames[index] = CFrame.new(underX + at[1], sheetHeights[index], underZ + at[2])
+		else
+			-- One see-through sheet, further along the view than the patch, so it always draws before it.
+			sheetCFrames[index] =
+				CFrame.new(underX + leadX * SHEET_LEAD, sheetHeights[index], underZ + leadZ * SHEET_LEAD)
+		end
+	end
+	Workspace:BulkMoveTo(sheetParts, sheetCFrames, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+local function movePatch(x: number, z: number, underX: number, underZ: number)
 	patchX = x
 	patchZ = z
 	local count = 0
@@ -262,11 +401,16 @@ local function movePatch(x: number, z: number)
 	for index, layout in FRAME_LAYOUT do
 		moveCFrames[count + index] = CFrame.new(x + layout[1], FRAME_Y, z + layout[2])
 	end
-	for index, layout in SHEET_LAYOUT do
-		sheetCFrames[index] = CFrame.new(x + layout[1], SHEET_Y, z + layout[2])
+	if #paints > 0 then
+		setPaintOrigin(1, x, z)
+		for index, layout in FRAME_LAYOUT do
+			setPaintOrigin(index + 1, x + layout[1] + layout[3] * 0.5, z + layout[2] + layout[4] * 0.5)
+		end
+		-- The new origins need the new u in the same frame, or the image jumps for a frame.
+		paintDue = 0
 	end
 	Workspace:BulkMoveTo(moveParts, moveCFrames, Enum.BulkMoveMode.FireCFrameChanged)
-	Workspace:BulkMoveTo(sheetParts, sheetCFrames, Enum.BulkMoveMode.FireCFrameChanged)
+	moveSheets(underX, underZ)
 end
 
 -- The rotation that turns world up into the surface normal for a slope (∂h/∂x, ∂h/∂z): atan of
@@ -284,21 +428,108 @@ local function slopeTilt(slopeX: number, slopeZ: number): (number, number, numbe
 	return -slopeZ * scale, slopeX * scale, w
 end
 
+-- Write grid point `index`'s bones for the sea there, already faded: lifted by `height`, shifted
+-- towards the crests and tilted to the slope, unless that barely changed since they were last written.
+local function setPoint(
+	index: number,
+	height: number,
+	slopeX: number,
+	slopeZ: number,
+	shiftX: number,
+	shiftZ: number,
+	tilted: boolean
+)
+	local tiltX = 0
+	local tiltZ = 0
+	local tiltW = 1
+	if tilted then
+		tiltX, tiltZ, tiltW = slopeTilt(slopeX, slopeZ)
+	end
+	local last = lastHeight[index]
+	-- Near a crest the height barely changes while the shift changes fastest, so test both.
+	if
+		math.abs(height - last) >= EPSILON
+		or math.abs(shiftX - lastShiftX[index]) >= EPSILON
+		or math.abs(shiftZ - lastShiftZ[index]) >= EPSILON
+		or (height == 0 and last ~= 0)
+	then
+		lastHeight[index] = height
+		lastShiftX[index] = shiftX
+		lastShiftZ[index] = shiftZ
+		local bones = pointBones[index]
+		local ups = pointUps[index]
+		local easts = pointEasts[index]
+		local souths = pointSouths[index]
+		for b = 1, #bones do
+			-- Move in world axes, then tilt to the slope in world space: rest⁻¹ · tilt · rest,
+			-- which is the tilt about its axis turned into the bone's rest frame.
+			local move = ups[b] * height + easts[b] * shiftX + souths[b] * shiftZ
+			local axis = easts[b] * tiltX + souths[b] * tiltZ
+			bones[b].Transform = CFrame.new(move.X, move.Y, move.Z, axis.X, axis.Y, axis.Z, tiltW)
+		end
+	end
+end
+
+-- The sea at grid point `index`, over the sea's point (worldX, worldZ), r studs from the water's
+-- centre: the swell and splashes' heave (offset, slope and shift) faded and clamped, plus any rogue
+-- wave near (Rogue.near found `rogues` of them this frame) under its own fade.
+local function drawPoint(
+	index: number,
+	worldX: number,
+	worldZ: number,
+	r: number,
+	now: number,
+	offset: number,
+	slopeX: number,
+	slopeZ: number,
+	shiftX: number,
+	shiftZ: number,
+	rogues: number,
+	tilted: boolean
+)
+	local f = fade(r)
+	local height, sx, sz, hx, hz = 0, 0, 0, 0, 0
+	if f > 0 then
+		height = math.clamp(f * offset, -MAX_OFFSET, MAX_OFFSET)
+		sx = f * slopeX
+		sz = f * slopeZ
+		hx = f * shiftX
+		hz = f * shiftZ
+	end
+	if rogues > 0 then
+		local fr = rogueFade(r)
+		if fr > 0 then
+			fr *= Swell.calm(worldX, worldZ)
+			local rh, rsx, rsz, rhx, rhz = Rogue.sampleNear(worldX, worldZ, now)
+			height += fr * rh
+			sx += fr * rsx
+			sz += fr * rsz
+			hx += fr * rhx
+			hz += fr * rhz
+		end
+	end
+	setPoint(index, height, sx, sz, hx, hz, tilted)
+end
+
 -- A third (tier 1) or half (tier 2) of the bones a frame, or all of them right after the patch
--- stepped, since every bone then sits over a new point of the sea.
-local function updateBones(now: number, cameraPosition: Vector3)
+-- stepped, since every bone then sits over a new point of the sea; and every bone under a dent
+-- still forming.
+local function updateBones(now: number)
 	frameIndex += 1
 	local slices = if refreshAll then 1 elseif tier >= 2 then 2 elseif tier == 1 then 3 else 4
 	local tilted = tier >= 1
 	local slice = frameIndex % slices
 	refreshAll = false
-	local withRipples = tier >= 2
+	local withHeave = Ripples.active()
+	-- Drawing the wave field (Swell.ocean, where the tiles couldn't be made), the patch has no rogue waves: gameplay's
+	-- surface doesn't either.
+	local rogues = if Swell.ocean() then 0 else Rogue.near(centreX, centreZ, now, ROGUE_ZERO)
 	local originX = patchX - HALF
 	local originZ = patchZ - HALF
 	local step = slices * SPACING
 	for j = 0, BONES - 1 do
 		local worldZ = originZ + j * SPACING
-		local dz = worldZ - cameraPosition.Z
+		local dz = worldZ - centreZ
 		-- The row's points in this slice, (i + j) % slices == slice: n of them from i = first.
 		local first = (slice - j) % slices
 		local n = (BONES - 1 - first) // slices + 1
@@ -309,48 +540,54 @@ local function updateBones(now: number, cameraPosition: Vector3)
 		end
 		for k = 1, n do
 			local worldX = x0 + (k - 1) * step
-			local dx = worldX - cameraPosition.X
-			local f = if reached then fade(math.sqrt(dx * dx + dz * dz)) else 0
-			local height = 0
-			local shiftX = 0
-			local shiftZ = 0
-			local tiltX = 0
-			local tiltZ = 0
-			local tiltW = 1
-			if f > 0 then
-				local offset = rowHeight[k]
-				if withRipples then
-					offset += Ripples.sample(worldX, worldZ, now)
-				end
-				height = math.clamp(f * offset, -MAX_OFFSET, MAX_OFFSET)
-				shiftX = f * rowShiftX[k]
-				shiftZ = f * rowShiftZ[k]
-				if tilted then
-					tiltX, tiltZ, tiltW = slopeTilt(f * rowSlopeX[k], f * rowSlopeZ[k])
+			local dx = worldX - centreX
+			local r = math.sqrt(dx * dx + dz * dz)
+			local offset, slopeX, slopeZ, shiftX, shiftZ = 0, 0, 0, 0, 0
+			if reached then
+				offset = rowHeight[k]
+				slopeX = rowSlopeX[k]
+				slopeZ = rowSlopeZ[k]
+				shiftX = rowShiftX[k]
+				shiftZ = rowShiftZ[k]
+				if withHeave and r < ZERO then
+					local heave, heaveX, heaveZ = Ripples.sample(worldX, worldZ, now)
+					offset += heave
+					slopeX += heaveX
+					slopeZ += heaveZ
 				end
 			end
 			local index = first + (k - 1) * slices + j * BONES + 1
-			local last = lastHeight[index]
-			-- Near a crest the height barely changes while the shift changes fastest, so test both.
-			if
-				math.abs(height - last) >= EPSILON
-				or math.abs(shiftX - lastShiftX[index]) >= EPSILON
-				or math.abs(shiftZ - lastShiftZ[index]) >= EPSILON
-				or (height == 0 and last ~= 0)
-			then
-				lastHeight[index] = height
-				lastShiftX[index] = shiftX
-				lastShiftZ[index] = shiftZ
-				local bones = pointBones[index]
-				local ups = pointUps[index]
-				local easts = pointEasts[index]
-				local souths = pointSouths[index]
-				for b = 1, #bones do
-					-- Move in world axes, then tilt to the slope in world space: rest⁻¹ · tilt · rest,
-					-- which is the tilt about its axis turned into the bone's rest frame.
-					local move = ups[b] * height + easts[b] * shiftX + souths[b] * shiftZ
-					local axis = easts[b] * tiltX + souths[b] * tiltZ
-					bones[b].Transform = CFrame.new(move.X, move.Y, move.Z, axis.X, axis.Y, axis.Z, tiltW)
+			drawPoint(index, worldX, worldZ, r, now, offset, slopeX, slopeZ, shiftX, shiftZ, rogues, tilted)
+		end
+	end
+	if not withHeave or slices == 1 then
+		return
+	end
+	-- The points under a fast-moving dent that this frame's slice left out.
+	local minX, minZ, maxX, maxZ = Ripples.hotArea(now)
+	if minX > maxX then
+		return
+	end
+	local i0 = math.max(0, math.ceil((minX - originX) / SPACING))
+	local i1 = math.min(BONES - 1, math.floor((maxX - originX) / SPACING))
+	local j0 = math.max(0, math.ceil((minZ - originZ) / SPACING))
+	local j1 = math.min(BONES - 1, math.floor((maxZ - originZ) / SPACING))
+	for j = j0, j1 do
+		local worldZ = originZ + j * SPACING
+		local dz = worldZ - centreZ
+		for i = i0, i1 do
+			if (i + j) % slices ~= slice then
+				local worldX = originX + i * SPACING
+				local dx = worldX - centreX
+				local r = math.sqrt(dx * dx + dz * dz)
+				if r < ZERO then
+					local offset, slopeX, slopeZ, shiftX, shiftZ = Swell.sample(worldX, worldZ, now)
+					local heave, heaveX, heaveZ = Ripples.sample(worldX, worldZ, now)
+					offset += heave
+					slopeX += heaveX
+					slopeZ += heaveZ
+					local index = i + j * BONES + 1
+					drawPoint(index, worldX, worldZ, r, now, offset, slopeX, slopeZ, shiftX, shiftZ, rogues, tilted)
 				end
 			end
 		end
@@ -376,9 +613,10 @@ local function setSide(newAbove: boolean)
 		if newAbove then
 			topLook(part)
 		else
-			undersideLook(part)
+			frameUndersideLook(part)
 		end
 	end
+	showPaint()
 end
 
 function Surface.init(template: Instance?)
@@ -387,6 +625,8 @@ function Surface.init(template: Instance?)
 	folder.Parent = Workspace
 	local model: Model? = if template and template:IsA("Model") then template else nil
 	usingTemplate = model ~= nil
+	patchTemplate = model
+	surfaceFolder = folder
 	buildPatch(model, folder)
 	for _, part in patchParts do
 		table.insert(moveParts, part)
@@ -401,17 +641,35 @@ function Surface.init(template: Instance?)
 		table.insert(frameParts, part)
 		table.insert(moveParts, part)
 	end
-	for _ in SHEET_LAYOUT do
-		local sheet = Instance.new("Part")
-		sheet.Name = "DepthSheet"
-		sheet.Size = Vector3.new(EXTENT, 1, EXTENT)
-		sheet.Material = Enum.Material.SmoothPlastic
-		sheet.Color = WaterConfig.DEPTH_SHEET_COLOUR
-		prepare(sheet)
-		sheet.LocalTransparencyModifier = 1
-		sheet.Parent = folder
-		table.insert(sheetParts, sheet)
-		table.insert(sheetCFrames, CFrame.identity)
+	-- No template, no swell, so no crests for the paint to follow.
+	if patchTop then
+		addPaint(patchTop)
+		for _, part in frameParts do
+			addPaint(part)
+		end
+	end
+	-- Each level of depth sheet, shallowest first, as four quarters round the patch.
+	-- An opaque level needs no draw order, so it's four sheets out to WATER_EXTENT. See-through pieces drew over or
+	-- under the surface by where their centres fell, which showed a dark rectangle where they met (Studio, 2026-11-05),
+	-- so a see-through level is one sheet, as big as a part can be.
+	for level, depth in WaterConfig.DEPTH_SHEET_DEPTHS do
+		local transparency = WaterConfig.DEPTH_SHEET_TRANSPARENCY[level] or 0
+		local pieces: { any } = if transparency > 0 then { false } else SHEET_LAYOUT
+		for _, layout in pieces do
+			local sheet = Instance.new("Part")
+			sheet.Name = "DepthSheet"
+			sheet.Size = if layout then Vector3.new(EXTENT, 1, EXTENT) else Vector3.new(2048, 1, 2048)
+			sheet.Material = Enum.Material.SmoothPlastic
+			sheet.Color = WaterConfig.DEPTH_SHEET_COLOUR
+			prepare(sheet)
+			sheet.Transparency = transparency
+			sheet.LocalTransparencyModifier = 1
+			sheet.Parent = folder
+			table.insert(sheetParts, sheet)
+			table.insert(sheetHeights, SEA - depth - 0.5)
+			table.insert(sheetLayouts, layout)
+			table.insert(sheetCFrames, CFrame.identity)
+		end
 	end
 	for index = 1, #moveParts do
 		moveCFrames[index] = CFrame.identity
@@ -436,7 +694,11 @@ function Surface.start(newTier: number)
 	refreshAll = true
 	Flipbook.setTier(newTier)
 	flattenBones()
-	setVisible(true)
+	-- While the tile sea draws (Surface.setTiles), the patch, its frame and its paint stay hidden. A graphics change
+	-- starts the patch again at its new tier, and showing it then left a flat sea standing in the tiles' troughs, as
+	-- update() never hides it while the tiles draw (the user, 2026-11-13: "Changing graphics settings bugs out the
+	-- water").
+	setVisible(not tiles)
 end
 
 function Surface.stop()
@@ -446,43 +708,256 @@ function Surface.stop()
 	showSheets(false)
 end
 
--- Height of the drawn surface at (x, z): sea level plus the faded swell. Ripples are left out,
--- as the spec says for the camera-crossing test. The bones are drawn shifted towards the crests,
--- so the sea's point that ends up over (x, z) is found by undoing the shift once.
-function Surface.drawnHeight(x: number, z: number, now: number, cameraPosition: Vector3): number
+-- Height of the drawn surface at (x, z): sea level plus the swell, faded with distance from the
+-- water's centre, and any rogue wave under its own fade. Splashes' heave is left out, so a shark's own
+-- dent can't read as a crossing. The bones are drawn shifted towards the crests, so the sea's point
+-- that ends up over (x, z) is found by undoing the shift once.
+function Surface.drawnHeight(x: number, z: number, now: number): number
+	if tiles then
+		return SEA + Swell.height(x, z, now)
+	end
 	if not running or boneCount == 0 then
 		return SEA
 	end
-	local dx = x - cameraPosition.X
-	local dz = z - cameraPosition.Z
-	local f = fade(math.sqrt(dx * dx + dz * dz))
-	if f <= 0 then
+	local dx = x - centreX
+	local dz = z - centreZ
+	local r = math.sqrt(dx * dx + dz * dz)
+	local f = fade(r)
+	if Swell.ocean() then
+		-- The patch drawn from the wave field, where the tiles couldn't be made: gameplay's surface, which undoes the
+		-- field's shift four times over (once leaves up to 2 studs), faded and held as the bones are.
+		if f <= 0 then
+			return SEA
+		end
+		return SEA + math.clamp(f * Swell.height(x, z, now), -MAX_OFFSET, MAX_OFFSET)
+	end
+	local fr = if Rogue.ON then rogueFade(r) * Swell.calm(x, z) else 0
+	if f <= 0 and fr <= 0 then
 		return SEA
 	end
 	local shiftX, shiftZ = Swell.shift(x, z, now)
-	return SEA + math.clamp(f * Swell.offset(x - f * shiftX, z - f * shiftZ, now), -MAX_OFFSET, MAX_OFFSET)
+	local sx, sz = f * shiftX, f * shiftZ
+	if fr > 0 then
+		local rogueX, rogueZ = Rogue.shift(x, z, now)
+		sx += fr * rogueX
+		sz += fr * rogueZ
+	end
+	local height = math.clamp(f * Swell.offset(x - sx, z - sz, now), -MAX_OFFSET, MAX_OFFSET)
+	if fr > 0 then
+		height += fr * Rogue.offset(x - sx, z - sz, now)
+	end
+	return SEA + height
 end
 
--- The drawn surface at (x, z): its height, as drawnHeight gives it, and its slope along x and z,
--- for things laid flat on it such as foam.
-function Surface.drawnSurface(x: number, z: number, now: number, cameraPosition: Vector3): (number, number, number)
-	if not running or boneCount == 0 then
-		return SEA, 0, 0
+-- The mesh's height as drawn now at (x, z), from what its bones were last given: splashes' heave, the slices bones wait
+-- for and all. Between bones the mesh is straight lines, up to a stud or so off the swell's own curve (drawnHeight), and
+-- foam laid by that curve floated and sank (Studio, 2026-11-05). The bones are shifted sideways, so this first finds the
+-- grid point that ends up over (x, z). Costs no trigonometry. Off the patch the sea is flat.
+local function meshHeight(x: number, z: number): number
+	if tiles then
+		return SEA + Swell.height(x, z, tilesNow)
 	end
-	local dx = x - cameraPosition.X
-	local dz = z - cameraPosition.Z
-	local f = fade(math.sqrt(dx * dx + dz * dz))
-	if f <= 0 then
-		return SEA, 0, 0
+	local originX = patchX - HALF
+	local originZ = patchZ - HALF
+	local u = (x - originX) / SPACING
+	local v = (z - originZ) / SPACING
+	local last = BONES - 1
+	for _ = 1, 2 do
+		if not (u >= 0 and v >= 0 and u < last and v < last) then
+			return SEA
+		end
+		local i = u // 1
+		local j = v // 1
+		local fu = u - i
+		local fv = v - j
+		local k = i + j * BONES + 1
+		local w0 = (1 - fu) * (1 - fv)
+		local w1 = fu * (1 - fv)
+		local w2 = (1 - fu) * fv
+		local w3 = fu * fv
+		local shiftX = lastShiftX[k] * w0
+			+ lastShiftX[k + 1] * w1
+			+ lastShiftX[k + BONES] * w2
+			+ lastShiftX[k + BONES + 1] * w3
+		local shiftZ = lastShiftZ[k] * w0
+			+ lastShiftZ[k + 1] * w1
+			+ lastShiftZ[k + BONES] * w2
+			+ lastShiftZ[k + BONES + 1] * w3
+		u = (x - shiftX - originX) / SPACING
+		v = (z - shiftZ - originZ) / SPACING
 	end
-	local shiftX, shiftZ = Swell.shift(x, z, now)
-	local height, slopeX, slopeZ = Swell.sample(x - f * shiftX, z - f * shiftZ, now)
-	return SEA + math.clamp(f * height, -MAX_OFFSET, MAX_OFFSET), f * slopeX, f * slopeZ
+	if not (u >= 0 and v >= 0 and u < last and v < last) then
+		return SEA
+	end
+	local i = u // 1
+	local j = v // 1
+	local fu = u - i
+	local fv = v - j
+	local k = i + j * BONES + 1
+	return SEA
+		+ lastHeight[k] * (1 - fu) * (1 - fv)
+		+ lastHeight[k + 1] * fu * (1 - fv)
+		+ lastHeight[k + BONES] * (1 - fu) * fv
+		+ lastHeight[k + BONES + 1] * fu * fv
+end
+
+Surface.meshHeight = meshHeight
+
+-- The flat plane that best fits the mesh over a rectangle round (x, z), reaching `along` studs each way along the level
+-- heading (alongX, alongZ) and `across` each way across it: its height at the centre, and its slope along x and z. For
+-- things laid flat over more of the sea than one point can speak for, so they don't float at one end and sink at the other.
+function Surface.meshPlane(
+	x: number,
+	z: number,
+	alongX: number,
+	alongZ: number,
+	along: number,
+	across: number
+): (number, number, number)
+	local middle = meshHeight(x, z)
+	local ahead = meshHeight(x + alongX * along, z + alongZ * along)
+	local behind = meshHeight(x - alongX * along, z - alongZ * along)
+	local left = meshHeight(x - alongZ * across, z + alongX * across)
+	local right = meshHeight(x + alongZ * across, z - alongX * across)
+	local slopeAlong = (ahead - behind) / (2 * along)
+	local slopeAcross = (left - right) / (2 * across)
+	return (middle + ahead + behind + left + right) / 5,
+		slopeAlong * alongX - slopeAcross * alongZ,
+		slopeAlong * alongZ + slopeAcross * alongX
 end
 
 -- Whether the surface is drawn with a swell: at every tier, given the patch template.
 function Surface.hasSwell(): boolean
-	return running and boneCount > 0
+	return tiles or (running and boneCount > 0)
+end
+
+-- The patch again, from its template, after freePatch: only for a sea handed back from the tiles, which outside
+-- Studio never happens (the server's SeaKind goes to "ride" once and stays).
+local function restorePatch()
+	if not patchFreed then
+		return
+	end
+	patchFreed = false
+	local folder = surfaceFolder
+	if not folder then
+		return
+	end
+	buildPatch(patchTemplate, folder)
+	table.clear(moveParts)
+	table.clear(moveCFrames)
+	for _, part in patchParts do
+		table.insert(moveParts, part)
+	end
+	for _, part in frameParts do
+		table.insert(moveParts, part)
+	end
+	for index = 1, #moveParts do
+		moveCFrames[index] = CFrame.identity
+	end
+	if patchTop then
+		addPaint(patchTop)
+		for _, part in frameParts do
+			addPaint(part)
+		end
+	end
+end
+
+-- While the tile sea draws, the patch does nothing: it's out of sight and never stepped. Once the tiles are the sea
+-- for good, the map's client calls this, and the patch's two skinned meshes, their bones and the sea's paint go:
+-- about 180 instances and two meshes of 2,401 vertices each that a client otherwise holds all session for a sea it
+-- never draws. The frame's four plain parts and the depth sheets stay (the sheets are the deep water under
+-- see-through tiles), and so does the template, to make the patch from again if the tiles are ever taken away.
+function Surface.freePatch()
+	if patchFreed or not tiles or not usingTemplate then
+		return
+	end
+	patchFreed = true
+	for _, texture in paints do
+		texture:Destroy()
+	end
+	table.clear(paints)
+	table.clear(paintParts)
+	table.clear(paintOriginX)
+	local model = patchModel
+	patchModel = nil
+	if model then
+		model:Destroy()
+	end
+	table.clear(patchParts)
+	table.clear(patchOffsets)
+	patchTop = nil
+	patchBottom = nil
+	boneCount = 0
+	for index = 1, BONES * BONES do
+		pointBones[index] = {}
+		pointUps[index] = {}
+		pointEasts[index] = {}
+		pointSouths[index] = {}
+		lastHeight[index] = 0
+		lastShiftX[index] = 0
+		lastShiftZ[index] = 0
+	end
+	table.clear(moveParts)
+	table.clear(moveCFrames)
+	for index, part in frameParts do
+		moveParts[index] = part
+		moveCFrames[index] = CFrame.identity
+	end
+end
+
+-- Whether the patch has been let go (for the sea's playtest).
+function Surface.patchFreed(): boolean
+	return patchFreed
+end
+
+-- Hands the sea over to the FFT tile water, or takes it back.
+function Surface.setTiles(on: boolean)
+	if on == tiles then
+		return
+	end
+	tiles = on
+	if on then
+		flattenBones()
+		setVisible(false)
+		showSheets(false)
+	elseif running then
+		restorePatch()
+		patchX = math.huge
+		patchZ = math.huge
+		refreshAll = true
+		setVisible(true)
+	end
+end
+
+function Surface.tiles(): boolean
+	return tiles
+end
+
+-- How see-through the sea is, 0 to 1 (WaterConfig.SURFACE_TRANSPARENCY until a player's setting says): the patch's
+-- top and the frame's, the underside from it, and whether the tile seas have sheets under them.
+function Surface.setTransparency(t: number)
+	t = math.clamp(t, 0, 1)
+	if t == topClear then
+		return
+	end
+	topClear = t
+	if patchTop then
+		patchTop.Transparency = topClear
+	end
+	if patchBottom then
+		patchBottom.Transparency = underClear()
+	end
+	for _, part in frameParts do
+		if above then
+			part.Transparency = topClear
+		else
+			frameUndersideLook(part)
+		end
+	end
+end
+
+function Surface.transparency(): number
+	return topClear
 end
 
 -- The water tier the surface runs at, or -1 when it isn't running.
@@ -493,16 +968,16 @@ end
 -- Make the next particles from a flat emitter (one facing along its vertical velocity) move up and
 -- down with the drawn surface at (x, z): the surface's vertical speed and acceleration there, read
 -- from three samples of its height. Such particles stay on a swelling surface for a few seconds.
-function Surface.ride(particles: ParticleEmitter, x: number, z: number, now: number, cameraPosition: Vector3)
+function Surface.ride(particles: ParticleEmitter, x: number, z: number, now: number)
 	if not Surface.hasSwell() then
 		particles.EmissionDirection = Enum.NormalId.Top
 		particles.Speed = STILL_SPEED
 		particles.Acceleration = Vector3.zero
 		return
 	end
-	local before = Surface.drawnHeight(x, z, now - RIDE_DT, cameraPosition)
-	local here = Surface.drawnHeight(x, z, now, cameraPosition)
-	local after = Surface.drawnHeight(x, z, now + RIDE_DT, cameraPosition)
+	local before = Surface.drawnHeight(x, z, now - RIDE_DT)
+	local here = Surface.drawnHeight(x, z, now)
+	local after = Surface.drawnHeight(x, z, now + RIDE_DT)
 	local speed = (after - before) / (2 * RIDE_DT)
 	particles.EmissionDirection = if speed >= 0 then Enum.NormalId.Top else Enum.NormalId.Bottom
 	local step = math.clamp(math.round(math.abs(speed) / RIDE_SPEED_STEP), 0, #RIDE_SPEEDS)
@@ -510,9 +985,105 @@ function Surface.ride(particles: ParticleEmitter, x: number, z: number, now: num
 	particles.Acceleration = Vector3.new(0, (after - 2 * here + before) / (RIDE_DT * RIDE_DT), 0)
 end
 
+-- The shark the camera follows, or nil to centre the water on the camera (Surface.update).
+function Surface.setFocus(point: Vector3?)
+	focus = point
+end
+
+-- The water's centre, x and z: where the swell is drawn around, and fades from.
+function Surface.centre(): (number, number)
+	return centreX, centreZ
+end
+
 -- surfaceY is the drawn surface's height under the camera, Surface.drawnHeight there.
-function Surface.update(now: number, cameraPosition: Vector3, surfaceY: number)
+-- The colour of the sea's top where the camera is. Called every frame with an eased colour, so it writes the parts
+-- only when it's moved by a couple of levels.
+function Surface.setTopColour(colour: Color3)
+	local most = 2 / 255
+	if
+		math.abs(colour.R - topColour.R) < most
+		and math.abs(colour.G - topColour.G) < most
+		and math.abs(colour.B - topColour.B) < most
+	then
+		return
+	end
+	topColour = colour
+	if patchTop then
+		patchTop.Color = colour
+	end
+	if above then
+		for _, part in frameParts do
+			part.Color = colour
+		end
+	end
+end
+
+-- UnderwaterFx says whether the sun is up, so whether there are rays for the frame to stay out of the way of.
+function Surface.setFrameOpaque(opaque: boolean)
+	if opaque == frameOpaque then
+		return
+	end
+	frameOpaque = opaque
+	if not above then
+		for _, part in frameParts do
+			frameUndersideLook(part)
+		end
+	end
+end
+
+-- The point the patch centres on: PATCH_LEAD ahead of the camera along the axis it most faces, or the water's
+-- centre if that's already further along (a big shark's far camera). Swells out of view behind the camera aren't
+-- drawn, which only a camera looking back past straight up or down could notice.
+local function leadPoint(cameraPosition: Vector3, look: Vector3): (number, number)
+	local lookX = look.X
+	local lookZ = look.Z
+	local bestX = if math.abs(lookX) >= math.abs(lookZ) then math.sign(lookX) else 0
+	local bestZ = if math.abs(lookX) >= math.abs(lookZ) then 0 else math.sign(lookZ)
+	if bestX * lookX + bestZ * lookZ > leadX * lookX + leadZ * lookZ + LEAD_HYSTERESIS then
+		leadX = bestX
+		leadZ = bestZ
+	end
+	local pull = (centreX - cameraPosition.X) * leadX + (centreZ - cameraPosition.Z) * leadZ
+	local lead = math.max(PATCH_LEAD - pull, 0)
+	return centreX + leadX * lead, centreZ + leadZ * lead
+end
+
+function Surface.update(now: number, cameraPosition: Vector3, cameraLook: Vector3, surfaceY: number)
 	if not running then
+		return
+	end
+	-- The water's centre: the camera, or FOCUS_REACH short of a shark further off than that.
+	centreX = cameraPosition.X
+	centreZ = cameraPosition.Z
+	if focus then
+		local dx = focus.X - centreX
+		local dz = focus.Z - centreZ
+		local distance = math.sqrt(dx * dx + dz * dz)
+		if distance > FOCUS_REACH then
+			local pull = (distance - FOCUS_REACH) / distance
+			centreX += dx * pull
+			centreZ += dz * pull
+		end
+	end
+	if tiles then
+		tilesNow = now
+		-- Under a see-through tile sea, seen from above, the opaque sheets are the deep water, so nothing below shows
+		-- as if through air. Which side the camera is on, with the patch's hysteresis, so a camera skimming the waves
+		-- doesn't flicker them.
+		if tileAbove and cameraPosition.Y < surfaceY - HYSTERESIS then
+			tileAbove = false
+		elseif not tileAbove and cameraPosition.Y > surfaceY + HYSTERESIS then
+			tileAbove = true
+		end
+		local deep = topClear > 0 and tileAbove
+		setSheets(if deep then 2 else 0)
+		if deep then
+			local underX = math.round(centreX / STEP) * STEP
+			local underZ = math.round(centreZ / STEP) * STEP
+			if underX ~= sheetsX or underZ ~= sheetsZ then
+				moveSheets(underX, underZ)
+			end
+		end
 		return
 	end
 	local show = cameraPosition.Y > SEA - WaterConfig.HIDE_DEPTH
@@ -535,10 +1106,14 @@ function Surface.update(now: number, cameraPosition: Vector3, surfaceY: number)
 	-- From below, the sheets would be a floor under the camera; they only fake depth from above.
 	showSheets(above)
 
-	local x = math.round(cameraPosition.X / STEP) * STEP
-	local z = math.round(cameraPosition.Z / STEP) * STEP
-	if x ~= patchX or z ~= patchZ then
-		movePatch(x, z)
+	local x, z = leadPoint(cameraPosition, cameraLook)
+	x = math.round(x / STEP) * STEP
+	z = math.round(z / STEP) * STEP
+	local underX = math.round(centreX / STEP) * STEP
+	local underZ = math.round(centreZ / STEP) * STEP
+	if x ~= patchX or z ~= patchZ or underX ~= sheetsX or underZ ~= sheetsZ then
+		-- A change of lead moves the patch, so the one-piece sheet follows with it here.
+		movePatch(x, z, underX, underZ)
 		refreshAll = true
 	end
 	if Flipbook.isAvailable() then
@@ -547,8 +1122,15 @@ function Surface.update(now: number, cameraPosition: Vector3, surfaceY: number)
 			showFrame(index)
 		end
 	end
+	if paintShown and now >= paintDue then
+		paintDue = now + PAINT_INTERVAL
+		local along = Swell.firstCrestX(now)
+		for index, texture in paints do
+			texture.OffsetStudsU = (along - paintOriginX[index]) % PAINT
+		end
+	end
 	if boneCount > 0 then
-		updateBones(now, cameraPosition)
+		updateBones(now)
 	end
 end
 

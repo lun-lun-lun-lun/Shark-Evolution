@@ -1,14 +1,16 @@
 --!strict
 -- Spec: wiki/systems/rendering.md (Depth zones) and wiki/systems/water.md (Look)
 -- Underwater dressing that the engine animates: marine snow and drifting bubbles in boxes around
--- the camera, sun rays, Snell's window (the bright disc of sky overhead) and the sun's glow.
+-- the camera (the bubbles' leads it as it moves), sun rays, Snell's window (the bright disc of sky
+-- overhead) and the sun's glow.
 -- The rays follow real ones and Subnautica's shallows (2026-10-31): curtains of thin, soft shafts
 -- hanging from just under the drawn surface along the sunlight's refracted direction, so in
 -- perspective they meet at the sun's glow above and at the point opposite it below. They fade
 -- with depth and distance, and are far brighter seen
 -- towards the sun, as water scatters light mostly forwards. They stay put in the world, wrapping
--- round the camera only where they're faded out, so none pops in when the camera turns. Each frame
--- updates a third of the rays, with a top position and a brightness each, and moves the sun's glow.
+-- round the camera only where they're faded out, so none pops in when the camera turns, and however
+-- fast the camera moves each changes brightness at a limited rate. Each frame
+-- updates a fifth of the rays, with a top position and a brightness each, and moves the sun's glow.
 -- The parts that follow the camera move together in one BulkMoveTo.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -41,23 +43,31 @@ local SUN_BRIGHTNESS = 2.5
 -- Sun rays: a jittered RAY_GRID × RAY_GRID grid of them over a square RAY_SPAN studs either side of
 -- the camera, measured where each ray crosses the camera's depth. One that leaves the square wraps
 -- to its far side.
-local RAY_GRID = 5
+local RAY_GRID = WaterConfig.RAY_GRID
 local RAY_COUNT = RAY_GRID * RAY_GRID
-local RAY_SPAN = 64
+local RAY_SPAN = WaterConfig.RAY_SPAN
 -- Rays fade out between these horizontal distances from the camera, so they're gone before they wrap.
-local RAY_FADE_START = 34
-local RAY_FADE_END = 58
+local RAY_FADE_START = WaterConfig.RAY_FADE_START
+local RAY_FADE_END = WaterConfig.RAY_FADE_END
 -- A ray whose line passes within half its width plus RAY_CLEAR of the camera vanishes, fading over
 -- the next RAY_CLEAR_FADE studs, so the camera never swims through a slab of light or sees one end-on.
-local RAY_CLEAR = 2
-local RAY_CLEAR_FADE = 10
--- Tops hang RAY_TOP_GAP under the drawn surface and follow it, a third of the rays each frame,
+local RAY_CLEAR = WaterConfig.RAY_CLEAR
+local RAY_CLEAR_FADE = WaterConfig.RAY_CLEAR_FADE
+-- Tops hang RAY_TOP_GAP under the drawn surface and follow it, one RAY_SLICES-th of the rays each frame,
 -- swaying up to RAY_SWAY studs across the sunlight. Their far ends stay put, so the swell and the
 -- sway tilt them a little, as passing waves do real ones.
 local RAY_TOP_GAP = 0.6
-local RAY_SLICES = 3
+local RAY_SLICES = WaterConfig.RAY_SLICES
+-- How many frames it takes to go round every ray: RAY_SLICES, or twice that at water tier 0 (UnderwaterFx.setTier).
+local raySlices = RAY_SLICES
+-- At water tier 0 every other ray stays dark: half the see-through shafts for a weak phone to draw over the sea.
+local rayEvery = 1
 local RAY_SWAY = 1.2
-local RAY_BRIGHTNESS = 2.5
+local RAY_BRIGHTNESS = WaterConfig.RAY_BRIGHTNESS
+-- At most this much brightness a second, so a ray never comes on faster than RAY_FADE_TIME.
+local RAY_SLEW = RAY_BRIGHTNESS / WaterConfig.RAY_FADE_TIME
+-- Dimmer than this a ray is switched off, which saves drawing it.
+local RAY_OFF = 0.02
 -- Forward scattering: a ray seen towards the sun is at full brightness, one seen across the sunlight
 -- about a third, and one seen away from the sun RAY_AWAY. Judged by the view to a point RAY_LOOK
 -- studs down the ray, near its brightest.
@@ -83,14 +93,22 @@ local RAY_FADE_ALONG = NumberSequence.new({
 -- Whiter near the surface, bluer deeper down, as water takes the red out of sunlight first.
 local RAY_COLOURS = ColorSequence.new(Color3.fromRGB(225, 248, 255), Color3.fromRGB(140, 215, 255))
 
--- Drifting bubbles rise at a steady 1.2–2.2 studs a second, near real bubbles' 0.2–0.3 m/s, from a box
--- that stays at least BUBBLE_CEILING under the surface, so they fade out before they could reach the air.
-local BUBBLE_BOX = Vector3.new(70, 24, 70)
-local BUBBLE_CEILING = 14
+-- Drifting bubbles rise at a steady speed, the bigger the faster (0.9 to 2.3 studs a second, near real bubbles'
+-- 0.2–0.3 m/s), from a box that stays at least BUBBLE_CEILING under the surface, so they fade out before they could
+-- reach the air. Each comes from one of WaterConfig.BUBBLE_BANDS, an emitter each, picked by its share.
+local BUBBLE_BOX = WaterConfig.BUBBLE_BOX
+local BUBBLE_CEILING = WaterConfig.BUBBLE_CEILING
+local BUBBLE_REST_LIFE = NumberRange.new(WaterConfig.BUBBLE_REST_LIFE[1], WaterConfig.BUBBLE_REST_LIFE[2])
+local BUBBLE_SWIM_LIFE = NumberRange.new(WaterConfig.BUBBLE_SWIM_LIFE[1], WaterConfig.BUBBLE_SWIM_LIFE[2])
+-- Back to the resting bubbles below this share of BUBBLE_SWIM_SPEED, so they don't switch to and fro.
+local BUBBLE_REST_SHARE = 0.6
 -- The snow and bubble boxes follow the camera in steps of BOX_STEP studs rather than every frame:
--- their flakes and bubbles spawn anywhere in a box 60–70 studs across, so a step shifts where they
--- spawn by at most 3% of it, and moving a part costs about 5 µs (Studio, 2026-10-31).
+-- their flakes and bubbles spawn anywhere in a box 44–60 studs across, so a step shifts where they
+-- spawn by at most 9% of it, and moving a part costs about 5 µs (Studio, 2026-10-31).
 local BOX_STEP = 4
+-- The camera's velocity, for the bubble box's lead, is smoothed over this many seconds.
+local LEAD_SMOOTHING = 0.25
+local BUBBLE_BATCH = WaterConfig.BUBBLE_BATCH
 
 local snowPart: Part
 local snow: ParticleEmitter
@@ -99,7 +117,27 @@ local bubbleAt = Vector3.new(math.huge, 0, 0)
 local moveParts: { BasePart } = table.create(4)
 local moveCFrames: { CFrame } = table.create(4)
 local bubblePart: Part
-local bubbles: ParticleEmitter
+local bubbleBands: { ParticleEmitter } = {}
+-- Each band's chance, smallest first, summed to 1.
+local BAND_ODDS: { number } = {}
+do
+	local total = 0
+	for k, band in WaterConfig.BUBBLE_BANDS do
+		total += band.share
+		BAND_ODDS[k] = total
+	end
+	for k in BAND_ODDS do
+		BAND_ODDS[k] /= total
+	end
+end
+local bandRandom = Random.new()
+local bubblesSwimming = false
+local bubbleRate = WaterConfig.BUBBLE_REST_RATE
+-- Bubbles owed since the last batch.
+local bubbleDue = 0
+local fillBubbles = false
+local lastCamera = Vector3.zero
+local cameraVelocity = Vector3.zero
 local rayHolder: Part
 local rayTops: { Attachment } = {}
 local rayBottoms: { Attachment } = {}
@@ -170,12 +208,22 @@ local function setDirection(direction: Vector3)
 	end
 end
 
+-- 0 to 1 over x from 0 to 1, flat at both ends, so a fade has no visible start or stop.
+local function ease(x: number): number
+	if x <= 0 then
+		return 0
+	elseif x >= 1 then
+		return 1
+	end
+	return x * x * (3 - 2 * x)
+end
+
 -- Hang ray `index` from just under the drawn surface, swayed; `whole` also places its far end.
-local function hangRay(index: number, now: number, cameraPosition: Vector3, whole: boolean)
+local function hangRay(index: number, now: number, whole: boolean)
 	local sway = RAY_SWAY * math.sin(now * raySwayRate[index] + raySwayPhase[index])
 	local x = rayX[index] + raySideX * sway
 	local z = rayZ[index] + raySideZ * sway
-	rayTops[index].WorldPosition = Vector3.new(x, Surface.drawnHeight(x, z, now, cameraPosition) - RAY_TOP_GAP, z)
+	rayTops[index].WorldPosition = Vector3.new(x, Surface.drawnHeight(x, z, now) - RAY_TOP_GAP, z)
 	if whole then
 		rayBottoms[index].WorldPosition = Vector3.new(rayX[index], SEA - RAY_TOP_GAP, rayZ[index])
 			+ rayDirection * rayLength[index]
@@ -207,33 +255,61 @@ function UnderwaterFx.init()
 	snow.Enabled = false
 	snow.Parent = snowPart
 
-	-- Bubbles: a few at a time, rising at a steady speed and swelling a little as they go.
+	-- Bubbles: a few at a time, rising at a steady speed and swelling a little as they go. They come from Emit
+	-- rather than Rate, whose particles don't draw at the lowest graphics levels (Studio, 2026-11-03).
+	-- Big enough from the start to see from across the box: from 0.15 studs, a new one was under 3 pixels wide past
+	-- about 15 studs away, so a burst seemed to take 1.5 s to arrive (Studio, 2026-11-05).
+	-- Of many sizes, each wobbling as it rises (2026-11-12, after a video the user sent of bold, wobbling bubbles):
+	-- squeezed one way and then the other, less each time. Since 2026-11-14 in bands, each its own emitter, from specks
+	-- to 3 studs across, and on the swim effects' flipbook, a lumpy bubble changing shape (WaterConfig.BUBBLE_BANDS).
 	bubblePart = invisiblePart("BubbleBox", BUBBLE_BOX)
-	bubbles = Instance.new("ParticleEmitter")
-	bubbles.Texture = FxTextures.FxBubble
-	bubbles.Shape = Enum.ParticleEmitterShape.Box
-	bubbles.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-	bubbles.EmissionDirection = Enum.NormalId.Top
-	bubbles.Rate = 10
-	bubbles.Lifetime = NumberRange.new(4, 6)
-	bubbles.Speed = NumberRange.new(1.2, 2.2)
-	bubbles.SpreadAngle = Vector2.new(10, 10)
-	bubbles.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.15, 0.1),
-		NumberSequenceKeypoint.new(1, 0.35, 0.2),
-	})
-	bubbles.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.15, 0.15),
-		NumberSequenceKeypoint.new(0.75, 0.25),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	bubbles.Color = ColorSequence.new(Color3.fromRGB(225, 245, 255))
-	bubbles.LightEmission = 0.3
-	bubbles.LightInfluence = 0.5
-	bubbles.LockedToPart = false
-	bubbles.Enabled = false
-	bubbles.Parent = bubblePart
+	for index, band in WaterConfig.BUBBLE_BANDS do
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Name = "Bubbles" .. index
+		emitter.Texture = WaterConfig.BUBBLE_FLIP
+		emitter.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8
+		emitter.FlipbookMode = Enum.ParticleFlipbookMode.Loop
+		emitter.FlipbookStartRandom = true
+		emitter.FlipbookFramerate = NumberRange.new(band.fps[1], band.fps[2])
+		emitter.Shape = Enum.ParticleEmitterShape.Box
+		emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+		emitter.EmissionDirection = Enum.NormalId.Top
+		emitter.Rate = 0
+		emitter.Lifetime = NumberRange.new(BUBBLE_REST_LIFE.Min * band.life, BUBBLE_REST_LIFE.Max * band.life)
+		emitter.Speed = NumberRange.new(band.rise[1], band.rise[2])
+		emitter.SpreadAngle = Vector2.new(10, 10)
+		local size, vary = band.size, band.vary
+		emitter.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, size[1], size[1] * vary),
+			NumberSequenceKeypoint.new(0.3, size[2], size[2] * vary),
+			NumberSequenceKeypoint.new(1, size[3], size[3] * vary),
+		})
+		local w = band.wobble
+		emitter.Squash = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, w),
+			NumberSequenceKeypoint.new(0.2, -w * 0.9),
+			NumberSequenceKeypoint.new(0.42, w * 0.73),
+			NumberSequenceKeypoint.new(0.66, -w * 0.55),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		-- Turned only a little, so the flipbook's light stays up and to the left, as the sun's is.
+		emitter.Rotation = NumberRange.new(-25, 25)
+		emitter.RotSpeed = NumberRange.new(-20, 20)
+		emitter.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.05, 0.15),
+			NumberSequenceKeypoint.new(0.75, 0.25),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		emitter.Color = ColorSequence.new(Color3.fromRGB(225, 245, 255))
+		emitter.LightEmission = 0.45
+		emitter.LightInfluence = 0.35
+		emitter.Brightness = 2.4
+		emitter.LockedToPart = false
+		emitter.Enabled = false
+		emitter.Parent = bubblePart
+		bubbleBands[index] = emitter
+	end
 
 	-- Sun rays: additive, each textured as a curtain of thin shafts.
 	rayHolder = invisiblePart("SunRays", Vector3.one)
@@ -335,6 +411,14 @@ end
 
 -- The window and the sun's glow are part of the mesh surface, whose underside hides the sky;
 -- Terrain water draws its own, and with no surface the engine's sun shows.
+-- The water tier (0 to 2): at tier 0 the rays are gone round half as often, each catching up for the frames it sat
+-- out, and every other one stays dark.
+function UnderwaterFx.setTier(tier: number)
+	raySlices = if tier <= 0 then 2 * RAY_SLICES else RAY_SLICES
+	rayEvery = if tier <= 0 then 2 else 1
+	raySlice = 0
+end
+
 function UnderwaterFx.setWindow(enabled: boolean)
 	windowEnabled = enabled
 end
@@ -350,7 +434,7 @@ local function setRays(on: boolean)
 	end
 end
 
-local function updateRays(cameraPosition: Vector3, now: number)
+local function updateRays(cameraPosition: Vector3, now: number, dt: number)
 	local cameraX = cameraPosition.X
 	local cameraY = cameraPosition.Y
 	local cameraZ = cameraPosition.Z
@@ -360,10 +444,12 @@ local function updateRays(cameraPosition: Vector3, now: number)
 	-- How far along a ray, from the surface, it reaches the camera's depth.
 	local reach = (SEA - cameraY) / math.max(-dirY, 0.2)
 	local level = RAY_BRIGHTNESS * rayLevel * raySun
-	-- A third of the rays a frame, or all of them after a change.
-	raySlice = raySlice % RAY_SLICES + 1
+	-- One raySlices-th of the rays a frame, or all of them after a change.
+	raySlice = raySlice % raySlices + 1
 	local first = if rehangAll then 1 else raySlice
-	local step = if rehangAll then 1 else RAY_SLICES
+	local step = if rehangAll then 1 else raySlices
+	-- How far a ray's brightness may move, since it was last updated `step` frames ago.
+	local slew = RAY_SLEW * dt * step
 	for index = first, RAY_COUNT, step do
 		local x = rayX[index]
 		local z = rayZ[index]
@@ -384,12 +470,11 @@ local function updateRays(cameraPosition: Vector3, now: number)
 			relZ = wrapped
 			moved = true
 		end
-		hangRay(index, now, cameraPosition, moved)
 
 		local brightness = 0
 		local distance = math.sqrt(relX * relX + relZ * relZ)
-		if level > 0 and distance < RAY_FADE_END then
-			local fade = math.min((RAY_FADE_END - distance) / (RAY_FADE_END - RAY_FADE_START), 1)
+		if level > 0 and distance < RAY_FADE_END and index % rayEvery == 0 then
+			local fade = ease((RAY_FADE_END - distance) / (RAY_FADE_END - RAY_FADE_START))
 			-- Clear of the camera: its distance from the ray's line.
 			local topY = SEA - RAY_TOP_GAP
 			local wx = cameraX - x
@@ -400,7 +485,7 @@ local function updateRays(cameraPosition: Vector3, now: number)
 			local py = wy - along * dirY
 			local pz = wz - along * dirZ
 			local clear = math.sqrt(px * px + py * py + pz * pz) - rayHalfWidth[index] - RAY_CLEAR
-			fade *= math.clamp(clear / RAY_CLEAR_FADE, 0, 1)
+			fade *= ease(clear / RAY_CLEAR_FADE)
 			if fade > 0 then
 				-- Forward scattering: how nearly the view to the ray looks towards the sun.
 				local vx = x + dirX * RAY_LOOK - cameraX
@@ -415,20 +500,76 @@ local function updateRays(cameraPosition: Vector3, now: number)
 			end
 		end
 		local shown = rayShown[index]
-		if brightness < 0.002 then
+		-- Hung from the surface only if it shows, is about to, or has moved: a dark ray's top can wait where it is (its
+		-- place under the swell costs a wave's height and an engine call, for nothing anyone sees).
+		if moved or brightness > 0 or shown > 0 then
+			hangRay(index, now, moved)
+		end
+		-- A ray that just wrapped or was rehung is somewhere new: it starts from nothing there.
+		if moved and shown > 0 then
+			rays[index].Enabled = false
+			rayShown[index] = 0
+			shown = 0
+		end
+		local toward = shown + math.clamp(brightness - shown, -slew, slew)
+		if toward < RAY_OFF then
 			if shown > 0 then
 				rays[index].Enabled = false
 				rayShown[index] = 0
 			end
-		elseif math.abs(brightness - shown) > 0.003 then
+		elseif math.abs(toward - shown) > 0.003 then
 			if shown == 0 then
 				rays[index].Enabled = true
 			end
-			rays[index].Brightness = brightness
-			rayShown[index] = brightness
+			rays[index].Brightness = toward
+			rayShown[index] = toward
 		end
 	end
 	rehangAll = false
+end
+
+-- Lets `count` bubbles go, each from a band picked by its chance.
+local function emitBubbles(count: number)
+	for _ = 1, count do
+		local roll = bandRandom:NextNumber()
+		local pick = #BAND_ODDS
+		for k, odds in BAND_ODDS do
+			if roll <= odds then
+				pick = k
+				break
+			end
+		end
+		bubbleBands[pick]:Emit(1)
+	end
+end
+
+-- How far ahead of the camera the bubble box should centre: a moving camera soon outruns what it lets out behind
+-- it. Bubbles come faster and shorter-lived while it moves, since left-behind ones show nothing.
+local function bubbleLead(cameraPosition: Vector3, dt: number): Vector3
+	local moved = cameraPosition - lastCamera
+	lastCamera = cameraPosition
+	if moved.Magnitude > WaterConfig.BUBBLE_JUMP then
+		cameraVelocity = Vector3.zero
+		fillBubbles = true
+	elseif dt > 0 then
+		cameraVelocity += (moved / dt - cameraVelocity) * math.min(dt / LEAD_SMOOTHING, 1)
+	end
+	local speed = cameraVelocity.Magnitude
+	local swimSpeed = WaterConfig.BUBBLE_SWIM_SPEED
+	local swimming = speed > (if bubblesSwimming then swimSpeed * BUBBLE_REST_SHARE else swimSpeed)
+	if swimming ~= bubblesSwimming then
+		bubblesSwimming = swimming
+		bubbleRate = if swimming then WaterConfig.BUBBLE_SWIM_RATE else WaterConfig.BUBBLE_REST_RATE
+		local lives = if swimming then BUBBLE_SWIM_LIFE else BUBBLE_REST_LIFE
+		for index, band in WaterConfig.BUBBLE_BANDS do
+			bubbleBands[index].Lifetime = NumberRange.new(lives.Min * band.life, lives.Max * band.life)
+		end
+	end
+	local reach = speed * WaterConfig.BUBBLE_LEAD_TIME
+	if reach > WaterConfig.BUBBLE_LEAD_MAX then
+		return cameraVelocity * (WaterConfig.BUBBLE_LEAD_MAX / speed)
+	end
+	return cameraVelocity * WaterConfig.BUBBLE_LEAD_TIME
 end
 
 -- zone: 0 above water, then 1 sunlit, 2 middle, 3 deep (from Look.zone()).
@@ -439,24 +580,35 @@ function UnderwaterFx.update(cameraCFrame: CFrame, zone: number, dt: number, now
 	if below ~= underwater then
 		underwater = below
 		snow.Enabled = below
-		bubbles.Enabled = below
-		if not below then
+		for _, emitter in bubbleBands do
+			emitter.Enabled = below
+		end
+		if below then
+			fillBubbles = true
+		else
 			snow:Clear()
-			bubbles:Clear()
+			for _, emitter in bubbleBands do
+				emitter:Clear()
+			end
 		end
 	end
 	table.clear(moveParts)
 	table.clear(moveCFrames)
 	if below then
-		local boxX = math.round(cameraPosition.X / BOX_STEP) * BOX_STEP
-		local boxY = math.round(cameraPosition.Y / BOX_STEP) * BOX_STEP
-		local boxZ = math.round(cameraPosition.Z / BOX_STEP) * BOX_STEP
-		local snowPosition = Vector3.new(boxX, boxY, boxZ)
+		local snowPosition = Vector3.new(
+			math.round(cameraPosition.X / BOX_STEP) * BOX_STEP,
+			math.round(cameraPosition.Y / BOX_STEP) * BOX_STEP,
+			math.round(cameraPosition.Z / BOX_STEP) * BOX_STEP
+		)
 		if snowPosition ~= snowAt then
 			snowAt = snowPosition
 			table.insert(moveParts, snowPart)
 			table.insert(moveCFrames, CFrame.new(snowPosition))
 		end
+		local lead = bubbleLead(cameraPosition, dt)
+		local boxX = math.round((cameraPosition.X + lead.X) / BOX_STEP) * BOX_STEP
+		local boxY = math.round((cameraPosition.Y + lead.Y) / BOX_STEP) * BOX_STEP
+		local boxZ = math.round((cameraPosition.Z + lead.Z) / BOX_STEP) * BOX_STEP
 		local top = math.min(boxY + 8, SEA - BUBBLE_CEILING)
 		local bubblePosition = Vector3.new(boxX, top - BUBBLE_BOX.Y * 0.5, boxZ)
 		if bubblePosition ~= bubbleAt then
@@ -464,12 +616,15 @@ function UnderwaterFx.update(cameraCFrame: CFrame, zone: number, dt: number, now
 			table.insert(moveParts, bubblePart)
 			table.insert(moveCFrames, CFrame.new(bubblePosition))
 		end
+	else
+		lastCamera = cameraPosition
 	end
 
 	if now - raySunChecked >= RAY_SUN_CHECK then
 		raySunChecked = now
 		local direction, sun = Look.sunlight()
 		raySun = sun
+		Surface.setFrameOpaque(sun > 0)
 		if (direction - rayDirection).Magnitude > 1e-3 then
 			setDirection(direction)
 			rehangAll = true
@@ -490,7 +645,7 @@ function UnderwaterFx.update(cameraCFrame: CFrame, zone: number, dt: number, now
 		setRays(wantRays)
 	end
 	if raysOn then
-		updateRays(cameraPosition, now)
+		updateRays(cameraPosition, now, dt)
 	end
 
 	-- The window fades in over the 6 studs below SNELL_WINDOW_MIN_DEPTH and dims with depth.
@@ -532,8 +687,7 @@ function UnderwaterFx.update(cameraCFrame: CFrame, zone: number, dt: number, now
 		local upZ = -rayDirection.Z
 		local reach = (surfaceY - SUN_UNDER - cameraPosition.Y) / upY
 		if reach > 1 then
-			local height =
-				Surface.drawnHeight(cameraPosition.X + upX * reach, cameraPosition.Z + upZ * reach, now, cameraPosition)
+			local height = Surface.drawnHeight(cameraPosition.X + upX * reach, cameraPosition.Z + upZ * reach, now)
 			reach = (height - SUN_UNDER - cameraPosition.Y) / upY
 		end
 		if reach > 1 then
@@ -561,6 +715,23 @@ function UnderwaterFx.update(cameraCFrame: CFrame, zone: number, dt: number, now
 	end
 	if #moveParts > 0 then
 		Workspace:BulkMoveTo(moveParts, moveCFrames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+	-- After the box has moved, so these land where the camera now is.
+	if fillBubbles then
+		-- Where the camera has just arrived, rather than building up over their lifetimes.
+		fillBubbles = false
+		bubbleDue = 0
+		for _, emitter in bubbleBands do
+			emitter:Clear()
+		end
+		emitBubbles(WaterConfig.BUBBLE_FILL)
+	elseif below then
+		bubbleDue += bubbleRate * dt
+		local due = bubbleDue // BUBBLE_BATCH * BUBBLE_BATCH
+		if due > 0 then
+			bubbleDue -= due
+			emitBubbles(due)
+		end
 	end
 end
 

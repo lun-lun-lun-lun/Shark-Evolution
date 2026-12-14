@@ -1,0 +1,61 @@
+{
+  "name": "BrickwaterBay",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$className": "Folder",
+        "Water": {
+          "$path": "../water-bakeoff/src/shared/Water"
+        },
+        "Map": {
+          "$path": "src/shared/Map"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "MapServer": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "MapClient": {
+          "$path": "src/client",
+          "Water": {
+            "$className": "Folder",
+            "Droplets": { "$path": "../water-bakeoff/src/client/Water/Droplets.luau" },
+            "Flipbook": { "$path": "../water-bakeoff/src/client/Water/Flipbook.luau" },
+            "Flow": { "$path": "../water-bakeoff/src/client/Water/Flow.luau" },
+            "Foam": { "$path": "../water-bakeoff/src/client/Water/Foam.luau" },
+            "FxTextures": { "$path": "../water-bakeoff/src/client/Water/FxTextures.luau" },
+            "Ripples": { "$path": "../water-bakeoff/src/client/Water/Ripples.luau" },
+            "Splashes": { "$path": "../water-bakeoff/src/client/Water/Splashes.luau" },
+            "Surface": { "$path": "../water-bakeoff/src/client/Water/Surface.luau" },
+            "UnderwaterFx": { "$path": "../water-bakeoff/src/client/Water/UnderwaterFx.luau" },
+            "Whitecaps": { "$path": "../water-bakeoff/src/client/Water/Whitecaps.luau" },
+            "Look": { "$path": "src/client-water/Look.luau" }
+          }
+        }
+      }
+    },
+    "MaterialService": {
+      "WaterFlipbook": {
+        "$path": "../water-bakeoff/assets/WaterFlipbook.model.json"
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": true
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingTargetRadius": 512,
+        "StreamingMinRadius": 128,
+        "StreamOutBehavior": "Opportunistic"
+      }
+    }
+  }
+}

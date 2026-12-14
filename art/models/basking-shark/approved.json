@@ -1,13 +1,13 @@
 {
   "model": "basking-shark",
   "approved": "2026-11-01",
-  "note": "v11: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "note": "v13: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "37560bf2591e7f53",
-    "weights": "0a832e7017d57946",
+    "weights": "00d6a2356f73820a",
     "uvs": "bd21b6cf0f56e868",
     "rig": "b6fce53d91cdffb8",
-    "texture": "81ee18ee9db5afd8"
+    "texture": "59dc257c075301f9"
   },
   "triangles": 4824,
   "bones": 32

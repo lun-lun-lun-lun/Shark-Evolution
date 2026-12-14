@@ -1,0 +1,12 @@
+[
+  {"key": "megalodon", "name": "Megalodon", "odds": "1 in 180,000", "rgb": [255, 92, 92]},
+  {"key": "leedsichthys", "name": "Leedsichthys", "odds": "1 in 90,000", "rgb": [255, 92, 92]},
+  {"key": "goblin", "name": "Goblin shark", "odds": "1 in 60,000", "rgb": [255, 212, 92]},
+  {"key": "squid", "name": "Giant squid", "odds": "1 in 40,000", "rgb": [255, 212, 92]},
+  {"key": "white", "name": "Great white", "odds": "1 in 25,000", "rgb": [196, 128, 255]},
+  {"key": "thresher", "name": "Thresher", "odds": "1 in 12,000", "rgb": [196, 128, 255]},
+  {"key": "hammerhead", "name": "Hammerhead", "odds": "1 in 8,000", "rgb": [95, 200, 255]},
+  {"key": "tiger", "name": "Tiger shark", "odds": "1 in 5,000", "rgb": [95, 200, 255]},
+  {"key": "tuna", "name": "Golden tuna", "odds": "1 in 2,500", "rgb": [120, 230, 140]},
+  {"key": "sunfish", "name": "Sunfish", "odds": "1 in 1,200", "rgb": [120, 230, 140]}
+]

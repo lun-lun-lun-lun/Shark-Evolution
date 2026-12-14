@@ -241,7 +241,7 @@ def _refine_fin(stations, tile, edges=False):
 
 
 def fin(mb, stations, weight_fn, parts=("fin", "fin_tip"), tip_s=0.7, hint=(0.0, 0.0, 1.0),
-        section="slab", root_cap=False, tip_cap=True, name="fin", tile=None, cut_edges=False):
+        section="slab", root_cap=False, tip_cap=True, name="fin", tile=None, cut_edges=False, root_part=None):
     """A fin lofted through chord stations from root to tip.
 
     stations: [{"le": point, "te": point, "t": thickness, "s": span 0..1}, ...]
@@ -256,6 +256,10 @@ def fin(mb, stations, weight_fn, parts=("fin", "fin_tip"), tip_s=0.7, hint=(0.0,
             along the chord too, and space the span stations by the longest
             edge. On the scaled-up sharks (2026-10-31) those strips ran several
             tiles long and stretched one tile's studs up to 1.9 times.
+    root_part: the part for the root cap, when it shouldn't be the fin's own. A
+            cap is an island of its own in the colour map; list this part in
+            PALETTE_PARTS and it's a flat swatch instead (style.md, "What looks
+            wrong": an oval with one stud in its middle, 2026-11-06).
     """
     if tile:
         stations = _refine_fin(stations, tile, edges=cut_edges)
@@ -295,6 +299,8 @@ def fin(mb, stations, weight_fn, parts=("fin", "fin_tip"), tip_s=0.7, hint=(0.0,
                      for r in rings]
 
     def part_fn(i, j, _pts):
+        if root_part and j == -1 and i == 0:
+            return root_part
         s = stations[i]["s"]
         return parts[1] if s >= tip_s - 1e-6 else parts[0]
 

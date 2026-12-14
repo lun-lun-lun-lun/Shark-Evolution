@@ -1,13 +1,13 @@
 {
   "model": "attack-sub",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v2: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "126b0260be70dfdf",
     "weights": "f4c5cc0755cfc09c",
     "uvs": "32e8dabfbd909813",
     "rig": "b7eb7373e877c13d",
-    "texture": "38b2009761b70a17",
+    "texture": "e585f233b8d8661b",
     "materials": "6d57a73fb6f79e4a"
   },
   "triangles": 2532,

@@ -1,0 +1,5 @@
+# Blink's generated modules (tools/blink.py writes them; never edit by hand)
+src/server/Net/Blink.luau
+src/client/Net/Blink.luau
+# Each model's chunks (tools/make_sections.py writes it; never edit by hand)
+src/shared/Eating/SectionData.luau

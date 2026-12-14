@@ -33,8 +33,20 @@ those, following reports/Shark character design appeal.md (the adult band):
   lids that droop at the back, big dilated pupils gazing up at nothing, two
   glints and a hazy grey-blue iris with a pale ring; thin brows set high,
   drooping at the back.
+- v14 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): no teeth, so its work is
+  outline and mouth. The mouth is a hoop now: the head is half as wide again
+  at the front of the mouth and a quarter wider at its corner, wider than
+  the body behind it, under a rounder arch of an upper lip, with a broader
+  chin. Over it the snout is longer and hooked, its point turned down, where
+  the whale shark's front is flat. The dark gill bands run a segment further
+  down the flanks with longer flaps, so the slits nearly circle the head.
+  24 rakers an arch where there were 28, a little longer: the wider head's
+  plates took their triangles.
 
-Size (proposed): 53.0 studs. Axes: the shark faces -Y, +Z is up, and its left
+Size (proposed): 53.8 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
 """
 from studkit import geo
@@ -108,16 +120,16 @@ STAMPS = {
 # (y, half width, top, bottom), at the drawing's scale: a pointed snout over a
 # long, deep jaw, then even gaps round the neck for the gill bands.
 _REAL = [
-    station(-4.00, 0.08, 0.10, -0.04),  # snout tip
-    station(-3.80, 0.26, 0.26, -0.14),
-    station(-3.56, 0.44, 0.42, -0.26),
-    station(-3.30, 0.60, 0.56, -0.38),  # front of the mouth: the jaw is huge
-    station(-2.98, 0.74, 0.68, -0.52),
-    station(-2.62, 0.86, 0.80, -0.66),
-    station(-2.26, 0.96, 0.90, -0.78),
-    station(-1.92, 1.02, 0.98, -0.86),  # mouth corner, far back
-    station(-1.75, 1.04, 1.00, -0.88),
-    *[station(-1.58 + 0.17 * k, 1.06 + 0.005 * k, 1.02 + 0.005 * k, -0.88 + 0.002 * k) for k in range(9)],
+    station(-4.12, 0.07, -0.05, -0.17),  # snout tip (v14: longer and hooked, its point turned down)
+    station(-3.84, 0.26, 0.22, -0.13),
+    station(-3.56, 0.52, 0.42, -0.26),
+    station(-3.30, 0.96, 0.56, -0.38),  # front of the mouth: the jaw is huge (v14: and wide, a hoop)
+    station(-2.98, 1.10, 0.68, -0.52),
+    station(-2.62, 1.21, 0.80, -0.66),
+    station(-2.26, 1.27, 0.90, -0.78),
+    station(-1.92, 1.29, 0.98, -0.86),  # mouth corner, far back: the hoop is the widest thing on the shark
+    station(-1.75, 1.27, 1.00, -0.88),
+    *[station(-1.58 + 0.17 * k, 1.24 - 0.016 * k, 1.02 + 0.005 * k, -0.88 + 0.002 * k) for k in range(9)],
     station(-0.05, 1.10, 1.06, -0.86),
     station(0.60, 1.00, 1.00, -0.78),
     station(1.20, 0.84, 0.88, -0.66),
@@ -152,7 +164,7 @@ MOUTH = [(-3.30, -0.22), (-2.98, -0.34), (-2.62, -0.44), (-2.26, -0.46), (-1.92,
 # shot too, since the jaw hangs open at rest (the user, 2026-10-31: "Remove
 # the side mouth things on the sharks"): side_walls=False leaves them out;
 # the throat and cheek close the mouth.
-DEEP = dict(gums="none", rakers=28, raker_len=0.35, side_walls=False,
+DEEP = dict(gums="none", rakers=24, raker_len=0.40, side_walls=False,
             parts=dict(raker="raker", tongue="mouth", lining="gullet", arch="bag", throat="gullet", gullet="gullet"))
 # Eyes (style.md, "Eyes by shark"): the Daydreamer's spacey, drowsy eyes. Soft
 # and round, drooping at the back, under heavy upper lids that droop too; big
@@ -160,9 +172,10 @@ DEEP = dict(gums="none", rakers=28, raker_len=0.35, side_walls=False,
 # with a pale ring; thin brows set high, raised inside and drooping outside.
 SHARK = Shark(STATIONS, MOUTH, corner=-1.92, eye=(-3.05, 0.26, 0.18), joints=[-1.75, 0.80, 1.40, 1.95, 2.45, 2.80],
               tail_end=3.05, brow_half=(0.21, 0.036, 0.055), brow_lift=0.09, brow_tilt=6.0, scale=SCALE, tile=TILE,
-              arch=0.3, chin=0.85, iris=0.68, pupil=0.50, gaze=(-0.1, 0.65), lid_rest=(0.32, 0.0),
+              arch=0.5, chin=0.95, iris=0.68, pupil=0.50, gaze=(-0.1, 0.65), lid_rest=(0.32, 0.0),
               lid_tilt=(-12.0, 0.0), rest_gape=18, gape=90, palate_lip="mouth", eye_round=0.50, eye_slant=-6.0,
-              sparkle=2, iris_ring=0.86, brow_curve=0.06, brow_end=-0.22, brow_taper=0.6, deep_mouth=DEEP)
+              sparkle=2, iris_ring=0.86, brow_curve=0.06, brow_end=-0.22, brow_taper=0.6, deep_mouth=DEEP,
+              spine_blend="smooth")
 # (palate_lip: the roof of its wide mouth is mouth-red all the way out, as its
 # mouth hangs open anyway; skin there showed as white columns in a gape)
 BODY = SHARK.body
@@ -173,9 +186,11 @@ GILL_BANDS = (-1.75, -0.05)  # five bands in alternate gaps round the neck
 def part(kind, k, y, i, j):
     if kind == "cap":
         return "head" if i == 0 else "body"
-    if kind == "bottom" or k >= 5:
+    # v14: the bands run a segment further down the flank, so the slits nearly circle the head.
+    band = GILL_BANDS[0] < y < GILL_BANDS[1] and int((y - GILL_BANDS[0]) / 0.17) % 2 == 0
+    if kind == "bottom" or k >= 6 or (k == 5 and not band):
         return "belly"
-    if GILL_BANDS[0] < y < GILL_BANDS[1] and int((y - GILL_BANDS[0]) / 0.17) % 2 == 0:
+    if band:
         return "gillband"
     if k == 4:
         return "ledge"
@@ -300,7 +315,7 @@ def build(mb):
     # Gills: a raised flap at the front of each dark band, the huge slits that nearly ring its neck
     # (the bands are shared stud tiles, so no slit stamps).
     for y in (-1.75, -1.41, -1.07, -0.73, -0.39):  # each flap at its band's height on the drooping body
-        SHARK.gills(mb, (y,), z=0.08 + RISE(y), length=0.7, width=0.05, sizes=(1.0,), lean=3, flap=0.03, stamp=False)
+        SHARK.gills(mb, (y,), z=0.0 + RISE(y), length=0.95, width=0.05, sizes=(1.0,), lean=3, flap=0.03, stamp=False)
     SHARK.finish(mb)
 
 
@@ -377,3 +392,8 @@ DETAILS = [
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.8, 0.4), camera=cam(6.8, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.3), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'rakers': 7}

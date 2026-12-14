@@ -31,8 +31,21 @@ reports/Shark character design appeal.md (the adult band):
   spare row; thin needles above and broad, oblique blades below that overlap
   into one cutting edge, as a real Greenland shark's do; a trough of a lower
   jaw, fleshy corners and a ridged throat into black.
+- v14 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): older and heavier. A heavy
+  old jaw sags under the mouth, a fifth deeper, into jowls; the belly sags
+  twice as far, widest and deepest mid-body, under a higher stoop; the tail
+  droops further and is smaller, with an old nick out of its upper lobe; the
+  snout is blunter. Both rows of teeth are solid and show at rest: 18
+  slender fangs above (were 40 flat needles) over one interlocked band of
+  19 broad blades, each leaning hard toward the mouth's corner onto the
+  next. Old scars: three long scratches down the right flank and two on the
+  left of the tail stock, a pale grey darker than the frost. The small
+  cloudy eyes, the silver brows, the lures and the frost are as they were.
 
-Size (proposed): 51.6 studs. Axes: the shark faces -Y, +Z is up, and its left
+Size (proposed): 51.0 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
 """
 import bisect
@@ -40,7 +53,8 @@ import random
 
 from studkit import body, geo
 from studkit import weights as W
-from studkit.shark import Shark, bend, brow, curve, curved_fin, fin_bone, mirror, pose, sculpt, station
+from studkit.shark import (Shark, bend, brow, curve, curved_fin, fin_bone, gill_slit, mirror, pose, sculpt, station,
+                           torn)
 
 NAME = "greenland-shark"
 OBJECT_NAME = "GreenlandShark"
@@ -49,7 +63,8 @@ PERSONALITY = ("The Ancient (sage): heavy calm lids over cloudy eyes with tiny p
                "wise smile with needle tips, a slight hunch")
 TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
-SEED = 139
+SEED = 1139  # new stud patches: its old map was flagged (the user, 2026-11-06: "fix the flagged sharks and remaining risks"; AGENTS.md, "Uploading to Roblox")
+FIXED_SEED = 139  # what its shape and chunks keep, so the mesh and SectionData stay as they were
 SCALE = 6.559406  # XL: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
 # 1 variant, since its strips and fin edges were cut to tile size (2026-10-31), 2 no longer fit at XL.
 # 3.0 studs since the deep mouth (v9): at 2.8 it came to 5,650 triangles (toolkit.md, "Fewer, wider tiles").
@@ -80,12 +95,13 @@ PALETTE = {
     "brow": (168, 168, 174),      # silver old brows: lighter than its dark head, darker than its frost
     "lid": (84, 82, 88),
     "lash": (34, 32, 38),
+    "scar": (150, 154, 166),      # old scars, a pale grey on the dark slate: darker than its frost, so they read apart
     "gum": (200, 118, 128),      # a thin, duller flesh-pink gum line (light gums)
     "gill_slit": (29, 29, 31),   # the slits, built as thin dark plates on the skin
     "gullet": (24, 6, 12),       # the throat's far end, nearly black
 }
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow", "lid",
-                 "lash", "mouth", "tongue", "lure_stalk", "lure", "gum", "gill_slit", "gullet"]
+                 "lash", "mouth", "tongue", "lure_stalk", "lure", "gum", "gill_slit", "gullet", "scar"]
 GLOW_PARTS = ["lure"]
 GLOW_STRENGTH = 0.6
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "frost", "ledge", "belly", "jaw", "fin", "fin_tip"],
@@ -113,15 +129,15 @@ STAMPS = {
 # (y, half width, top, bottom), at the drawing's scale: a short, rounded snout
 # and a thick cylinder of a body.
 _REAL = [
-    station(-3.95, 0.30, 0.20, -0.20),  # the short, rounded snout
-    station(-3.84, 0.56, 0.44, -0.40),
-    station(-3.66, 0.76, 0.64, -0.56),
-    station(-3.42, 0.90, 0.78, -0.68),  # front of the mouth
-    station(-3.14, 1.00, 0.88, -0.78),
-    station(-2.84, 1.06, 0.96, -0.84),
-    station(-2.54, 1.10, 1.02, -0.90),  # mouth corner
-    station(-2.20, 1.12, 1.06, -0.94),
-    station(-1.60, 1.14, 1.10, -0.96),
+    station(-3.95, 0.38, 0.24, -0.24),  # the short, rounded snout (v14: blunter)
+    station(-3.84, 0.62, 0.48, -0.44),
+    station(-3.66, 0.80, 0.66, -0.60),
+    station(-3.42, 0.92, 0.78, -0.82),  # front of the mouth: a heavy old jaw under it, sagging into jowls
+    station(-3.14, 1.01, 0.88, -0.96),
+    station(-2.84, 1.07, 0.96, -1.04),
+    station(-2.54, 1.10, 1.02, -1.06),  # mouth corner
+    station(-2.20, 1.12, 1.06, -1.04),
+    station(-1.60, 1.14, 1.10, -1.00),
     station(-0.90, 1.14, 1.10, -0.96),
     station(-0.20, 1.10, 1.06, -0.92),
     station(0.50, 1.00, 0.98, -0.84),
@@ -146,10 +162,11 @@ def widen(stations, dw):
 # thick far back, into a stubby tail; and tiny fins. The face, to just behind
 # the mouth's corner, is left as it was.
 WIDTH = curve([(-2.30, 0.0), (-1.20, 0.04), (0.40, 0.04), (1.40, 0.08), (2.20, 0.10), (2.80, 0.07), (3.04, 0.04)])
-RISE = curve([(-2.40, 0.0), (-1.20, 0.14), (-0.20, 0.18), (1.00, 0.07), (2.10, -0.09), (3.04, -0.20)])
+RISE = curve([(-2.40, 0.0), (-1.20, 0.14), (-0.20, 0.18), (1.00, 0.07), (2.10, -0.13), (3.04, -0.32)])
 STATIONS = sculpt(widen(_REAL, WIDTH), [
-    ("top", -0.90, 1.70, 0.32),                                 # the stooped back, one long arc
-    ("bottom", -0.50, 1.50, 0.20),                              # a heavy old belly, deepest mid-body
+    ("top", -0.90, 1.70, 0.38),                                 # the stooped back, one long arc
+    ("bottom", -0.30, 1.60, 0.40),                              # a heavy old belly, sagging deepest mid-body (v14)
+    ("width", -0.30, 1.60, 0.10),
     ("top", 0.70, 0.55, 0.07), ("top", 1.85, 0.50, 0.05),      # old lumps along the back
     ("bottom", 0.80, 0.60, 0.06),
     ("top", 2.20, 1.00, 0.10), ("bottom", 2.20, 1.00, 0.08),   # a thick tail stock
@@ -179,8 +196,11 @@ DEEP = dict(gums="light", side_walls="gullet",
 # each lower one's point turned hard toward the mouth's corner, so they overlap
 # into one cutting edge. The needles tip back into the mouth (hook); the
 # blades lean steeply toward the corners (rake), nearly lying along the jaw.
-NEEDLES = dict(hook=8, end=0.12)  # end: the last needles at each corner left out (BIG BITE 3/4, 2026-11-01)
-BLADES = dict(rake=48)
+# v14: both rows are solid. Half as many needles, each a slender fang that curves in (dagger); the blades are
+# pyramids thick at the root, still leaning hard toward the corners so each lies on the next, one interlocked band,
+# and they show at rest now (a grin, where the overbite hid them).
+NEEDLES = dict(hook=8, end=0.12, form="dagger", bend=0.3, thick=0.7)  # end: the last needles at each corner left out
+BLADES = dict(rake=48, form="blade", thick=0.5)
 # Eyes (style.md, "Eyes by shark"): the Ancient's calm, cloudy eyes. Small and
 # wide, narrowed by heavy, level lids above and below; tiny pupils in a pale,
 # milky iris with a whiter haze round them, one glint and a steady gaze; long,
@@ -189,7 +209,8 @@ SHARK = Shark(STATIONS, MOUTH, corner=-2.54, eye=(-3.05, 0.34, 0.15), joints=[-2
               tail_end=2.95, brow_half=(0.25, 0.050, 0.06), brow_lift=0.04, brow_tilt=2.0, scale=SCALE, tile=TILE,
               arch=0.35, chin=0.7, iris=0.64, pupil=0.18, gaze=(0.1, -0.2), lid_rest=(0.34, 0.14), lid_tilt=(0.0, 0.0),
               gape=55, eye_aspect=1.18, eye_round=0.40, sparkle=1, iris_ring=0.70, brow_curve=0.04, brow_end=-0.16,
-              brow_taper=1.15, brow_tufts=4, deep_mouth=DEEP)
+              brow_taper=1.15, brow_tufts=4, deep_mouth=DEEP, slot_close=0.25,
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 BODY = SHARK.body
 
@@ -229,7 +250,7 @@ def part(kind, k, y, i, j):
         return "ledge"
     if kind == "top" or k <= 1:
         i7, j7 = _v7_plate(kind, y, j)
-        if random.Random(SEED * 7919 + i7 * 101 + j7).random() < FROST_CHANCE:
+        if random.Random(FIXED_SEED * 7919 + i7 * 101 + j7).random() < FROST_CHANCE:
             return "frost"
         return "head" if y < HEAD_END else "back"
     return "head" if y < HEAD_END else "body"
@@ -280,8 +301,9 @@ PELVIC = curved_fin(_side(1.46, -0.64), _side(1.86, -0.64), (0.82, 1.96, BODY.bo
 # Short and stubby: a blunt upper lobe and a small lower one, rounded, both
 # roots running past the tail's end so no notch shows between them.
 FORK = (0, 3.08, _mid(3.04) + 0.02)  # where both lobes' roots meet, just past the body's end
-CAUDAL_UPPER = curved_fin(_top(2.34, 0.02), FORK, (0, 3.78, _mid(3.0) + 1.06), n=4, bow=0.10,
-                          hollow=-0.10, tip_chord=0.16, thick=(0.17, 0.05))
+# v14: smaller still, with an old nick out of the upper lobe.
+CAUDAL_UPPER = torn(curved_fin(_top(2.34, 0.02), FORK, (0, 3.70, _mid(3.0) + 0.92), n=4, bow=0.10,
+                               hollow=-0.10, tip_chord=0.16, thick=(0.17, 0.05)), [(0.60, 0.5, 0.2)])
 CAUDAL_LOWER = curved_fin(_under(2.46, 0.02), FORK, (0, 3.24, _mid(3.0) - 0.62), n=3, bow=0.08,
                           hollow=-0.14, tip_chord=0.12, thick=(0.15, 0.05))
 
@@ -336,13 +358,10 @@ def _brows(mb):
 
 
 def build(mb):
-    # The Ancient's faint smile with needle tips (v9): 40 thin needles above
-    # (NEEDLES), a little longer than v8's (0.16) and spaced apart, where v8's
-    # width made 64 in a dense comb, and broad oblique blades below (BLADES),
-    # wider than v8's (0.14 by 0.14) so they overlap. The fewer teeth save
-    # about 460 triangles.
-    SHARK.build_head(mb, part, upper=(0.05, 0.18), lower=(0.17, 0.14), bite='overbite', count=40,
-                      upper_style=NEEDLES, lower_style=BLADES)
+    # The Ancient's faint smile with needle tips (v14): 18 slender fangs above (NEEDLES), where v9 had 40 flat
+    # needles, over one interlocked band of 19 broad, oblique blades (BLADES), on a heavy old jaw.
+    SHARK.build_head(mb, part, upper=(0.08, 0.20), lower=(0.24, 0.20), bite='grin', count=20, shrink=0.15,
+                     upper_style=NEEDLES, lower_style=BLADES)
     SHARK.build_eyes(mb, brows=False)
     _brows(mb)
     _lures(mb)
@@ -351,6 +370,15 @@ def build(mb):
     for y, size in zip(GILL_YS, (0.7, 0.75, 0.75, 0.7, 0.65)):  # each slit at its height on the hunched body
         SHARK.gills(mb, (y,), z=0.10 + RISE(y), length=0.36, sizes=(size,), lean=6, flap=0.016,
                     stamp=False, slit="gill_slit")  # built slits: stamped ones need untiled plates, too big at XL
+    # Old scars (v14): centuries of them. Three long scratches down the right flank, under the frost, and two on
+    # the left side of the tail stock, each a thin plate in two pieces.
+    for y, z, length, lean, side in ((-0.74, 0.34, 0.62, 50, -1), (-0.46, 0.28, 0.84, 50, -1),
+                                     (-0.20, 0.32, 0.56, 50, -1), (1.50, 0.16, 0.50, -35, 1),
+                                     (1.74, 0.10, 0.40, -35, 1)):
+        zz = z + RISE(y)
+        pt, n = BODY.surface_frame(y, zz, side=side)
+        gill_slit(mb, lambda yy, z2, side=side: BODY.surface_frame(yy, z2, side=side), pt, n, length, 0.04, lean,
+                  side, SHARK.weights(pt), "scar", segments=2)
     SHARK.finish(mb)
 
 
@@ -401,12 +429,12 @@ EXPRESSIONS = SHARK.expressions(focus=at(0, -3.1, 0.2), camera=cam(4.6, 0.4))
 DETAILS = [
     dict(label="FACE", pose={"Root": (-4, 0, 14), "Jaw": (8, 0, 0)}, focus=at(0, -3.3, 0.1), camera=cam(5.6, 0.5)),
     dict(label="EYE LURE", pose={"Root": (-4, 0, 14)}, focus=at(-0.95, -3.0, 0.0), camera=cam(2.6, 0.2)),
-    dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.2), camera=cam(5.6, 0.8)),
+    dict(label="BITE", pose={"Root": (-10, 0, 30), "Jaw": (GAPE, 0, 0)}, focus=at(0, -3.0, -0.9), camera=cam(8.6, 0.8)),
     # The deep mouth, wide open (studkit.shark, deep_mouth).
-    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.79, -0.36),
-         camera=cam(8.8, 0.25)),
-    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.79, -0.36),
-         camera=cam(8.8, 0.5)),
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -2.79, -0.50),
+         camera=cam(9.8, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -2.79, -0.50),
+         camera=cam(9.8, 0.5)),
     # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
     # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
     dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -2.42, -0.30),
@@ -416,3 +444,8 @@ DETAILS = [
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.8, 0.4), camera=cam(6.8, 0.8)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, 0.0, 0.3), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'seed': FIXED_SEED}

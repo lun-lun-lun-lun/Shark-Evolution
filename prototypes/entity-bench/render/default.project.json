@@ -1,0 +1,100 @@
+{
+  "name": "RenderBench",
+  "tree": {
+    "$className": "DataModel",
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "PlayerModule": {
+          "$path": "../../../src/stubs/PlayerModule.luau"
+        },
+        "PlayerScriptsLoader": {
+          "$path": "../../../src/stubs/PlayerScriptsLoader.client.luau"
+        },
+        "ParallelBench": {
+          "$className": "Folder",
+          "W1": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "parallel/Worker.client.luau"
+            }
+          },
+          "W2": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "parallel/Worker.client.luau"
+            }
+          },
+          "W3": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "parallel/Worker.client.luau"
+            }
+          },
+          "W4": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "parallel/Worker.client.luau"
+            }
+          },
+          "W5": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "parallel/Worker.client.luau"
+            }
+          },
+          "W6": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "parallel/Worker.client.luau"
+            }
+          },
+          "W7": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "parallel/Worker.client.luau"
+            }
+          },
+          "W8": {
+            "$className": "Actor",
+            "Worker": {
+              "$path": "parallel/Worker.client.luau"
+            }
+          }
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": false
+      },
+      "Seabed": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Locked": true,
+          "Size": [
+            2048,
+            4,
+            2048
+          ],
+          "Position": [
+            0,
+            -140,
+            0
+          ],
+          "Color": [
+            0.16,
+            0.22,
+            0.28
+          ],
+          "Material": "SmoothPlastic"
+        }
+      }
+    }
+  }
+}

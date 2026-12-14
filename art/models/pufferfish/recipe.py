@@ -27,19 +27,19 @@ SEED = 31
 EXPORTS = [dict(suffix="_rigid")]
 
 PALETTE = {
-    "back": (190, 160, 88),       # warm tan back
-    "body": (226, 204, 132),
-    "head": (226, 204, 132),
-    "ledge": (176, 146, 80),
-    "belly": (246, 240, 222),
-    "fin": (232, 210, 150),
-    "fin_tip": (232, 210, 150),
-    "spine": (120, 92, 52),       # dark spines: the warning
+    "back": (0, 200, 40),  # warning green over yellow
+    "body": (255, 215, 0),
+    "head": (255, 215, 0),
+    "ledge": (0, 130, 30),
+    "belly": (255, 240, 0),
+    "fin": (255, 120, 0),
+    "fin_tip": (255, 120, 0),
+    "spine": (12, 12, 16),  # black spines: the warning
     "eye_white": (250, 248, 240),
     "eye_iris": (76, 150, 120),
     "eye_pupil": (20, 18, 26),
     "eye_hi": (246, 244, 236),
-    "lip": (240, 200, 160),
+    "lip": (255, 120, 0),
     "mouth": (96, 54, 60),
 }
 PALETTE_PARTS = ["spine", "eye_white", "eye_iris", "eye_pupil", "eye_hi", "lip", "mouth"]
@@ -222,6 +222,11 @@ def puffed(amount=PUFF):
     return {b: {"loc": geo.mul(a, amount * (0.5 if a[1] else 1.0))} for b, a in PUFF_AXES.items()}
 
 
+# The puffed pose baked into a rigid mesh of its own (2026-11-13): pooled fish are rigid, so the game swaps a puffing
+# pufferfish's calm mesh for this one (wiki/systems/fish-simulation.md, Puffing up). Same faces and colour map.
+EXPORTS.append(dict(suffix="_puffed_rigid", pose=puffed()))
+
+
 def pose(*parts):
     out = {}
     for p in parts:
@@ -253,3 +258,8 @@ DETAILS = [
 # Puffed is the state players must read at a glance, so it's the hero shot.
 HERO = dict(pose=pose({"Root": (-6, 0, 36)}, puffed()), focus=(0, -0.1, 0.04),
             camera=dict(distance=3.4, height=0.35), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'fish', 'vertebrae': 6, 'ribs': 0, 'skull_end': 0.34, 'sections': 3}

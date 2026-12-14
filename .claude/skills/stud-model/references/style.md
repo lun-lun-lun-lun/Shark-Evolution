@@ -9,11 +9,11 @@ Later corrections come from the user's comments, logged in each model's `art/mod
 
 ## The idea
 
-The style puts classic Roblox plastic (the old Studs, Inlet and Weld surfaces) on chunky, faceted, low-poly models. The user chose the *advanced* version, which uses the classic textures as small, sparse stamps over plates that each have a slightly different shade, the way mint's brick walls do. Roblox's docs describe the Weld and Glue surfaces as adding "an 'X' pattern", and Universal as "a checker pattern … using studs and inlets" ([SurfaceType](https://create.roblox.com/docs/reference/engine/enums/SurfaceType)). The SurfaceType enum is deprecated and only applies to Parts, so the toolkit draws these patterns into the colour map instead.
+The style puts classic Roblox plastic (the old Studs, Inlet and Weld surfaces) on chunky, faceted, low-poly models. The user chose the *advanced* version, which uses the classic textures as small, sparse stamps over plates that each have a slightly different shade, the way mint's brick walls do. Roblox's docs describe the Weld and Glue surfaces as adding "an 'X' pattern", and Universal as "a checker pattern … using studs and inlets" ([SurfaceType](https://create.roblox.com/docs/reference/engine/enums/SurfaceType)). The SurfaceType enum is deprecated and only applies to Parts, so the toolkit puts these patterns into the colour map instead, stamping the studs and inlets from Roblox's own surface texture (`art/roblox/surfaces.png`, below).
 
 ## Three axes: size tier, state, rarity (2026-10-30, from the report)
 
-Keep these separate, so a rare Tiny shark still reads as tiny and a bite reads as a threat at every size.
+Keep these separate, so a rare small shark still reads as small and a bite reads as a threat at every size.
 
 | Axis | What it covers | Carried by |
 |---|---|---|
@@ -136,7 +136,7 @@ The user asked for "more personality" from "the side profiles of the sharks and 
 They shared Hungry Shark screenshots as examples of these qualities. Take the qualities, never the designs (Originality, below). The findings and their sources are in `reports/Shark character personality design.md`.
 
 - **One archetype per shark, from the real animal.** Build it on a true fact a child could say out loud: nurse sharks nap in piles, swell sharks puff up when scared, tiger sharks eat almost anything. creatures.md, "Personality", lists all 34.
-- **No two sharks in a tier share a temperament.** The families are sunny, gentle, chill, trickster, tough, leader, sage, explorer, foodie and ace. Pair tier-mates as opposites (the shy lanternshark and the eager lemon shark), and let each family come back on other tiers.
+- **No two sharks of one built size share a temperament.** S holds three sizes, which count apart. The families are sunny, gentle, chill, trickster, tough, leader, sage, explorer, foodie and ace. Pair size-mates as opposites (the shy lanternshark and the eager lemon shark), and let each family come back at other sizes.
 - **Personality grows up with the tier.** Pups get big emotions, adults calm confidence and the giants unhurried power, each keeping one lovable flaw. Real shark biology agrees: the biggest sharks are all calm. So the tier sets the geometry (proportions, tooth size, fin sharpness, outline) and the personality sets the resting brow, lids and mouth: a giant gets calm, not cruel.
 - **A resting face is read as a trait**, and children read it as adults do. Every face has a signature resting look built into the mesh (resting lids, gaze, brows, mouth line, which teeth show). Emotes move from there; animate on events and keep the resting face still.
 - **Push one proportion, one posture and one face feature, not everything.** Examples: a heavy jaw and lowered head for the bulldozer, a sagging belly for the napper, a hunch for the ancient, the chin up for the king (`sculpt`, the hero pose).
@@ -182,6 +182,19 @@ The user sent five pictures of open mouths (a mako, great whites) and wrote: "Ok
 - **Teeth are species-shaped and exaggerated to the personality** (user: "certain sharks (ex: Megalodon, great white) could do with bigger more exaggerated teeth or teeth shapes specifc to the shark"). Size the front teeth for the archetype, not for realism: the megalodon's are the biggest and broadest of all (it's the evil one), and the great white's are broad triangles as wide as they're tall, a quarter bigger than the rest of its tier. Shapes by species: the mako's slender daggers hook back into the mouth (`hook`) and snag even at rest; the tiger shark's cockscombs lean toward the corners (`rake`) with a notch (two cusps); the sand tiger's ragged needles stick out every way (`crooked`); the goblin shark's are long nails; the bull shark's short, broad triangles; the cookiecutter's a saw along the lower jaw; the frilled shark's tridents (three cusps).
 - **Teeth stay inside the mouth** (user, 2026-11-01, circling lower teeth that poked out below the megalodon's lower lip, through the white skin under the pink gum, and past its jaw's skin: "also try to reposition or reorient or reshape/cut the teeth so they dont clip through the lips and out of the mouth"). Every base sits inside its own lip and on it, never below it on the skin, and every tip stays behind the opening between the lips; a tip that reaches past the other lip (a hooked tooth, a fang) goes into the other jaw, never out through its skin. A lip lowered over the resting slot moves in with the head as it drops, so a round head's lip never stands out as a shelf, and across the front the jaw's whole top lowers with the slot, so the front teeth stand on it. When a tooth still pokes out, move it in, then tip it in toward the throat, and only then shorten it: never shrink a whole row, and the big teeth stay big. On round heads the lower lip ends up well inside the upper one, so the rows lean along the opening to meet.
 
+## Each shark its own, on jaws built for their teeth (user, 2026-11-24)
+
+The user: "Improve the models of the sharks. I want each one to feel more unique from each-other while still best representing the shark. Also I feel like the teeth and jaw are a bit lacking for a lot of sharks." Then, with four pictures from Hungry Shark World and Evolution: "Hungry shark world, a great example, has so much more unique and interesting designs while still appealing to the audience and really matching each shark". Take the qualities, never the designs (Originality, below): the pictures show mouths that are the biggest thing on the face, few big teeth on thick gums, heavy jaws, proportions pushed until no two sharks share an outline, and wear that makes a character: ragged fins, scars, brow ridges.
+
+- **A hunter's mouth is the biggest feature on its face.** The grin runs back under the eye or behind it, and the lips stay parted on the teeth nearly to the corner (`slot_close`), so both rows show all the way round at rest, not only across the front.
+- **Few big teeth, not many small ones.** A hunter shows 10 to 16 in its upper row. The biggest stand a little way round from the front (`profile`), as on a real jaw, and the side teeth stay big (`shrink` about 0.15).
+- **Teeth are solid** (`form`): thick at the root, with facets that catch the light. The flat plate is for squared crushers and pegs.
+- **The jaw is a mass.** The head is deep under the front of the mouth, a chin, which is also what gives the teeth a slot to stand in: a showing tooth is never taller than the slot, and the slot takes at most half the jaw's depth. The snout still comes to a rounded point ahead of it, and the jaw's front is still narrower than the head above. This replaces "one straight lower edge from the chin to the throat" for the toothy sharks (Shapes, above): a chin breaks that line.
+- **A small mouth stays small.** The nurse shark, the thresher, the zebra shark and the other small-mouthed species are told apart by not having the grin. Their uniqueness comes from their outline and their own features.
+- **Every shark has something no other has, besides its colour.** One feature of its own from the real animal or its archetype, on top of its outline: the great white's notched dorsal and scars, a bull shark's shoulders, a mako's snaggle daggers. Check a new shark against its size-mates and against the sharks nearest it in shape, not only its tier (`scripts/lineup.py`).
+- **Wear is for the old, the tough and the fighters**: notches out of fins (`torn`), scars (`scars`), heavy brows. Pups, gentle sharks and filter feeders stay clean.
+- **Push further than feels safe, then check the species still reads.** Shoulders and jaw muscles from above (`sculpt`'s `"width"`), a hump, a waist, a thin tail stock, a tail or a fin half again as long. If a child who knows sharks couldn't name it from the silhouette, it went too far or the wrong way.
+
 ## Surface (advanced stud)
 
 These layers are all baked into one colour map, in this order:
@@ -190,12 +203,16 @@ These layers are all baked into one colour map, in this order:
 2. **Plate variation:** each face is 3–5% lighter or darker than its neighbours.
 3. **Baked bevel:** a thin band along every face edge. Edges facing the key light are lighter, edges facing away are darker, and there's a faint dark contact shade. This stands in for the shadows that low-end phones won't draw.
 4. **Stud fields and stamps:** whole plates covered in a grid of classic studs on the top surfaces, plus sparse Weld-style X marks, small stud clusters (1×1 to 2×2), inlet squares and slashes elsewhere. Large plain areas also get a very faint checker (±1–2%).
+   - **Every stud and inlet is Roblox's own** (user, 2026-11-01: "for any models or builds that use studs, make sure it uses one of the roblox official stud textures"). The engine draws a Part's Studs, Inlet, Universal and Weld surfaces from one texture in its client, and `art/roblox/surfaces.png` is that texture, copied unchanged by `scripts/roblox_surfaces.py` (the provenance is in `art/PROVENANCE.md`).
+   - studkit stamps each stud or inlet from its cell (`studkit.surfaces`): scaled so the stud is the stamp's size, and turned in quarter turns so its lit side faces the key light, the way the old drawn studs were lit. Never draw a stud or inlet of your own.
+   - A Roblox stud is a square with a lit edge on two sides and a shadowed edge on the other two, not a circle. At a colour map's 5–6 px per stud it reads as a small outlined square.
+   - The map's textures use the same cells (`prototypes/map/tools/textures.py`).
 5. **Smooth parts** (no stamps, no bevel): eyes, lids, teeth, brows, the mouth interior, and anything that glows.
 
 **Studs carry the style, and players like them.** The user asked for "the stud texture should be included more. People seem to like it", then for "more studs but … more randomly assorted across the model and a bit more transparent" (both 2026-10-30). So:
 
 - **Scatter random patches of classic studs over nearly every plate** (the `field` stamp rule with `fill` and `drop`). A patch covers part of a plate's grid at a random spot, with the odd stud missing, so studs never tile plate by plate. On the lemon shark: every back and saddle plate, 9 in 10 head-top and fin plates, most flank plates, and small faint patches on some face, belly and jaw plates.
-- **Draw studs partly see-through**, so they read as a faint texture over the plate, not as solid bumps. Use `alpha` 0.55–0.85 over a stud lift of 0.28, and 0.30–0.55 on the face, belly and jaw.
+- **Draw studs partly see-through**, so they read as a faint texture over the plate, not as solid bumps. Use `alpha` 0.55–0.85 over a stud lift of 0.28, and 0.30–0.55 on the face, belly and jaw. Alpha 1 and lift 0.28 show Roblox's stud at its full contrast; lower values only blend that same stud in more faintly.
 
 Studs are also high-frequency detail of exactly the kind that drowns a design at range (keep X marks low in contrast too, depth about 0.30). Up close they should say "Roblox toy"; at 48 px they should drop out, and the eye must stay the highest-contrast spot. Check all three on `readability.png`.
 
@@ -226,6 +243,7 @@ Vehicles and objects get personality from shape language and a face made of thei
 - Base the palette on the real species, kept light: brightness drives pleasantness, while darker colours read as dominant, so higher tiers get darker.
 - Use a muted, readable base, a lighter belly, and **one accent hue in one place**, the signature mark (and the iris if wanted). The accent must survive the blue underwater grade (warm, light colours do). It must not be a rarity colour (grey, green, blue, purple, gold, rainbow), and it must not repeat Baby Shark's pink-on-yellow family colours.
 - Make the mouth interior coral-pink rather than blood red: it reads friendlier at rest.
+- **Small fish are vibrant** (user, 2026-11-06: "Use more vibrant, easier to see colours for fish."), the exception to a muted base, and each species has a colour of its own. The game's water eats red and adds cyan, so measure rather than guess: on Place1's test tank by day, white came out (164, 220, 237) with almost no contrast against the water, so silver flanks vanish, and pure hues hold at 25 to 100 studs: red (255, 0, 0), magenta (255, 0, 180), violet (190, 0, 255), lime (170, 255, 0), and yellow (255, 215, 0) out to about 50. Any green in a red turns it brown, and a dark navy back still reads. Try them with `tools/fish_local.py`; the numbers are in testing-and-performance. Prey colours aren't rarity colours: golden prey is told apart by its metal.
 - **The colour line waves** (user, 2026-10-31: "Make the colour and white border not just a straight line"). The ledge where the back's colour meets the belly's dips behind the gills, rises over the pectoral fins and falls again toward the tail, a little differently on each shark (studkit `belly_line`). A ruler-straight line read as a toy's seam.
 - **Some sharks wear a pattern, and no two the same** (user, 2026-10-31: "Also give some sharks patterned bodies/fins, depends on the shark, pattern shouldnt be the same"). The user shared Hungry Shark screenshots showing ragged white belly edges and white blotches on fins; take the qualities, never the designs. Draw each pattern from the real animal where it has one (the horn shark's spots, the sand tiger's rust spots, the whale shark's white spots). For a fossil, draw it from what the shark was (Ptychodus's pavement of crushing teeth).
   - **Patterns are plates and studs.** Either whole plates in a second colour, chosen in the recipe's `part_fn` (`scatter(i, j)` for a fixed random scatter), or stud fields with their own `color`.
@@ -246,11 +264,11 @@ Vehicles and objects get personality from shape language and a face made of thei
 
 ## Size tiers (the user's ladder, 2026-10-30)
 
-The user set 15 tiers, smallest first: **T** (Tiny), **XS** (Extra Small), **S** (Small), **M** (Medium), **L** (Large), **XL** (Extra Large), **XXL** (Extra Extra Large), **SP** (Super), **SPL** (Super Large), **H** (Huge), **MG** (Mega), **G** (Giga), **C** (Colossal), **U** (Unbound, shown as ∞) and a secret top tier, **???**. For now the roster stops at XXL: 34 sharks, 4 to 6 per tier, approved by the user on 2026-10-30, with a first wave of three per tier to build first. The wiki page [size-tiers](../../../../wiki/systems/size-tiers.md) holds the ladder, the roster with what each shark is known for, and the open questions.
+The user set 13 tiers, smallest first (T and XS merged into S, 2026-11-05): **S** (Small), **M** (Medium), **L** (Large), **XL** (Extra Large), **XXL** (Extra Extra Large), **SP** (Super), **SPL** (Super Large), **H** (Huge), **MG** (Mega), **G** (Giga), **C** (Colossal), **U** (Unbound, shown as ∞) and a secret top tier, **???**. For now the roster stops at XXL: 34 sharks, 4 to 15 per tier, approved by the user on 2026-10-30, with a first wave to build first. S keeps three built sizes, about 8, 12 and 19 studs. The wiki page [size-tiers](../../../../wiki/systems/size-tiers.md) holds the ladder, the roster with what each shark is known for, and the open questions.
 
 The proportion bands below come from the research report. Which tiers fall in which band is a working assumption until the user reviews the first sharks:
 
-| Lever | Pup band: T, XS | Juvenile band: S, M, L | Adult band: XL, XXL | Final-form band: SP to ??? |
+| Lever | Pup band: S's two smaller sizes | Juvenile band: S's biggest size, M, L | Adult band: XL, XXL | Final-form band: SP to ??? |
 |---|---|---|---|---|
 | Silhouette | Teardrop, paddle fins | Torpedo; first points on the fins | Tall triangular fins; serrated trailing edges | One signature outline change per tier (blade fins, a crest, a flared snout), not more bulk |
 | Head ÷ body | About 26–33% | About 23% | About 20% | About 17–19%, heavier jaw |
@@ -262,7 +280,7 @@ The proportion bands below come from the research report. Which tiers fall in wh
 
 Every shark keeps its species' signature mark and one rounded feature, such as the eye shape. Every visible change between tiers needs a reason a child could say out loud, tied to play ("plates because it rams now"). Middle tiers get a full design pass, because players spend most of their time in them. The final-form band holds eight tiers, all bigger than any real shark, so each needs its own design and outline (creatures.md, "Player sharks").
 
-The tier names are the user's choice (2026-10-30). XS to XXL are generic size letters that Hungry Shark World also uses, which is fine, but don't add its top tier "Apex", and don't put the same species in the same tiers as its roster.
+The tier names are the user's choice (2026-10-30). S to XXL are generic size letters that Hungry Shark World also uses, which is fine, but don't add its top tier "Apex", and don't put the same species in the same tiers as its roster.
 
 ## States (faces need bones; see rig-and-export.md)
 
@@ -290,9 +308,9 @@ The ladder runs Common (grey), Uncommon (green), Rare (blue), Epic (purple), Leg
 
 ## Scale
 
-**Studs keep one size everywhere** (user, 2026-10-30: "Fixed size studs"). A field stud is 0.12 studs wide on a Tiny shark, a Colossal one and a sardine alike, so big things read big, the way Grow a Garden's giant pets do: a bigger shark carries more studs, not bigger ones.
+**Studs keep one size everywhere** (user, 2026-10-30: "Fixed size studs"). A field stud is 0.12 studs wide on a lemon shark, a Colossal one and a sardine alike, so big things read big, the way Grow a Garden's giant pets do: a bigger shark carries more studs, not bigger ones.
 
-- Stamps are sized in studs at the model's base size, and a baked colour map scales them with the mesh. So build every creature at its size in the game, keep the lemon shark's stamp sizes, and don't let the game scale a finished mesh. Small growth within a tier, if that gets designed, would grow the studs a little.
+- Stamps are sized in studs at the model's base size, and a baked colour map scales them with the mesh. So build every creature at its size in the game, keep the lemon shark's stamp sizes, and don't let the game scale a finished mesh. Two things do: a shark growing (user, 2026-11-02: "Studs scale"), and small fish, drawn up to 2.4 times as long so they're easy to see (user, 2026-11-06: "make the fish visually bigger").
 - **The catch is pixels.** A shark twice as long has four times the surface, so it needs four times the pixels to draw studs of the same size. The lemon shark's 512² map gives 45 px per stud, which makes its smallest studs (0.11 studs) about 5 px wide, already about the smallest that reads. The build fails below 4.5 px (the "smallest stud" check).
 - **Big models use shared stud tiles** (user, 2026-10-30: "whatever the cheapest option is for big sharks will work"). Big plates are cut into tile-sized pieces that reuse a few studded tiles in the one 512² map. It costs no texture memory and no draw calls, only triangles. Those grow with the shark's surface: at about 10× the starter's length (XXL since the tiers were spread out, 2026-10-31), it takes bigger tiles, fewer variants and built gill slits to stay in 5,000. Big sharks then read as built from same-size studded bricks, but only if every plate is cut to its tile's size. A bigger plate stretches the tile's studs (creatures.md; `scripts/stretch.py`). How to build it, and what it costs, is in creatures.md, "Fixed-size studs on big tiers".
 
@@ -302,7 +320,7 @@ Past XXL (about 80 studs), studs of one size no longer fit any budget: plates ar
 
 ## Originality
 
-References show anatomy, proportions, poses and readability. Don't reproduce a specific existing character: its face, expression, signature markings, exact colour combination, accessories or name. Hungry Shark Evolution and Hungry Shark World are off-limits by D14: their characters, their roster order (which species sits in which tier), the "Apex" tier name and their accessory set (jetpack, laser, top hat). The generic size letters XS to XXL in the user's tier ladder are allowed (user's choice, 2026-10-30). Leave every famous shark's signature behind:
+References show anatomy, proportions, poses and readability. Don't reproduce a specific existing character: its face, expression, signature markings, exact colour combination, accessories or name. Hungry Shark Evolution and Hungry Shark World are off-limits by D14: their characters, their roster order (which species sits in which tier), the "Apex" tier name and their accessory set (jetpack, laser, top hat). The generic size letters S to XXL in the user's tier ladder are allowed (user's choice, 2026-10-30). Leave every famous shark's signature behind:
 
 - Jeff's four-legged land shark
 - Gura's toothed hood
@@ -314,6 +332,14 @@ Take the patterns, not the traits. Record where each asset came from in `art/PRO
 
 The same goes past sharks (2026-10-31): vehicles are original designs of a generic type, with no real ship, sub or aircraft model, livery, flag, roundel, insignia, number or lettering. Myths and folklore are public domain but each design is ours. SCP Foundation creatures are CC BY-SA 3.0 text: design from the article's words, never its pictures, and credit the article and its author. Creatures from other games (Deepwoken's, Tasty Blue's goldfish) inspire a role, never a look or a name.
 
+## Torn, not sliced (user, 2026-11-05)
+
+The user: "make the sections feel like actual parts ripped off randomly". So a model comes apart in uneven chunks at odd angles, with wandering jagged edges, rags of skin and lumpy meat, never tidy rings or mirrored halves. Under them it stays in the style: chunky blocks and square rods stamped with Roblox's own studs and inlets.
+
+To stay inside Roblox's Mild label ([sections-and-skeletons](../../../../wiki/systems/sections-and-skeletons.md#content-proposed), and the report's reasons), flesh is flat, pale where the animal really is but not in skin tones, and stamped with inlets, with no wet shine, veins or tendons, and no animal has organs in it, however blocky. People are avatars: limbs and parts of limbs come off (user: "for humanoids, limbs and parts of limbs will be ripped off"), and nothing is added to them.
+
+Flesh can't be painted as rings on a round disc. Pale pink with a darker centre looks like a nipple in the flat colour map, and that got the developer's Roblox account banned for Sexual Content on 2026-11-06 ([Uploading to Roblox](../../../../AGENTS.md#uploading-to-roblox)). It's straight cream bands now.
+
 ## What looks wrong in this style
 
 - Smooth shading, gradients in the base colour, realistic skin or wet eyes on a blocky body.
@@ -324,6 +350,10 @@ The same goes past sharks (2026-10-31): vehicles are original designs of a gener
 - A blocky jaw that reaches as far forward as the snout, a short, blunt snout on a shark, or a throat that sags below the jaw's line into a hooked neck (user, 2026-10-30).
 - A nose ending in a flat cap, a snout drooping below the front of the mouth, a mouth whose front runs straight across, or teeth that poke past their gums or meet tip to tip (user, 2026-10-31).
 - A face part half sunk into the head, like a brow buried at one end (user, 2026-10-30).
+- Sections in tidy rings or mirrored halves, straight seams, wet red flesh, or organs (user and report, 2026-11-05).
+- A colour map or silhouette that could be taken for something bannable: a swastika or hate symbol, a terrorist or extremist mark, a threat or any written text, nudity, nipples, genitals or other body parts. Roblox judges the flat image on its own, and a 3D asset from renders at several angles, so check every map flat and small and every model from several sides before anything goes up (the developer, 2026-11-06; [Uploading to Roblox](../../../../AGENTS.md#uploading-to-roblox)).
+- A body in skin tones where another colour would do. Flat, a map of peach, tan or flesh pink reads as bare skin, more so with dark slits on it, and Roblox judges the flat image. The real goblin shark is pink and it's orchid here for that reason, the cookiecutter is taupe and the epaulette khaki. A quick check is the common RGB skin rule: red over 95, green over 40, blue over 20, red the largest, and red more than 15 above green. Keep red within 15 of green, or below blue, and it's off (the developer, 2026-11-06: "fix the flagged sharks and remaining risks"). The lemon shark and other sandy sharks keep their colours: maps like theirs weren't flagged on 2026-11-06, which is weak evidence, as the ban may have stopped them being judged.
+- A loft's end cap or a fin's root cap with stamps on it. Each unwraps to a round or oval island in the colour map with a darker rim, and a stud or freckle can land in its middle: a round shape with a distinct centre is what got flagged, whatever it is on the model. Put caps on a flat palette part: a loft's `part_fn` for `j == -1`, `geo.fin(root_part=)` (the giant squid's mantle ends and the angel shark's tail fin roots, the developer, 2026-11-06: "Yes, redraw them"). Or set `ngons=True` in `STUD_TILES`, which keeps a chin's or a cap's faces off the map as islands: on 14 models that took off pairs of pale humps with small dark marks, like the zebra shark's. Check the flat map of every new model for humps side by side.
 - Too few studs: a few scattered clusters read as noise rather than as the stud style (user, 2026-10-30).
 - Studs tiled in the same full rows on plate after plate, or at full contrast: that reads as a printed pattern instead of a texture (user, 2026-10-30).
 - A babyish starter: preschool cues such as candy family colours are a bigger risk for ages 8–15 than looking scary. Pitch the look at about 11–13.

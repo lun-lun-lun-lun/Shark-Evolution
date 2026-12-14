@@ -28,6 +28,16 @@ appeal.md:
 - Mouth (v9): a deep mouth with light gums, a thin pink line and one spare row
   behind each front row, a trough of a lower jaw, fleshy corners and a ridged
   throat into black; long hooked fangs at the front, small teeth behind.
+- v14 (user, 2026-11-24: "I want each one to feel more unique from each-other
+  while still best representing the shark. Also I feel like the teeth and jaw
+  are a bit lacking for a lot of sharks", with Hungry Shark World pictures as
+  examples of the qualities, never the designs): the head two fifths wider
+  than the real shark's (it was a quarter), a pan that pinches in to the neck;
+  a frog mouth right at its front edge, running back under the eyes, over a
+  deep slab of a lower jaw; 55 solid daggers curving in, where it had some 130
+  bristles, with two upper fangs standing between three lower ones; and the
+  beard grown: the lobes half again as long, every other one forked, parted in
+  front so the fangs show, and seven more on the chin that swing with the jaw.
 
 Size (proposed): 16.2 studs. Axes: the shark faces -Y, +Z is up, and its left
 side is +X.
@@ -46,7 +56,7 @@ PERSONALITY = ("The Shaggy Stubborn (tough): unimpressed flat, heavy lids over s
 TEXTURE_SIZE = 512
 TRI_BUDGET = 5000
 SEED = 97
-SCALE = 2.122002  # S: each tier is 1.2 x 3.2^(1/6) times the one below (user, 2026-10-31)
+SCALE = 2.122002  # S, its biggest size: two steps of 1.2 x 3.2^(1/6) above the lemon shark's (user, 2026-10-31)
 TILE = 1.2  # shared stud tile size in built studs
 
 PALETTE = {
@@ -82,7 +92,7 @@ PALETTE = {
 PALETTE_PARTS = ["bag", "tooth", "tooth_side", "eye_white", "eye_iris", "eye_ring", "eye_pupil", "eye_hi", "brow",
                  "lid", "lash", "mouth", "tongue", "fringe", "fringe_side", "gum", "gullet"]
 STUD_TILES = dict(size=TILE, parts=["back", "body", "head", "saddle", "blotch", "ledge", "belly", "jaw", "fin",
-                                    "fin_tip"], variants=3, seed=SEED)
+                                    "fin_tip"], variants=3, seed=SEED, ngons=True)
 
 _FIELD = dict(size=0.12, gap=0.05, fill=(0.5, 1.0), drop=0.12)
 _FIN_FIELD = dict(_FIELD, size=0.11)
@@ -104,18 +114,19 @@ STAMPS = {
 
 # ---------------------------------------------------------------- shape
 
-# (y, half width, top, bottom), at the drawing's scale: the v5 shape, a broad,
-# flat head, wide even at its front edge, on a body that tapers to a short tail.
+# (y, half width, top, bottom), at the drawing's scale: a broad, flat head,
+# wide even at its front edge, the mouth right at that edge over a deep slab of
+# a lower jaw (v14), on a body that tapers to a short tail.
 _REAL = [
-    station(-3.95, 0.60, 0.05, -0.10),  # the broad front edge
-    station(-3.86, 0.92, 0.09, -0.14),
-    station(-3.72, 1.08, 0.13, -0.17),  # front of the mouth
-    station(-3.50, 1.18, 0.17, -0.19),
-    station(-3.26, 1.22, 0.21, -0.21),  # mouth corner
-    station(-3.00, 1.20, 0.25, -0.23),
-    station(-2.62, 1.10, 0.28, -0.24),
-    station(-2.20, 1.00, 0.31, -0.25),
-    station(-1.70, 0.92, 0.33, -0.26),
+    station(-3.97, 0.64, 0.05, -0.16),  # the broad front edge
+    station(-3.90, 0.95, 0.09, -0.26),
+    station(-3.80, 1.10, 0.12, -0.34),  # front of the mouth, right behind the edge
+    station(-3.55, 1.20, 0.17, -0.38),  # the jaw: a deep slab for the fangs to stand in
+    station(-3.28, 1.24, 0.21, -0.38),
+    station(-3.02, 1.22, 0.25, -0.34),  # mouth corner, under the eye
+    station(-2.62, 1.08, 0.28, -0.28),
+    station(-2.20, 0.96, 0.31, -0.25),
+    station(-1.70, 0.90, 0.33, -0.26),
     station(-1.10, 0.82, 0.33, -0.25),
     station(-0.50, 0.70, 0.31, -0.23),
     station(0.10, 0.58, 0.29, -0.21),
@@ -130,10 +141,11 @@ _REAL = [
     station(3.58, 0.02, 0.15, 0.02),
 ]
 # The Shaggy Stubborn, pushed past the real shark (style.md, "Silhouettes"):
-# a low, front-heavy rug. The head is a quarter wider, a round frying pan; the
-# shoulders hump up behind a lowered head; the belly lies flat; and the tail
-# is a fifth shorter and a third to a half thicker, a stubby carpet shark's.
-WIDE = curve([(-3.95, 1.24), (-3.26, 1.27), (-2.62, 1.14), (-1.70, 1.02), (-0.80, 1.0)])
+# a low, front-heavy rug. The head is two fifths wider (v14; it was a quarter),
+# a round frying pan that pinches in to the neck behind it; the shoulders hump
+# up a little behind a lowered head; the belly lies flat; and the tail is a
+# fifth shorter and a third to a half thicker, a stubby carpet shark's.
+WIDE = curve([(-3.97, 1.30), (-3.28, 1.42), (-3.02, 1.38), (-2.62, 1.12), (-2.20, 1.0), (-0.80, 0.96)])
 THICK = curve([(0.10, 1.0), (1.30, 1.30), (2.85, 1.55)])
 SHORT = (0.70, 0.80)  # behind y=0.70, every length times 0.80
 
@@ -153,13 +165,13 @@ def resample(stations, ys):
 
 _SQUAT = [dict(st, y=shorten(st["y"]), w=st["w"] * WIDE(st["y"]) * THICK(st["y"]), h=st["h"] * THICK(st["y"]))
           for st in _REAL]
-_BODY_YS = [-3.00, -2.72, -2.44, -2.16, -1.88, -1.60, -1.30, -1.00, -0.68, -0.36, -0.04, 0.28, 0.60, 0.92, 1.22,
+_BODY_YS = [-2.74, -2.44, -2.16, -1.88, -1.60, -1.30, -1.00, -0.68, -0.36, -0.04, 0.28, 0.60, 0.92, 1.22,
             1.52, 1.80, 2.06, 2.30, 2.52, 2.70, 2.84, 2.93, 3.00]
 RISE = curve([(-3.95, -0.07), (-2.90, -0.02), (-2.0, 0.0), (1.5, 0.0), (3.0, 0.03)])
-STATIONS = bend(sculpt(_SQUAT[:5] + resample(_SQUAT[5:], _BODY_YS),
-                       [("top", -1.85, 1.45, 0.24), ("bottom", -1.40, 1.30, 0.03)]), RISE)
-# A wide mouth right at the front of the head.
-MOUTH = lift([(-3.72, -0.07), (-3.50, -0.11), (-3.26, -0.12), (-3.10, -0.10)], RISE)
+STATIONS = bend(sculpt(_SQUAT[:6] + resample(_SQUAT[5:], _BODY_YS),
+                       [("top", -1.85, 1.45, 0.16), ("bottom", -1.40, 1.30, 0.03)]), RISE)
+# A wide frog mouth right at the front edge of the head, running back under the eyes.
+MOUTH = lift([(-3.80, -0.03), (-3.55, -0.07), (-3.28, -0.10), (-3.02, -0.09), (-2.86, -0.07)], RISE)
 # A deep mouth (studkit.shark, deep_mouth; style.md, "Mouths have depth"; user,
 # 2026-10-31: "I want the mouths and interior on creatures to be more accurate
 # to the specific animal and menacing"): the lower jaw a trough, fleshy
@@ -179,7 +191,7 @@ DEEP = dict(gums="light", side_walls=False,
 # mouth open wide they poked through its roof like two tusks, and out of the
 # cheek from the side, so they wait higher (lid_shift, drawn studs: inward,
 # back, up) and close as before.
-LIDS = (0.0, 0.0, 0.1)
+LIDS = (0.0, 0.08, 0.15)
 # Small eyes on top of the head, facing up and out; the head is thin, so the
 # lids wait a short way behind the eyes (lid_park), where the head still hides them.
 # Eyes (style.md, "Personality"): the Shaggy Stubborn's, unimpressed but not
@@ -187,13 +199,14 @@ LIDS = (0.0, 0.0, 0.1)
 # covers half the eye, slit pupils with one glint in a mossy iris lit
 # yellow-green round the slit, and short, bushy brows like its beard, low and
 # turned in a little: stubborn.
-SHARK = Shark(STATIONS, MOUTH, corner=-3.26, eye=(-3.08, 0.19 + RISE(-3.08), 0.15),
-              joints=[shorten(y) for y in (-3.00, -1.50, -0.20, 1.00, 2.10, 2.90)], tail_end=shorten(3.40),
+SHARK = Shark(STATIONS, MOUTH, corner=-3.02, eye=(-3.08, 0.19 + RISE(-3.08), 0.15),
+              joints=[shorten(y) for y in (-2.96, -1.50, -0.20, 1.00, 2.10, 2.90)], tail_end=shorten(3.40),
               eye_turn=(-0.10, 0.10), iris=0.66, brow_half=(0.17, 0.05, 0.06), brow_lift=-0.11,
               brow_tilt=-6.0, lid_park=0.30, scale=SCALE, tile=TILE, arch=0.2, chin=0.92, pupil=0.30, pupil_aspect=0.42,
               gaze=(0.3, -0.5), lid_rest=(0.42, 0.0), lid_tilt=(3.0, 0.0), palate_lip="gum", gape=70,
               eye_aspect=1.15, eye_round=0.28, sparkle=1, iris_ring=0.70, brow_tufts=3, brow_taper=1.1,
-              deep_mouth=DEEP, lid_shift=LIDS)
+              deep_mouth=DEEP, lid_shift=LIDS, slot_close=0.25, hinge=(0.5, 0.5, 0.5),
+              spine_blend="smooth")
 GAPE = SHARK.gape  # how wide it opens to bite
 # brow_lift puts the brows on the head just inside the eyes, clear of them when
 # they swing: any higher, and the flat head's top pulls them in to its middle.
@@ -204,8 +217,8 @@ TAIL_END = STATIONS[-1]["y"]
 def _on_head(p, *_):
     """A head part's weights: it rides whichever jaw carries the skin under it (studkit.shark.Shark.jaw_mix)."""
     return SHARK.jaw_mix({"Head": 1.0}, p)
-HEAD_END = -3.05
-GILLS = (-3.05, -2.40)
+HEAD_END = -2.96
+GILLS = (-2.96, -2.36)
 SADDLES = ((-2.62, -2.20), (-1.70, -1.10), (-0.50, 0.10), (0.70, 1.30), (1.90, 2.40), (2.85, 3.20))
 SADDLES = tuple((shorten(a), shorten(b)) for a, b in SADDLES)  # where they lie on the shorter tail
 BLOTCH_CHANCE = 0.14
@@ -231,9 +244,14 @@ def part(kind, k, y, i, j):
 
 
 # The beard: (y, length) of the lobes down each side of the head, front to
-# back. Short, broad and blunt, and angled out: long thin ones read as legs.
-TASSELS = [(-3.91, 0.16), (-3.83, 0.21), (-3.73, 0.17), (-3.62, 0.22), (-3.50, 0.17), (-3.38, 0.21),
-           (-3.26, 0.16), (-3.14, 0.19)]
+# back. Broad and blunt, and angled out: long thin ones read as legs. v14: half
+# again as long, every other one forked (a second, smaller lobe beside it, as
+# the real shark's skin flaps branch), the four across the front edge parted in
+# the middle so the fangs show between them, and a real beard: five lobes on
+# the chin, under the lower lip, that swing with the jaw.
+TASSELS = [(-3.93, 0.20), (-3.84, 0.30), (-3.73, 0.22), (-3.61, 0.32), (-3.49, 0.22), (-3.37, 0.30),
+           (-3.25, 0.22), (-3.13, 0.26)]
+FRINGE = ("fringe", "fringe_side")
 
 
 def _beard(mb):
@@ -242,18 +260,43 @@ def _beard(mb):
     for s in (1, -1):
         for k, (y, length) in enumerate(TASSELS):
             p = BODY.params_at(y)
-            z = p["zc"] - 0.55 * p["h"]
+            z = p["zc"] + 0.10 * p["h"]
             x = BODY.surface_x(y, z) * 0.97
             out = geo.norm((s * 1.0, -0.6 if k < 2 else 0.0, 0.0))
             down = geo.norm(geo.add(out, (0.0, 0.0, -0.8)))
             along = geo.norm(geo.cross(down, out))
-            geo.tooth(mb, (x * s, y, z), along, down, out, 0.16, length, 0.06, _on_head,
-                      parts=("fringe", "fringe_side"), tip=0.6)
+            geo.tooth(mb, (x * s, y, z), along, down, out, 0.17, length, 0.06, _on_head, parts=FRINGE, tip=0.6)
+            if k % 2 == 1:  # forked: a smaller lobe off its back edge, splayed further out
+                fork = geo.norm(geo.add(out, (0.0, 0.35, -0.35)))
+                geo.tooth(mb, (x * s, y + 0.06, z), geo.norm(geo.cross(fork, out)), fork, out, 0.11, length * 0.62,
+                          0.05, _on_head, parts=FRINGE, tip=0.6)
     y = STATIONS[0]["y"] + 0.02
-    for k in range(4):  # four across the front edge, spread over the wider head
-        x = (k - 1.5) * 0.34
-        geo.tooth(mb, (x, y, -0.07 + RISE(y)), (1, 0, 0), geo.norm((0, -1.0, -0.8)), (0, -1, 0), 0.16, 0.17, 0.06,
-                  _on_head, parts=("fringe", "fringe_side"), tip=0.6)
+    z = BODY.params_at(y)["zc"]
+    for x, length in ((-0.62, 0.19), (-0.30, 0.14), (0.30, 0.14), (0.62, 0.19)):  # across the front edge
+        geo.tooth(mb, (x, y, z), (1, 0, 0), geo.norm((0.3 * x, -1.0, -0.7)), (0, -1, 0), 0.16, length, 0.06,
+                  _on_head, parts=FRINGE, tip=0.6)
+
+
+def _chin_beard(mb):
+    """The beard proper: lobes on the chin under the lower lip, on the Jaw bone. Each is rooted just under the
+    lip where the lip is at its x: rooted at the middle's depth, the outer ones hung in the water ahead of the
+    chin, which rounds away under the corners."""
+    _top_lip, jaw = SHARK.lips()
+    front = sorted(q for q in jaw if q[1] < SHARK.front - 0.01)  # the lip across the front, by x
+
+    def lip(x):
+        for a, b in zip(front, front[1:]):
+            if a[0] <= x <= b[0]:
+                t = (x - a[0]) / max(1e-9, b[0] - a[0])
+                return geo.lerp(a, b, t)
+        return front[0] if x < front[0][0] else front[-1]
+
+    # Short, broad and jutting forward, like the lobes over them: hanging straight down they read as legs.
+    for x, length in ((-1.08, 0.13), (-0.72, 0.20), (-0.36, 0.14), (0.0, 0.24), (0.36, 0.14), (0.72, 0.20),
+                      (1.08, 0.13)):
+        q = lip(x)
+        geo.tooth(mb, (q[0], q[1] + 0.035, q[2] - 0.045), (1, 0, 0), geo.norm((0.3 * x, -0.85, -0.75)), (0, -1, 0),
+                  0.19, length + 0.03, 0.06, {"Jaw": 1.0}, parts=FRINGE, tip=0.6)
 
 
 def _flank(y, f, inset=0.04):
@@ -334,14 +377,18 @@ def build(mb):
     # real wobbegong's: v9 (user, 2026-10-31: "teeth shapes specifc to the
     # shark") makes the fangs longer and hooks every tooth back into the mouth,
     # an ambusher's grip.
-    SHARK.build_head(mb, part, upper=(0.05, 0.07), lower=(0.05, 0.07), bite='grin',
-                      upper_style=dict(fangs=2, fang_scale=3.8, hook=14),
-                      lower_style=dict(fangs=3, fang_scale=3.4, hook=14))
+    # v14: solid daggers, curving in toward the throat, a third as many and twice the size, on a deep slab of a
+    # jaw; the fangs at the front still the longest.
+    T = dict(form="dagger", thick=0.6, bend=0.3)
+    SHARK.build_head(mb, part, upper=(0.135, 0.14), lower=(0.135, 0.12), bite='grin', shrink=0.15,
+                      upper_style=dict(T, fangs=2, fang_scale=1.5, hook=6),
+                      lower_style=dict(T, fangs=3, fang_scale=2.2, hook=10, square=True, stand=0.5))
     _beard(mb)
+    _chin_beard(mb)
     SHARK.build_eyes(mb)
     _fins(mb)
     # Gills: Five small slits on the flat head's side.
-    SHARK.gills(mb, (-2.98, -2.88, -2.78, -2.68, -2.58), z=-0.02 + RISE(-2.78), length=0.16, width=0.035,
+    SHARK.gills(mb, (-2.90, -2.80, -2.70, -2.60, -2.50), z=0.0 + RISE(-2.70), length=0.16, width=0.035,
                 sizes=(0.75, 0.8, 0.8, 0.75, 0.7), lean=4, flap=0.014)
     SHARK.finish(mb)
 
@@ -389,16 +436,21 @@ DETAILS = [
     dict(label="BEARD 3/4", pose={"Root": (-6, 0, 38), "Jaw": (12, 0, 0)}, focus=at(*lift((0, -3.3, -0.1), RISE)),
          camera=cam(4.6, 0.6)),
     # The deep mouth, wide open (studkit.shark, deep_mouth), framed for the wide, flat head.
-    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -3.51, -0.06),
-         camera=cam(5.4, 0.25)),
-    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -3.51, -0.06),
-         camera=cam(5.6, 0.5)),
+    dict(label="BIG BITE FRONT", pose=pose({"Root": (-12, 0, 0)}, SHARK.chomp(), ANGRY), focus=at(0, -3.45, -0.55),
+         camera=cam(7.6, 0.25)),
+    dict(label="BIG BITE 3/4", pose=pose({"Root": (-10, 0, 35)}, SHARK.chomp(), ANGRY), focus=at(0, -3.45, -0.55),
+         camera=cam(7.8, 0.5)),
     # The big bite from the side (user, 2026-10-31: "it still feels like the body doesnt adjust with the jaw and
     # head how it'd make sense to"): the head lifts in one curve and the throat drops with the jaw.
-    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -3.06, -0.11),
-         camera=cam(5.0, 0.15)),
+    dict(label="BIG BITE SIDE", pose=pose({"Root": (0, 0, 90)}, SHARK.chomp(), ANGRY), focus=at(0, -3.06, -0.50),
+         camera=cam(6.6, 0.15)),
     dict(label="FROM ABOVE", pose={"Root": (0, 0, 180)}, focus=at(0, -0.7, 0.1), camera=cam(6.0, 9.0)),
     dict(label="FLANK", pose={"Root": (0, 0, 90)}, focus=at(0, 0.0, 0.0), camera=cam(6.6, 1.0)),
     dict(label="TAIL 3/4", pose={"Root": (6, 0, 140)}, focus=at(0, 2.4, 0.2), camera=cam(6.0, 1.0)),
     dict(label="AT SHARK SCALE", pose={"Root": (0, 0, -90)}, focus=at(0, -0.3, 0.0), camera=cam(13.5, 0.3)),
 ]
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'shark', 'view': {'turn': (28, 0, 36), 'back': (28, 0, -56), 'height': 0.2}}

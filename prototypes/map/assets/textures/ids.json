@@ -1,0 +1,142 @@
+{
+ "asphalt_16.png": {
+  "id": "rbxassetid://77076997474181",
+  "sha1": "301703745e95bb3d1f3a89ac333136bb747a6bc5"
+ },
+ "asphalt_16_mv.png": {
+  "id": "rbxassetid://87917355117082",
+  "sha1": "bc9cbed546f6ebb07971db800218266dc07cff91"
+ },
+ "bevel_1x1.png": {
+  "id": "rbxassetid://108124862875783",
+  "sha1": "31ec71ee425519599454bc521ef1ad819d672935"
+ },
+ "bevel_1x2.png": {
+  "id": "rbxassetid://109035748364141",
+  "sha1": "7d5c70a34c0e27fc32e73f1edb70fbf1d6bbf2f5"
+ },
+ "bevel_1x4.png": {
+  "id": "rbxassetid://132172544042973",
+  "sha1": "d9dc2686fa705fe02ce2f9e99a496b8653064ec0"
+ },
+ "bevel_1x8.png": {
+  "id": "rbxassetid://126877040036874",
+  "sha1": "edaa146fe1e1df415a62c15f24cd25693b18537a"
+ },
+ "bevel_2x1.png": {
+  "id": "rbxassetid://130911382144504",
+  "sha1": "4e7f1bd8b97bbcb7137abec34cde70c0ee9e779d"
+ },
+ "bevel_4x1.png": {
+  "id": "rbxassetid://117238737618968",
+  "sha1": "2763dff7b4a9a76543799ec8634c31d6ee88c032"
+ },
+ "bevel_8x1.png": {
+  "id": "rbxassetid://83699005409701",
+  "sha1": "ef6280bb0b5c1a0d208eb828e3bb6d672c2aca5a"
+ },
+ "bricks_16.png": {
+  "id": "rbxassetid://79371208841441",
+  "sha1": "77e1a98750d4aced939bf3ec8f6e80f30ed72cb4"
+ },
+ "bricks_16_mv.png": {
+  "id": "rbxassetid://84265093302388",
+  "sha1": "63d1a3dab299cf30b514cbdbfe18cdbbe8a7ab01"
+ },
+ "coral_8.png": {
+  "id": "rbxassetid://103952765327095",
+  "sha1": "a088f1dc21f2eded04ac2cc0e32c9ebc7ed753cc"
+ },
+ "coral_8_mv.png": {
+  "id": "rbxassetid://116093420190795",
+  "sha1": "7a0abae564886093434cf8ddb7faf2d37df3c6e7"
+ },
+ "glass.png": {
+  "id": "rbxassetid://138705251198941",
+  "sha1": "99ebca524e61df14e7acf9dd727a349c32e3d43e"
+ },
+ "inlets_8.png": {
+  "id": "rbxassetid://116039524367934",
+  "sha1": "93b626b0bc09b6a4ff487f18a554b62ee5ee3dec"
+ },
+ "inlets_8_mv.png": {
+  "id": "rbxassetid://77884023580375",
+  "sha1": "3495a1922d9a4d3e3d4dd937e0e8d872e613d7a1"
+ },
+ "metal_8.png": {
+  "id": "rbxassetid://96518351927166",
+  "sha1": "6993e5aa29d1a6e0ec0bfeb891288f8377aef405"
+ },
+ "metal_8_mv.png": {
+  "id": "rbxassetid://115934739100854",
+  "sha1": "e029138678c33562e71c4d7d2c49a57c94917c77"
+ },
+ "plain_16.png": {
+  "id": "rbxassetid://103986697020685",
+  "sha1": "a795bd469a0898022a3d814119c53b00fc6dfae2"
+ },
+ "plain_16_mv.png": {
+  "id": "rbxassetid://130365999498591",
+  "sha1": "3f64c5ecdeee93e072a6bd009b9045c155298387"
+ },
+ "planks_16.png": {
+  "id": "rbxassetid://93250361549687",
+  "sha1": "cc11a841e01a8b7d2b525f9a65c27668dfc96c1d"
+ },
+ "planks_16_mv.png": {
+  "id": "rbxassetid://112589459782227",
+  "sha1": "dcf972e679732daaabc63fe4b26c9169afba087d"
+ },
+ "rock_16.png": {
+  "id": "rbxassetid://85908952200334",
+  "sha1": "f93b09a5d0e039ea52caa650df4663626e5058ec"
+ },
+ "rock_16_mv.png": {
+  "id": "rbxassetid://120487992441575",
+  "sha1": "f603b07f2512c8c1b3ee65a6262e7a8b1bd6a0cd"
+ },
+ "sail.png": {
+  "id": "rbxassetid://90272485713783",
+  "sha1": "ee4ea0f4e3220e93a03505dbc4c124c510edd136"
+ },
+ "sand_16.png": {
+  "id": "rbxassetid://99786489966604",
+  "sha1": "a125b5adf9f48ef9771933dae08077e915472edf"
+ },
+ "sand_16_mv.png": {
+  "id": "rbxassetid://131492424567292",
+  "sha1": "b5ef478b6d1b3e88e242eee483557fcc2000edea"
+ },
+ "shingles_16.png": {
+  "id": "rbxassetid://113148989030411",
+  "sha1": "8a7944d399f5f231194a991da3e0a220308d36b4"
+ },
+ "shingles_16_mv.png": {
+  "id": "rbxassetid://89934641792696",
+  "sha1": "a464ce6106fffff10d6dfa875b11248b3da8f381"
+ },
+ "stone_16.png": {
+  "id": "rbxassetid://125825039863513",
+  "sha1": "7d60a4b4c8d5b34567110362399211e1e4a1f577"
+ },
+ "stone_16_mv.png": {
+  "id": "rbxassetid://126448905115848",
+  "sha1": "7a343ad891b3d3f82a2b2ab93d4c4f42d6777755"
+ },
+ "studs_16.png": {
+  "id": "rbxassetid://84977320840704",
+  "sha1": "ec194049063b4ee64ce16ac5918df265dbbf1373"
+ },
+ "studs_16_mv.png": {
+  "id": "rbxassetid://140448298889647",
+  "sha1": "a6ed43e03e9a38c2c40d0be9a9e208d50c09b4e3"
+ },
+ "studs_patchy_32.png": {
+  "id": "rbxassetid://96983946957139",
+  "sha1": "61140faea65d396f5fe14693712eff21a69210f4"
+ },
+ "studs_patchy_32_mv.png": {
+  "id": "rbxassetid://78753945219626",
+  "sha1": "99a2e0942dcdc283ab8b71b8f5c4b693dcd4011b"
+ }
+}

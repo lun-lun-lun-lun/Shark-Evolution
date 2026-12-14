@@ -29,7 +29,7 @@ SEED = 53
 EXPORTS = [dict(suffix="_rigid")]
 
 TILE = 1.4
-STUD_TILES = dict(size=TILE, parts=["black", "white", "saddle"], variants=3, seed=53)
+STUD_TILES = dict(size=TILE, parts=["black", "white", "saddle"], variants=3, seed=53, ngons=True)
 
 PALETTE = {
     "black": (40, 44, 54),        # charcoal, so the studs and facets still show
@@ -266,3 +266,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, 0, 40)}, stroke(8), {"Jaw": (6, 0, 0)}), focus=(0, -1.0, 0.8),
             camera=dict(distance=28.0, height=7.0), phone_px=(96, 48))  # from a little above, so the flukes show
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'whale', 'skull_end': 0.22, 'jaw_width': 0.6, 'skull_top': 0.1, 'skull_scale': 0.72}

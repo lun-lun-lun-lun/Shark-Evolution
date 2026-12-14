@@ -1,14 +1,14 @@
 {
   "model": "shrimp-swarm",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, not yet reviewed by the user (standing instruction: continue; the user flags changes)",
+  "approved": "2026-11-06",
+  "note": "new palette: the user played it, \"It feels good\", then \"Upload\" (2026-11-06)",
   "fingerprint": {
     "mesh": "b869667443ac8ed4",
     "weights": "6b45e7a7997ad0be",
     "uvs": "7e61da836030bf32",
     "rig": "2c7869ce044a6fd8",
-    "texture": "cf0d5520c50c4304",
-    "tint": "2775f3bf82c982b4"
+    "texture": "08af56b3b70a65e0",
+    "tint": "9d48293c1c07ebc4"
   },
   "triangles": 576,
   "bones": 3

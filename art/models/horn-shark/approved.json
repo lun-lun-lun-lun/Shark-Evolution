@@ -1,13 +1,13 @@
 {
   "model": "horn-shark",
   "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "note": "v12: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "71385c879ece00c3",
-    "weights": "9f75eba79e7014e6",
+    "weights": "0f3448a11714af6f",
     "uvs": "aeb17406f41ff781",
     "rig": "b03838a53b670eaa",
-    "texture": "047b9d79c919bae2"
+    "texture": "07c804448ec06bb4"
   },
   "triangles": 3396,
   "bones": 32

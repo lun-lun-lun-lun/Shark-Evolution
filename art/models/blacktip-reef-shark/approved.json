@@ -1,13 +1,13 @@
 {
   "model": "blacktip-reef-shark",
-  "approved": "2026-11-01",
-  "note": "v10: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v13: rounded pieces off its flat map (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "1de7dd59bf810630",
-    "weights": "cd643906fb15a8e4",
-    "uvs": "d396e4034f573023",
+    "weights": "27afe8f0ade423eb",
+    "uvs": "322288260a78a616",
     "rig": "2dd35dd442d67cdf",
-    "texture": "3a7a84c1e770fe84"
+    "texture": "1ffc478c5927cc3f"
   },
   "triangles": 3536,
   "bones": 32

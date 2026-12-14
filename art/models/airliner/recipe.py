@@ -390,3 +390,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, -22, 38)}, fans(20)), focus=(0, -4.0, 2.0), camera=dict(distance=200.0, height=40.0),
             phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'plane', 'frames': 15, 'wings': 4}

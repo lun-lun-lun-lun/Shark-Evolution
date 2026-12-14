@@ -1,13 +1,13 @@
 {
   "model": "megalodon",
-  "approved": "2026-11-01",
-  "note": "v10: teeth kept inside the mouth, lower rows standing square to the lip, deep mouth final pass, not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v13: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "b12559526e96300d",
-    "weights": "8cbc9b319eba40ae",
-    "uvs": "5c5b7721d9622113",
+    "weights": "000bdb5f6cbd54c5",
+    "uvs": "75c193e3dfba3aef",
     "rig": "dff144fd4a533636",
-    "texture": "42fac31f120d2d64"
+    "texture": "a7b0850e641c6692"
   },
   "triangles": 4958,
   "bones": 32

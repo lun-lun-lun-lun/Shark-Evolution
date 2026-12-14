@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "drawCalls": 7,
+   "note": "2401 vertices, 4608 triangles, part 96, 24, 96",
+   "drawP50": 0.15789997996762395,
+   "memoryInstancesMb": 104.37713623046875,
+   "frames": 300,
+   "memoryVoxelsMb": 0.001953125,
+   "frameP99": 8.749999979045242,
+   "simP50": 0.1642999704927206,
+   "memoryTerrainMb": 37.005645751953125,
+   "cells": 48,
+   "triangles": 4853,
+   "renderGpuP50": 0.0005672960542142391,
+   "frameP95": 8.214700035750866,
+   "renderCpuP50": 0.005847099702805281,
+   "simP95": 0.2791000297293067,
+   "name": "sequence, EditableMesh, opaque",
+   "volume": 60143.177099789726,
+   "drawP95": 0.235699990298599,
+   "memoryMeshesMb": 2.6741943359375,
+   "memoryTotalMb": 1330.83203125,
+   "frameP50": 6.92800001706928
+  }
+ ],
+ "done": true,
+ "build": "native",
+ "date": "2026-11-03 13:18"
+}

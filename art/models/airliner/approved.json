@@ -1,13 +1,13 @@
 {
   "model": "airliner",
-  "approved": "2026-10-31",
-  "note": "v1 baseline, built overnight 2026-10-31 from the user's list ('I need these modelled. You decide the size/tier of each'); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v2: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "ca7ded330663f016",
     "weights": "bff75893590a985d",
     "uvs": "4b7783370293d3f1",
     "rig": "7f0b6f64e31270ca",
-    "texture": "e0ccb32642ac9fb7",
+    "texture": "81581873972cb29e",
     "materials": "a88781bef3c51bf3"
   },
   "triangles": 4688,

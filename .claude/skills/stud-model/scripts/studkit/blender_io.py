@@ -340,6 +340,30 @@ def make_mesh(name, mb, lay, arm_obj, mat, keep=None):
     return obj
 
 
+def bake_pose(name, skinned_obj):
+    """A rigid copy of a skinned mesh as its armature poses it now: the same faces,
+    UVs and material, baked where the bones put them, with no bones, weights or
+    parent. For a pooled NPC that needs a second shape it can't get by moving
+    bones (the pufferfish puffed, 2026-11-13)."""
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(skinned_obj.evaluated_get(depsgraph))
+    me.name = name
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    deform = bm.verts.layers.deform.active
+    if deform is not None:
+        bm.verts.layers.deform.remove(deform)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = False
+    me.update()
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
 def remove_object(obj):
     me = obj.data
     bpy.data.objects.remove(obj)

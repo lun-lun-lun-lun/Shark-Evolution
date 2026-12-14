@@ -634,3 +634,14 @@ HERO = dict(pose=pose({"Root": (6, 0, -50)}, stroke(24), {"Jaw": (18, 0, 0)}, br
             camera=dict(distance=430.0, height=190.0), phone_px=(96, 48))  # from above, so the flukes' tops show
 FOLLOW = dict(pose=pose({"Root": (0, 0, 180)}, stroke(8)), focus=(0, 24.0, 10.0),
               camera=dict(distance=250.0, height=250.0))  # high, so the flukes spread across the bottom
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'whale',
+ 'skull_end': 0.3,
+ 'jaw_width': 0.2,
+ 'jaw_front': 0.03,
+ 'skull_top': 0.08,
+ 'skull_scale': 0.8,
+ 'flesh': 'whale_dark'}

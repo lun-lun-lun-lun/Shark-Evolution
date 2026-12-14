@@ -1,13 +1,13 @@
 {
   "model": "cthulhu",
-  "approved": "2026-10-31",
-  "note": "v3: retopo, one shared stud tile 3 times as wide, 9528 -> 3756 triangles (2026-10-31); not yet reviewed by the user",
+  "approved": "2026-11-01",
+  "note": "v4: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "711511405e528f2d",
     "weights": "3c96ff63d9b77b66",
     "uvs": "f9cc70ceb229e1d6",
     "rig": "470570552119855f",
-    "texture": "e63540a2e83446d8",
+    "texture": "a6fd24b375e83151",
     "materials": "e372d46a5d6ec4c3"
   },
   "triangles": 3756,

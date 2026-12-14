@@ -1,13 +1,13 @@
 {
   "model": "bamboo-shark",
   "approved": "2026-11-01",
-  "note": "v8: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "note": "v10: studs and inlets from Roblox's official surface texture (the user, 2026-11-01); not yet reviewed",
   "fingerprint": {
     "mesh": "35bbf91f7c0e53bf",
-    "weights": "6ea5ed0c917a8376",
+    "weights": "3b7bbce686e268f6",
     "uvs": "6d9df8abc0ada052",
     "rig": "7880a62d4586bbf6",
-    "texture": "5c6f1cced7bfc258"
+    "texture": "a00e83b9551df696"
   },
   "triangles": 3280,
   "bones": 32

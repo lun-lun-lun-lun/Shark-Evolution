@@ -24,13 +24,13 @@ SEED = 41
 EXPORTS = [dict(suffix="_rigid")]
 
 PALETTE = {
-    "mantle": (234, 118, 108),
-    "head": (234, 118, 108),
-    "under": (248, 204, 192),
-    "fin": (240, 142, 128),
-    "fin_tip": (240, 142, 128),
-    "arm": (242, 152, 140),
-    "club": (220, 100, 92),
+    "mantle": (255, 0, 0),  # pure red, well off skin tones
+    "head": (255, 0, 0),
+    "under": (255, 215, 0),
+    "fin": (255, 120, 0),
+    "fin_tip": (255, 120, 0),
+    "arm": (255, 70, 0),
+    "club": (215, 0, 50),
     "eye_white": (250, 248, 240),
     "eye_pupil": (20, 18, 30),
     "eye_hi": (246, 244, 236),
@@ -173,3 +173,8 @@ DETAILS = [
 ]
 HERO = dict(pose=pose({"Root": (-6, 0, 40)}, {"Arms2": (12, 0, 0)}), focus=(0, -0.3, 0.0),
             camera=dict(distance=5.4, height=0.7), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'squid', 'sections': 6}

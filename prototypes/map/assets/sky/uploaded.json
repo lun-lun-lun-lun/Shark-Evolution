@@ -1,0 +1,98 @@
+{
+ "Dawn_Bk.png": {
+  "id": "rbxassetid://93479119784538",
+  "sha1": "cdf1eb97154eb5f6aa3764d9fd2bcc6b82573f08"
+ },
+ "Dawn_Dn.png": {
+  "id": "rbxassetid://90289344655830",
+  "sha1": "b5e2c2cc14856900dfea038d621ae5a4aaa7795c"
+ },
+ "Dawn_Ft.png": {
+  "id": "rbxassetid://78317470428932",
+  "sha1": "5231adcecf6e7785dd74da5f13b7261293c9e0eb"
+ },
+ "Dawn_Lf.png": {
+  "id": "rbxassetid://100630830003151",
+  "sha1": "61e34c304a262868740e71974612495a5cb90fc8"
+ },
+ "Dawn_Rt.png": {
+  "id": "rbxassetid://114240632039786",
+  "sha1": "fdfa2781063e4c418abc7742729e2a1eb099548e"
+ },
+ "Dawn_Up.png": {
+  "id": "rbxassetid://95845215041236",
+  "sha1": "d515d7c91529addc5bb8bd00a8744b18cc2062eb"
+ },
+ "Day_Bk.png": {
+  "id": "rbxassetid://84246692378043",
+  "sha1": "f359016b426f5d7158af526fc228489fe72671da"
+ },
+ "Day_Dn.png": {
+  "id": "rbxassetid://122008753835127",
+  "sha1": "e7bb23bbe046a8896d927d2f537181d41fe89596"
+ },
+ "Day_Ft.png": {
+  "id": "rbxassetid://118033268323161",
+  "sha1": "c7160ba2efbbd57ebb75c1413abe0b516d81c719"
+ },
+ "Day_Lf.png": {
+  "id": "rbxassetid://95916616522539",
+  "sha1": "8f8bbee6694e320e6d5e2271625a49c6c4dc4245"
+ },
+ "Day_Rt.png": {
+  "id": "rbxassetid://95086768211603",
+  "sha1": "a2dbae126b4f7c6990882f56fc5db28a2f9b984b"
+ },
+ "Day_Up.png": {
+  "id": "rbxassetid://123884826618148",
+  "sha1": "f40998952f58b79c9da7d25aed9b181a357e11f4"
+ },
+ "Goldenhour_Bk.png": {
+  "id": "rbxassetid://82576997617104",
+  "sha1": "627857e8e9db1d4e76792d18159930fb01e6372d"
+ },
+ "Goldenhour_Dn.png": {
+  "id": "rbxassetid://76857875561179",
+  "sha1": "a194ace6894e28d98c52d8852bf89032f07ed6a2"
+ },
+ "Goldenhour_Ft.png": {
+  "id": "rbxassetid://138354541863287",
+  "sha1": "103a3b345d0afcd7b5688e938d8936b0050a3858"
+ },
+ "Goldenhour_Lf.png": {
+  "id": "rbxassetid://89704456346472",
+  "sha1": "7a0bdef6f57f78b7e1036b078ed23427f6a9291c"
+ },
+ "Goldenhour_Rt.png": {
+  "id": "rbxassetid://121289886847015",
+  "sha1": "6b03e9cf90fb9b91a27d81c8418364e2d9a2a540"
+ },
+ "Goldenhour_Up.png": {
+  "id": "rbxassetid://139155693332934",
+  "sha1": "73d1716e90e57a5d048a3e93764d559071c852e4"
+ },
+ "Night_Bk.png": {
+  "id": "rbxassetid://101162471899415",
+  "sha1": "af94fa600945401a6a37c8672576fe9960ba06c2"
+ },
+ "Night_Dn.png": {
+  "id": "rbxassetid://85427416922003",
+  "sha1": "f63413cf7b1cab10b6f3127da9f4d014fab17bc8"
+ },
+ "Night_Ft.png": {
+  "id": "rbxassetid://130215560825271",
+  "sha1": "3e19bfece2f6103e07ecb5abe9e387012def61b0"
+ },
+ "Night_Lf.png": {
+  "id": "rbxassetid://100643226800979",
+  "sha1": "77e9cd763956d1d995fcd03b546a892ebf80c72d"
+ },
+ "Night_Rt.png": {
+  "id": "rbxassetid://118981907887230",
+  "sha1": "db6d707a234b3f51c4c02434e43ec977c7e2692a"
+ },
+ "Night_Up.png": {
+  "id": "rbxassetid://136501859634676",
+  "sha1": "e6bc82cd41cac38566c62cd778441ee1bafb0328"
+ }
+}

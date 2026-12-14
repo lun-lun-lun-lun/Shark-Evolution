@@ -1,13 +1,13 @@
 {
   "model": "spiny-dogfish",
-  "approved": "2026-11-01",
-  "note": "v9: deep mouth final pass (teeth kept inside the mouth, rigid corner teeth, side walls), not yet reviewed",
+  "approved": "2026-11-06",
+  "note": "v12: redrawn so nothing on its flat map could be misread, and off the flagged images (the user, 2026-11-06: \"fix the flagged sharks and remaining risks\"); not yet reviewed",
   "fingerprint": {
     "mesh": "0cc48dea89bb8f4a",
-    "weights": "6b326985aefcff02",
-    "uvs": "1454e4b2c15c90f1",
+    "weights": "14b7a3504126939d",
+    "uvs": "23ee027fd0cfcae2",
     "rig": "ffc5eb551f6e6eaa",
-    "texture": "526fc9d8d06c0865"
+    "texture": "3fe41958dcb58918"
   },
   "triangles": 3164,
   "bones": 32

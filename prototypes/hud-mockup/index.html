@@ -1,0 +1,1361 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stud Glass HUD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&family=Titillium+Web:wght@400;600;700&display=swap">
+<style>
+/* Layout: a phone in landscape on a dark sea-glass desk, review controls beside it.
+   One dark look by choice: it is a game screen seen under water. */
+:root {
+  color-scheme: dark;
+  --bg: #04101b;
+  --bg-2: #0a1c2c;
+  --ink: #eaf8ff;
+  --ink-dim: rgba(234, 248, 255, .62);
+  --line: rgba(170, 235, 255, .16);
+  --aqua: #5fe6f0;
+  --coral: #ff8a7a;
+  --danger: #ff4d5e;
+  --warn: #ffb547;
+  --gold: #ffd45c;
+  --glass: rgba(6, 22, 38, .55);
+  --glass-strong: rgba(6, 22, 38, .84);
+  --tint: rgb(150, 236, 240);
+  --stroke: rgba(150, 236, 240, .45);
+  --f-word: "Titillium Web", "Segoe UI", system-ui, sans-serif;
+  --f-num: "Roboto Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ts: 1;
+}
+html, body { background: var(--bg); color: var(--ink); }
+[hidden] { display: none !important; }
+body { font-family: var(--f-word); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1280px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+  display: grid; gap: 18px;
+}
+.intro h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: .01em; text-wrap: balance; }
+.intro h1 small { font-family: var(--f-num); font-size: 13px; font-weight: 500; color: var(--aqua); letter-spacing: .08em; margin-left: 10px; vertical-align: middle; }
+.intro p { margin: 4px 0 0; color: var(--ink-dim); max-width: 72ch; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; align-items: start; }
+@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.stage { position: relative; width: 100%; min-width: 0; }
+.device { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 12px; border-radius: 36px; background: #0a0e13; box-shadow: 0 0 0 1px #1c2a37, 0 30px 70px rgba(0, 0, 0, .55); }
+.cut { position: absolute; background: #000; z-index: 60; pointer-events: none; }
+.panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; min-width: 0; }
+.panel h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); }
+.side { display: grid; gap: 14px; }
+.moments { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctl { font: 600 14px/1.2 var(--f-word); color: var(--ink); background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px; text-align: left; cursor: pointer; min-height: 44px; }
+.ctl:hover { border-color: var(--stroke); background: rgba(95, 230, 240, .07); }
+.ctl small { display: block; font-weight: 400; color: var(--ink-dim); font-size: 12px; margin-top: 2px; }
+.ctl:focus-visible, .seg button:focus-visible, select:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: 600 13px var(--f-word); color: var(--ink-dim); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { color: #04101b; background: var(--aqua); border-color: var(--aqua); }
+select { font: 600 14px var(--f-word); color: var(--ink); background: #071523; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.calmline { font-family: var(--f-num); font-size: 13px; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.calmline b { color: var(--aqua); font-weight: 500; }
+.keys { font-size: 13px; color: var(--ink-dim); margin: 0; }
+.keys kbd { font-family: var(--f-num); font-size: 12px; border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; color: var(--ink); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 22px; margin: 0; padding: 0; list-style: none; }
+.notes li { min-width: 0; }
+.notes b { display: block; font-size: 14px; letter-spacing: .02em; }
+.notes span { color: var(--ink-dim); font-size: 14px; }
+.notes .todo b { color: var(--warn); }
+.switch { position: relative; width: 44px; height: 26px; border-radius: 13px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); cursor: pointer; flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink-dim); transition: transform .15s; }
+.switch[aria-checked="true"] { background: rgba(95, 230, 240, .25); border-color: var(--aqua); }
+.switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--aqua); }
+
+/* ---------- The game screen (device pixels) ---------- */
+.screen { position: relative; overflow: hidden; border-radius: 24px; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; font-family: var(--f-word); color: var(--ink); outline: none; --sl: 0px; --sr: 0px; --sb: 0px; }
+.screen.cb { --danger: #ff5fd2; --coral: #9ad7ff; }
+.screen button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.screen button:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mono { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.glass { background: var(--glass); border: 1px solid var(--stroke); border-radius: 10px; }
+.fades { transition: opacity .15s ease-out; }
+.screen.calm .fades { opacity: .35; transition: opacity .6s ease-in; }
+.screen.tag .status, .screen.tag .goal, .screen.tag .alert, .screen.tag .btitle, .screen.tag .toast, .screen.tag .mk { visibility: hidden; }
+.shadowtext { text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+.vignette { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--danger) 70%, transparent) 100%); transition: opacity .5s; }
+.vignette.low { opacity: .55; animation: pulse 1.4s ease-in-out infinite; }
+.screen.noflash .vignette.low { animation: none; opacity: .4; }
+@keyframes pulse { 50% { opacity: .2; } }
+
+/* topbar row */
+.core { position: absolute; top: 7px; left: calc(var(--sl) + 12px); height: 44px; width: 96px; border-radius: 22px; background: rgba(16, 22, 28, .6); border: 1px solid rgba(255, 255, 255, .12); display: flex; align-items: center; justify-content: space-evenly; pointer-events: none; }
+.core i { width: 16px; height: 16px; border-radius: 4px; background: rgba(255, 255, 255, .5); }
+.core i + i { border-radius: 50%; }
+.tp { position: absolute; top: 7px; left: calc(var(--sl) + 116px); width: 44px; height: 44px; border-radius: 22px !important; background: rgba(16, 22, 28, .6) !important; border: 1px solid var(--stroke) !important; display: grid; place-items: center; }
+.tp svg { width: 22px; height: 22px; }
+.tp .dot { position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--aqua); box-shadow: 0 0 0 2px #0b1520; }
+.compass { position: absolute; top: 6px; left: 50%; width: 300px; margin-left: -150px; height: 26px; border-radius: 13px; background: var(--glass); border: 1px solid var(--stroke); overflow: hidden; }
+.ctrack { position: absolute; left: 0; top: 0; height: 100%; will-change: transform; }
+.ctick { position: absolute; bottom: 0; width: 1px; height: 6px; background: rgba(234, 248, 255, .45); }
+.ctick.major { height: 9px; background: var(--ink); }
+.clet { position: absolute; top: 3px; transform: translateX(-50%); font: 600 calc(12px * var(--ts)) / 1 var(--f-word); letter-spacing: .06em; color: var(--ink-dim); }
+.clet.n { color: var(--aqua); }
+.cnotch { position: absolute; left: 50%; bottom: -1px; margin-left: -5px; border: 5px solid transparent; border-bottom-color: var(--aqua); }
+.cmark { position: absolute; top: 4px; height: 17px; display: flex; align-items: center; gap: 4px; transform: translateX(-8px); color: var(--ink); opacity: .85; white-space: nowrap; }
+.cmark svg { width: 16px; height: 16px; flex: none; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8)); }
+.cmark .cl { display: none; font: 600 calc(12px * var(--ts)) / 1 var(--f-word); }
+.cmark .cd { display: none; font: 500 calc(11px * var(--ts)) / 1 var(--f-num); color: var(--ink-dim); }
+.cmark.focus { opacity: 1; background: var(--glass-strong); border-radius: 9px; padding: 0 7px 0 4px; transform: translateX(-12px); z-index: 2; }
+.cmark.focus .cl, .cmark.focus .cd { display: inline; }
+.cmark.goalmark { color: var(--aqua); }
+.depthline { position: absolute; top: 35px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: baseline; white-space: nowrap; font-size: calc(14px * var(--ts)); line-height: 1; padding: 2px 10px 3px; border-radius: 9px; background: var(--glass); }
+.depthline .mono { font-weight: 600; }
+.depthline span + span { color: var(--ink-dim); }
+
+/* status, goal */
+.status { position: absolute; top: 70px; left: calc(var(--sl) + 12px); width: 196px; padding: 7px 10px 7px 7px; display: flex; gap: 9px; align-items: center; }
+.badge { position: relative; width: 56px; height: 56px; flex: none; }
+.badge svg { width: 56px; height: 56px; display: block; }
+.badge .bt { position: absolute; inset: 0; display: grid; place-items: center; font: 700 calc(19px * var(--ts)) / 1 var(--f-word); letter-spacing: .02em; }
+.badge .bt.long { font-size: calc(15px * var(--ts)); }
+.badge.spin svg .stud { animation: studspin .9s ease-in-out; transform-origin: 32px 32px; }
+.badge.spin .bt { animation: studspin .9s ease-in-out; }
+@keyframes studspin { 0% { transform: scaleX(1); } 50% { transform: scaleX(.05); } 100% { transform: scaleX(1); } }
+.gring { transition: stroke-dashoffset .12s linear; }
+.st { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.st-name { font-weight: 600; font-size: calc(14px * var(--ts)); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbar { position: relative; height: 10px; border-radius: 5px; background: rgba(234, 248, 255, .14); overflow: hidden; }
+.hbar i { position: absolute; inset: 0 auto 0 0; width: 96%; background: var(--coral); border-radius: 5px; transition: width .12s linear; }
+.hbar::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(6, 22, 38, .55) 1.4px, transparent 1.9px) 0 0 / 10% 100%; }
+.hbar.low i { background: var(--danger); }
+.st-grow { font-size: calc(13px * var(--ts)); line-height: 1.1; color: var(--aqua); }
+.st-grow span { color: var(--ink-dim); font-family: var(--f-word); }
+.goal { position: absolute; top: 70px; right: calc(var(--sr) + 12px); width: 190px; padding: 8px 10px; display: grid; grid-template-columns: 16px 1fr auto; gap: 4px 7px; align-items: center; }
+.goal svg { width: 16px; height: 16px; color: var(--aqua); }
+.goal .gt { font-weight: 600; font-size: calc(14px * var(--ts)); line-height: 1.15; min-width: 0; }
+.goal .gn { font-size: calc(13px * var(--ts)); color: var(--ink-dim); }
+.goal .gb { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: rgba(234, 248, 255, .14); overflow: hidden; }
+.goal .gb i { display: block; height: 100%; background: var(--aqua); }
+.goal.done .gt { color: var(--aqua); }
+
+/* alerts, titles, toasts */
+.alert { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); max-width: min(340px, calc(100% - 2 * (max(var(--sl), var(--sr)) + 222px))); padding: 7px 12px 7px 9px; display: flex; gap: 8px; align-items: center; background: var(--glass-strong); border: 1.5px solid var(--danger); border-radius: 10px; font-weight: 600; font-size: calc(16px * var(--ts)); line-height: 1.2; animation: alertin .15s ease-out; }
+.alert svg { width: 20px; height: 20px; flex: none; color: var(--danger); }
+.alert.warn { border-color: var(--warn); } .alert.warn svg { color: var(--warn); }
+.alert.gold { border-color: var(--gold); } .alert.gold svg { color: var(--gold); }
+.alert.persist { animation: alertin .15s ease-out, alertbeat 1.6s ease-in-out infinite .2s; }
+.screen.noflash .alert.persist { animation: alertin .15s ease-out; }
+@keyframes alertin { from { opacity: 0; transform: translate(-50%, -6px); } }
+@keyframes alertbeat { 50% { border-color: transparent; } }
+.btitle { position: absolute; top: 142px; left: 0; right: 0; text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.btitle.on { opacity: 1; transition: opacity .25s; }
+.btitle b { display: block; font-weight: 700; text-shadow: 0 0 2px rgba(6, 22, 38, .9), 0 0 14px rgba(6, 22, 38, .55); font-size: calc(24px * var(--ts)); letter-spacing: .32em; text-indent: .32em; line-height: 1.1; text-transform: uppercase; }
+.btitle span { text-shadow: 0 0 2px rgba(6, 22, 38, .9); font-family: var(--f-num); font-size: calc(13px * var(--ts)); color: var(--ink-dim); letter-spacing: .08em; }
+.btitle i { display: block; width: 120px; height: 1px; margin: 6px auto; background: linear-gradient(90deg, transparent, var(--tint), transparent); }
+.toast { position: absolute; left: 50%; bottom: calc(var(--sb) + 14px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; max-width: 320px; animation: toastin .2s ease-out; }
+.toast img { width: 52px; height: 36px; object-fit: contain; flex: none; }
+.toast small { display: block; font-size: calc(12px * var(--ts)); color: var(--aqua); letter-spacing: .06em; text-transform: uppercase; line-height: 1.1; }
+.toast b { font-size: calc(15px * var(--ts)); line-height: 1.15; }
+@keyframes toastin { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* world markers and popups */
+.mk { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.lock { width: 60px; height: 60px; }
+.lock span { position: absolute; width: 13px; height: 13px; border: 3px solid var(--aqua); filter: drop-shadow(0 0 1px #061626) drop-shadow(0 0 1px #061626) drop-shadow(0 0 3px rgba(6, 22, 38, .6)); }
+.lock span:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.lock span:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.lock span:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.lock span:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.lock.gold span { border-color: var(--gold); }
+.lock.acq span { animation: acq .22s ease-out; }
+@keyframes acq { from { opacity: 0; transform: scale(1.8); } }
+.threat { width: 0; height: 0; }
+.threat svg { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; color: var(--danger); filter: drop-shadow(0 0 3px rgba(0, 0, 0, .8)); }
+.threat b { position: absolute; left: -30px; top: 16px; width: 60px; text-align: center; font: 600 calc(12px * var(--ts)) / 1 var(--f-num); color: var(--ink); text-shadow: 0 1px 2px #000; }
+.gmark svg { width: 18px; height: 18px; color: var(--gold); filter: drop-shadow(0 0 4px rgba(255, 212, 92, .8)); animation: bob 1.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+.pop { position: absolute; left: 0; top: 0; font: 600 calc(20px * var(--ts)) / 1 var(--f-num); color: var(--aqua); text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; opacity: 0; white-space: nowrap; }
+.pop.go { animation: rise .9s ease-out forwards; }
+.pop.gold { color: var(--gold); font-size: calc(24px * var(--ts)); }
+.pop.dim { color: var(--ink); font: 600 calc(15px * var(--ts)) / 1 var(--f-word); background: var(--glass-strong); padding: 4px 8px; border-radius: 8px; }
+@keyframes rise { 0% { opacity: 0; translate: -50% 6px; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; translate: -50% -40px; } }
+
+/* controls */
+.joy { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 1.5px solid rgba(234, 248, 255, .35); background: rgba(6, 22, 38, .25); pointer-events: none; opacity: .35; transition: opacity .2s; }
+.joy.on { opacity: 1; transition: none; }
+.joy i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(234, 248, 255, .28); border: 1.5px solid rgba(234, 248, 255, .6); }
+.bigbtn { position: absolute; border-radius: 50% !important; background: var(--glass) !important; border: 1.5px solid var(--stroke) !important; display: grid; place-items: center; transition: transform .08s; }
+.bigbtn:active, .bigbtn.press { transform: scale(.92); }
+.bite { width: 96px; height: 96px; right: calc(var(--sr) + 20px); bottom: calc(var(--sb) + 18px); }
+.bite svg { width: 46px; height: 46px; }
+.bite.ready { border-color: var(--aqua) !important; box-shadow: 0 0 0 4px rgba(95, 230, 240, .18); }
+.boost { width: 76px; height: 76px; right: calc(var(--sr) + 128px); bottom: calc(var(--sb) + 58px); }
+.boost .chev { width: 30px; height: 30px; }
+.boost .bring { position: absolute; inset: -7px; width: 90px; height: 90px; pointer-events: none; }
+.boost .bring circle:last-child { transition: stroke-dashoffset .12s linear; }
+.boost.warn .bring circle:last-child { stroke: var(--warn); }
+.screen.swap .bite { right: auto; left: calc(var(--sl) + 20px); }
+.screen.swap .boost { right: auto; left: calc(var(--sl) + 128px); }
+
+/* tier up */
+.tierup { position: absolute; left: 50%; top: 50%; width: 440px; transform: translate(-50%, -46%); padding: 14px 16px 16px; background: var(--glass-strong); border: 1px solid var(--tint); border-radius: 14px; display: grid; gap: 10px; text-align: center; animation: tierin .35s cubic-bezier(.2, 1.4, .4, 1); z-index: 30; }
+@keyframes tierin { from { opacity: 0; transform: translate(-50%, -40%) scale(.92); } }
+.tierup .eyebrow { font-size: calc(12px * var(--ts)); letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; color: var(--aqua); }
+.tierup h3 { margin: 0; font-size: calc(26px * var(--ts)); line-height: 1.05; font-weight: 700; }
+.tierup h3 .mono { color: var(--aqua); margin-right: 8px; }
+.tierup p { margin: 0; color: var(--ink-dim); font-size: calc(14px * var(--ts)); }
+.pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pick button { background: rgba(255, 255, 255, .05) !important; border: 1px solid var(--line) !important; border-radius: 10px; padding: 6px 4px 8px !important; display: grid; gap: 2px; min-height: 96px; }
+.pick button:hover, .pick button:focus-visible { border-color: var(--aqua) !important; }
+.pick img { width: 100%; height: 56px; object-fit: contain; }
+.pick b { font-size: calc(13px * var(--ts)); line-height: 1.1; }
+.pick small { font-size: calc(11px * var(--ts)); color: var(--ink-dim); line-height: 1.1; }
+.tierup .later { justify-self: center; font-weight: 600; color: var(--ink-dim); padding: 6px 18px !important; min-height: 36px; }
+.burst { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid var(--aqua); pointer-events: none; animation: burst .9s ease-out forwards; }
+@keyframes burst { to { transform: scale(14); opacity: 0; border-width: 1px; } }
+
+/* the Fin Tag */
+.fintag { position: absolute; inset: 0; background: rgba(2, 8, 14, .45); z-index: 40; }
+.ft { position: absolute; top: 58px; left: calc(var(--sl) + 12px); right: calc(var(--sr) + 12px); bottom: calc(var(--sb) + 12px); background: var(--glass-strong); border: 1px solid var(--stroke); border-radius: 14px; display: grid; grid-template-rows: 56px minmax(0, 1fr); overflow: hidden; animation: ftin .18s ease-out; }
+@keyframes ftin { from { opacity: 0; transform: translateY(10px); } }
+.ft-head { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+.ft-id { display: flex; align-items: center; gap: 8px; padding: 0 12px; flex: none; }
+.ft-id svg { width: 22px; height: 22px; color: var(--aqua); }
+.ft-id b { display: block; font-size: calc(14px * var(--ts)); line-height: 1; }
+.ft-id span { font-family: var(--f-num); font-size: calc(11px * var(--ts)); color: var(--ink-dim); }
+.ft-tabs { display: flex; flex: 1; min-width: 0; }
+.ft-tabs button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: calc(14px * var(--ts)); color: var(--ink-dim); border-bottom: 2px solid transparent !important; white-space: nowrap; }
+.ft-tabs button svg { width: 18px; height: 18px; flex: none; }
+.ft-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--aqua) !important; }
+.ft-tabs button[aria-selected="true"] svg { color: var(--aqua); }
+.ft-close { width: 56px; flex: none; display: grid; place-items: center; border-left: 1px solid var(--line) !important; }
+.ft-close svg { width: 20px; height: 20px; }
+.ft-body { position: relative; overflow: auto; padding: 12px; overscroll-behavior: contain; }
+.ft-body::-webkit-scrollbar { width: 6px; height: 6px; } .ft-body::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+.ft-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ft-h { font-size: calc(12px * var(--ts)); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-num); font-size: calc(13px * var(--ts)); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); }
+.chip svg { width: 15px; height: 15px; color: var(--ink); }
+.ladder { display: flex; align-items: center; gap: 0; margin: 4px 0 6px; }
+.ladder button { position: relative; width: 44px; height: 44px; flex: none; border-radius: 50% !important; display: grid; place-items: center; font: 700 calc(13px * var(--ts)) / 1 var(--f-word) !important; color: var(--ink) !important; background: radial-gradient(circle at 40% 35%, rgba(234, 248, 255, .2), rgba(234, 248, 255, .05) 60%) !important; border: 1px solid var(--line) !important; box-shadow: inset 0 0 0 6px rgba(6, 22, 38, .35); }
+.ladder button.got { border-color: var(--stroke) !important; }
+.ladder button.locked { color: var(--ink-dim) !important; opacity: .55; }
+.ladder button[aria-pressed="true"] { border: 2px solid var(--aqua) !important; color: var(--aqua) !important; }
+.ladder i { flex: 1; min-width: 6px; height: 2px; background: var(--line); }
+.ladder i.got { background: var(--stroke); }
+.ladder .soon { font: 600 calc(12px * var(--ts)) var(--f-word); color: var(--ink-dim); padding-left: 8px; white-space: nowrap; }
+.cards { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.card { flex: 0 0 150px; display: grid !important; grid-template-rows: 56px auto auto 1fr; gap: 2px; text-align: left; padding: 6px 10px 8px !important; border-radius: 12px !important; background: rgba(255, 255, 255, .04) !important; border: 1px solid var(--line) !important; }
+.card:hover, .card:focus-visible { border-color: var(--stroke) !important; }
+.card img { width: 100%; height: 56px; object-fit: contain; }
+.card b { font-size: calc(14px * var(--ts)); line-height: 1.15; }
+.card small { font-size: calc(12px * var(--ts)); color: var(--ink-dim); line-height: 1.2; }
+.card .state { align-self: end; justify-self: start; margin-top: 4px; font: 600 calc(11px * var(--ts)) / 1 var(--f-word); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-dim); }
+.card.swimming { border-color: var(--aqua) !important; }
+.card.swimming .state { color: #04101b; background: var(--aqua); border-color: var(--aqua); }
+.card.open .state { color: var(--aqua); border-color: var(--stroke); }
+.card.locked img { filter: brightness(0) opacity(.5); }
+.guide { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 12px; height: 100%; }
+.ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; align-content: start; overflow: auto; min-height: 0; }
+.gcell { display: grid !important; gap: 2px; padding: 6px !important; border-radius: 10px !important; background: rgba(255, 255, 255, .04) !important; border: 1px solid var(--line) !important; min-height: 76px; text-align: center; }
+.gcell img { width: 100%; height: 44px; object-fit: contain; }
+.gcell b { font-size: calc(12px * var(--ts)); line-height: 1.1; font-weight: 600; }
+.gcell.unk img { filter: brightness(0) opacity(.45); }
+.gcell.unk b { color: var(--ink-dim); font-family: var(--f-num); }
+.gcell[aria-pressed="true"] { border-color: var(--aqua) !important; }
+.gdetail { border-left: 1px solid var(--line); padding-left: 12px; display: grid; align-content: start; gap: 6px; min-width: 0; overflow: auto; }
+.gdetail img { width: 100%; height: 86px; object-fit: contain; }
+.gdetail h4 { margin: 0; font-size: calc(18px * var(--ts)); line-height: 1.1; }
+.gdetail dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: calc(13px * var(--ts)); }
+.gdetail dt { color: var(--ink-dim); }
+.gdetail dd { margin: 0; }
+.gdetail .haz { color: var(--warn); }
+.mapwrap { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 12px; height: 100%; min-height: 0; }
+.mapwrap svg { width: 100%; height: 100%; min-height: 0; display: block; }
+.mapside { display: grid; align-content: start; gap: 8px; }
+.mapside .seg button { min-height: 36px; }
+.mapwrap svg { border-radius: 10px; }
+.layers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.layers button { min-height: 44px; border-radius: 10px !important; border: 1px solid var(--line) !important; font-weight: 600; font-size: calc(13px * var(--ts)); line-height: 1.1; color: var(--ink-dim); padding: 4px !important; }
+.layers button small { display: block; font: 500 calc(11px * var(--ts)) var(--f-num); }
+.layers button[aria-pressed="true"] { border-color: var(--aqua) !important; color: var(--ink); background: rgba(95, 230, 240, .1) !important; }
+.legend { display: grid; gap: 4px; font-size: calc(12px * var(--ts)); color: var(--ink-dim); }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 10px; border-radius: 3px; flex: none; }
+.goals { display: grid; gap: 8px; }
+.grow { display: grid; grid-template-columns: 1fr 56px; align-items: center; gap: 10px; padding: 0 0 0 12px; min-height: 56px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); }
+.grow.pinned { border-color: var(--stroke); }
+.grow b { font-size: calc(14px * var(--ts)); display: flex; justify-content: space-between; gap: 8px; }
+.grow b span { font-family: var(--f-num); font-weight: 500; color: var(--ink-dim); font-size: calc(13px * var(--ts)); }
+.grow .gb { height: 4px; border-radius: 2px; background: rgba(234, 248, 255, .14); overflow: hidden; margin-top: 5px; }
+.grow .gb i { display: block; height: 100%; background: var(--aqua); }
+.grow button { width: 56px; height: 56px; display: grid; place-items: center; color: var(--ink-dim); }
+.grow button svg { width: 20px; height: 20px; }
+.grow.pinned button { color: var(--aqua); }
+.sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 18px; }
+.set { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--line); }
+.set div { min-width: 0; }
+.set b { display: block; font-size: calc(14px * var(--ts)); line-height: 1.15; }
+.set small { display: block; color: var(--ink-dim); font-size: calc(12px * var(--ts)); line-height: 1.2; }
+.set .seg button { min-height: 36px; }
+
+/* review zones */
+.zones { position: absolute; inset: 0; pointer-events: none; z-index: 55; font: 600 11px/1.2 var(--f-num); color: #fff; }
+.zones div { position: absolute; display: flex; align-items: flex-start; justify-content: flex-start; padding: 4px 6px; }
+.zones .inset { background: repeating-linear-gradient(45deg, rgba(255, 77, 94, .32) 0 6px, rgba(255, 77, 94, .1) 6px 12px); }
+.zones .area { border: 1.5px dashed rgba(255, 212, 92, .9); background: rgba(255, 212, 92, .06); }
+.zones .tgt { border: 1.5px dashed rgba(95, 230, 240, .9); padding: 0; }
+.zones span { background: rgba(0, 0, 0, .65); padding: 1px 5px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .gmark svg, .vignette.low, .alert.persist { animation: none; }
+  .tierup { animation: none; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 11.2V4.6A1.6 1.6 0 0 1 4.6 3h6.6l9.4 9.4a1.6 1.6 0 0 1 0 2.3l-5.9 5.9a1.6 1.6 0 0 1-2.3 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></symbol>
+    <symbol id="i-jaw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10c2.5-5.5 15.5-5.5 18 0"/><path d="M3 14c2.5 5.5 15.5 5.5 18 0"/><path d="M5 10l1.6 2.6L8.2 10l1.6 2.6L11.4 10l1.6 2.6 1.6-2.6 1.6 2.6 1.6-2.6 1.6 2.6"/><path d="M5.8 14l1.6-2.6L9 14l1.6-2.6L12.2 14l1.6-2.6 1.6 2.6 1.6-2.6 1.6 2.6"/></g></symbol>
+    <symbol id="i-boost" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 12l6-6 6 6"/><path d="M6 19l6-6 6 6"/></g></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 16v6"/><path d="M8.5 3h7l-1 6.2 3.5 3.3V16H6v-3.5l3.5-3.3z"/></g></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24"><path d="M12 2.8l10 17.4H2z" fill="currentColor"/><path d="M12 9v5.2M12 16.8v.4" stroke="#061626" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v7M12 16.8v.4" stroke="#061626" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-gold" viewBox="0 0 24 24"><path d="M12 2.5l8 9.5-8 9.5-8-9.5z" fill="currentColor"/><path d="M12 6.5l4.5 5.5-4.5 5.5" fill="none" stroke="#fff6cf" stroke-width="1.6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M22 12L4 3.5 8 12 4 20.5z" fill="currentColor" stroke="#061626" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-evolve" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="18" rx="7" ry="2.6"/><ellipse cx="12" cy="11.5" rx="4.6" ry="1.8"/><path d="M12 7V2.5M9.5 5L12 2.5 14.5 5"/></g></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M20 18v3H6.5"/><path d="M9 9.5c2-2 5-2 7 0-2 2-5 2-7 0z"/></g></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></g></symbol>
+    <symbol id="i-goals" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 21V3.5"/><path d="M5 4h12l-2.5 4.5L17 13H5"/></g></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h3M11 17h9"/><circle cx="15.5" cy="7" r="2.4"/><circle cx="8.5" cy="17" r="2.4"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></g></symbol>
+    <symbol id="i-tooth" viewBox="0 0 24 24"><path d="M6.5 3.5c1.8-.9 3.6.3 5.5.3s3.7-1.2 5.5-.3c2.3 1.6.6 6.4-.4 9.3-.9 2.6-1.2 7.7-3.2 7.7-1.3 0-1.1-4.4-1.9-4.4s-.6 4.4-1.9 4.4c-2 0-2.3-5.1-3.2-7.7-1-2.9-2.7-7.7-.4-9.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="l-town" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></g></symbol>
+    <symbol id="l-light" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 21l1-12h3l1 12z"/><path d="M9 9h6M12 3.5V6M4 5l3 1.5M20 5l-3 1.5"/></g></symbol>
+    <symbol id="l-volcano" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 20l6.5-10h6l6.5 10z"/><path d="M10 6.5c0-2 1.5-2 2-3.5.5 1.5 2 1.5 2 3.5"/></g></symbol>
+    <symbol id="l-rig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 21V10h14v11M5 15h14M9 10V4h6v6"/></g></symbol>
+    <symbol id="l-mast" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v15"/><path d="M12 4.5l6 7h-6M12 6l-5 5.5h5"/><path d="M3.5 18h17l-2.5 3H6z"/></g></symbol>
+    <symbol id="l-goal" viewBox="0 0 24 24"><path d="M12 22s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#061626"/></symbol>
+    <linearGradient id="studfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bff6fa" stop-opacity=".42"/><stop offset="1" stop-color="#5fe6f0" stop-opacity=".1"/></linearGradient>
+  </defs>
+</svg>
+
+<div class="page">
+  <header class="intro">
+    <h1>Stud Glass HUD <small>SHARK EVOLUTION · UI MOCKUP</small></h1>
+    <p>A playable phone mockup of the HUD and menus, in a style after Subnautica 2. Drag on the left half of the screen to steer, tap Bite when the brackets lock onto prey, and hold Boost. The tag at the top left opens the Fin Tag, which holds every menu.</p>
+  </header>
+
+  <div class="layout">
+    <div class="stage" id="stage">
+      <div class="device" id="device">
+        <div class="screen" id="screen" tabindex="0" aria-label="Game screen mockup">
+          <canvas id="world"></canvas>
+          <div class="vignette" id="vignette"></div>
+
+          <div class="core" aria-hidden="true"><i></i><i></i><i></i></div>
+          <button class="tp" id="openTag" aria-label="Open the Fin Tag"><svg><use href="#i-tag"/></svg><span class="dot"></span></button>
+
+          <div class="compass fades" id="compass" aria-hidden="true">
+            <div class="ctrack" id="ctrack"></div>
+            <div id="cmarks"></div>
+            <div class="cnotch"></div>
+          </div>
+          <div class="depthline fades shadowtext"><span class="mono" id="depthVal">7 m</span><span id="biomeName">The Lagoon</span></div>
+
+          <div class="status glass fades" id="status">
+            <div class="badge" id="badge">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(234,248,255,.16)" stroke-width="4"/>
+                <circle class="gring" id="gring" cx="32" cy="32" r="29" fill="none" stroke="#5fe6f0" stroke-width="4" stroke-linecap="round" stroke-dasharray="182.21" stroke-dashoffset="69" transform="rotate(-90 32 32)"/>
+                <g class="stud">
+                  <circle cx="32" cy="32" r="22" fill="url(#studfill)" stroke="rgba(234,248,255,.35)" stroke-width="1"/>
+                  <circle cx="32" cy="32" r="16" fill="none" stroke="rgba(234,248,255,.55)" stroke-width="1.5"/>
+                  <path d="M20.5 26a13 13 0 0 1 9-8.5" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round"/>
+                </g>
+              </svg>
+              <span class="bt" id="badgeTxt">S</span>
+            </div>
+            <div class="st">
+              <div class="st-name" id="sharkName">Lemon shark</div>
+              <div class="hbar" id="hbar"><i id="hfill"></i></div>
+              <div class="st-grow mono" id="growTxt">62% <span>to M</span></div>
+            </div>
+          </div>
+
+          <div class="goal glass fades" id="goal">
+            <svg><use href="#i-pin"/></svg><div class="gt" id="goalTitle">Eat 10 reef fish</div><span class="gn mono" id="goalNum">4/10</span>
+            <div class="gb"><i id="goalBar" style="width:40%"></i></div>
+          </div>
+
+          <div class="alert" id="alert" role="status" hidden><svg><use href="#i-danger"/></svg><span id="alertTxt"></span></div>
+          <div class="btitle shadowtext" id="btitle"><b id="btName">The Lagoon</b><i></i><span id="btRange">4–7 m</span></div>
+
+          <div class="mk lock" id="lock" hidden><span></span><span></span><span></span><span></span></div>
+          <div class="mk gmark" id="gmark" hidden><svg><use href="#i-gold"/></svg></div>
+          <div id="threats"></div>
+          <div id="pops"></div>
+          <div class="toast glass" id="toast" hidden><img id="toastImg" alt=""><div><small id="toastKind">Logged in the Field Guide</small><b id="toastTxt">Reef fish</b></div></div>
+
+          <div class="joy" id="joy"><i id="knob"></i></div>
+          <button class="bigbtn boost" id="boost" aria-label="Boost (hold)">
+            <svg class="bring" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="41" fill="none" stroke="rgba(234,248,255,.14)" stroke-width="4"/><circle id="bring" cx="45" cy="45" r="41" fill="none" stroke="#eaf8ff" stroke-width="4" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="0" transform="rotate(-90 45 45)"/></svg>
+            <svg class="chev"><use href="#i-boost"/></svg>
+          </button>
+          <button class="bigbtn bite" id="bite" aria-label="Bite"><svg><use href="#i-jaw"/></svg></button>
+
+          <div class="tierup" id="tierup" hidden></div>
+          <div class="fintag" id="fintag" hidden>
+            <div class="ft" role="dialog" aria-label="Fin Tag">
+              <div class="ft-head">
+                <div class="ft-id"><svg><use href="#i-tag"/></svg><div><b>Fin Tag</b><span>SE-0041</span></div></div>
+                <div class="ft-tabs" role="tablist" id="ftTabs">
+                  <button role="tab" data-tab="evolve" aria-selected="true"><svg><use href="#i-evolve"/></svg>Evolve</button>
+                  <button role="tab" data-tab="guide" aria-selected="false"><svg><use href="#i-guide"/></svg>Field Guide</button>
+                  <button role="tab" data-tab="map" aria-selected="false"><svg><use href="#i-map"/></svg>Map</button>
+                  <button role="tab" data-tab="goals" aria-selected="false"><svg><use href="#i-goals"/></svg>Goals</button>
+                  <button role="tab" data-tab="settings" aria-selected="false"><svg><use href="#i-settings"/></svg>Settings</button>
+                </div>
+                <button class="ft-close" id="closeTag" aria-label="Close the Fin Tag"><svg><use href="#i-close"/></svg></button>
+              </div>
+              <div class="ft-body" id="ftBody"></div>
+            </div>
+          </div>
+          <div class="zones" id="zones" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Try a moment</h2>
+        <div class="moments">
+          <button class="ctl" data-moment="hunt">Hunt<small>Reef fish and a golden one</small></button>
+          <button class="ctl" data-moment="hunter">Hunter<small>A barracuda comes for you</small></button>
+          <button class="ctl" data-moment="hazard">Hazard<small>A pufferfish puffs up</small></button>
+          <button class="ctl" data-moment="tier">Tier up<small>Fill the growth ring</small></button>
+          <button class="ctl" data-moment="low">Low health<small>Health at 18%</small></button>
+          <button class="ctl" data-moment="calm">Calm<small>Let the HUD fade</small></button>
+        </div>
+        <div class="calmline" id="calmline">Calm fade in <b>6.0 s</b></div>
+      </section>
+      <section class="panel">
+        <h2>Biome</h2>
+        <div class="seg" id="biomeSeg"></div>
+      </section>
+      <section class="panel">
+        <h2>Phone</h2>
+        <select id="deviceSel" aria-label="Phone size">
+          <option value="android">Low-end Android · 800 × 360</option>
+          <option value="iphone">iPhone 13 · 844 × 390, notch</option>
+          <option value="big">Large phone · 932 × 430, island</option>
+        </select>
+        <div class="row"><span>Show safe areas and touch zones</span><button class="switch" id="zonesSw" role="switch" aria-checked="false" aria-label="Show safe areas and touch zones"></button></div>
+        <p class="keys">Keyboard, after clicking the screen: <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer, <kbd>↑</kbd><kbd>↓</kbd> dive and rise, <kbd>Space</kbd> bites, <kbd>Shift</kbd> boosts, <kbd>F</kbd> opens the Fin Tag.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="panel">
+    <h2>What to look for</h2>
+    <ul class="notes">
+      <li><b>Calm fade</b><span>After 6 s with nothing happening, the status, compass and goal fade to 35%. Anything that needs you brings them back. Bite and Boost never fade.</span></li>
+      <li><b>One alert at a time</b><span>By priority: the Edge, low health, a hunter, a hazard, golden prey. Each has its own shape, so colour is never the only cue.</span></li>
+      <li><b>Target lock</b><span>Brackets mark the one prey Bite would hit. Biting something too big for your tier shows the tier it needs.</span></li>
+      <li><b>Compass in the topbar</b><span>Landmarks that break the surface. Turn toward one and it shows its name and distance, the way Subnautica 2's beacons grow when you look at them.</span></li>
+      <li><b>Fin Tag</b><span>Evolve, Field Guide, Map, Goals and Settings. Settings change this mockup: try Blood, Text size and Swap thumbs.</span></li>
+      <li class="todo"><b>Placeholders</b><span>Growth, health drain and the currency aren't designed yet. Their numbers here only make the mockup playable.</span></li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const screen = $("#screen"), device = $("#device"), stage = $("#stage");
+const canvas = $("#world"), ctx = canvas.getContext("2d");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+const M_PER_STUD = 0.28;
+const TIER_STEP = 1.457;
+
+// ---------- data from the wiki ----------
+const TIERS = [["S", "Small"], ["M", "Medium"], ["L", "Large"], ["XL", "Extra Large"], ["XXL", "Extra Extra Large"]];
+const SHARKS = [
+  ["lemon-shark", "Lemon shark", 0, "The Eager Rookie", 1], ["dwarf-lanternshark", "Dwarf lanternshark", 0, "The Night-Light", 1], ["cookiecutter-shark", "Cookiecutter shark", 0, "The Cheeky Nibbler", 1], ["bamboo-shark", "Bamboo shark", 0, "The House Cat", 0],
+  ["epaulette-shark", "Epaulette shark", 0, "The Little Cadet", 1], ["horn-shark", "Horn shark", 0, "The Grouch", 1], ["bonnethead", "Bonnethead", 0, "The Beachcomber", 1], ["swell-shark", "Swell shark", 0, "The Scaredy-Puff", 0], ["spiny-dogfish", "Spiny dogfish", 0, "The Pack Pup", 0],
+  ["blacktip-reef-shark", "Blacktip reef shark", 0, "The Lookout", 1], ["zebra-shark", "Zebra shark", 0, "The Yogi", 1], ["wobbegong", "Wobbegong", 0, "The Shaggy Stubborn", 1], ["leopard-shark", "Leopard shark", 0, "The Sun-Chaser", 0], ["angel-shark", "Angel shark", 0, "The Sand Ninja", 0], ["sawshark", "Sawshark", 0, "The Tinkerer", 0],
+  ["mako-shark", "Mako shark", 1, "The Hotshot", 1], ["bull-shark", "Bull shark", 1, "The Bulldozer", 1], ["goblin-shark", "Goblin shark", 1, "The Jack-in-the-Box", 1], ["nurse-shark", "Nurse shark", 1, "The Napper", 0], ["blue-shark", "Blue shark", 1, "The Wanderer", 0], ["frilled-shark", "Frilled shark", 1, "The Phantom", 0],
+  ["great-white", "Great white", 2, "The Curious Champion", 1], ["tiger-shark", "Tiger shark", 2, "The Bottomless Foodie", 1], ["great-hammerhead", "Great hammerhead", 2, "The Stoic", 1], ["thresher-shark", "Thresher shark", 2, "The Fox", 0], ["sand-tiger", "Sand tiger", 2, "The Softie", 0],
+  ["whale-shark", "Whale shark", 3, "The Big Friend", 1], ["basking-shark", "Basking shark", 3, "The Daydreamer", 1], ["greenland-shark", "Greenland shark", 3, "The Ancient", 1], ["sixgill-shark", "Sixgill shark", 3, "The Night Watchman", 0],
+  ["megalodon", "Megalodon", 4, "The King", 1], ["helicoprion", "Helicoprion", 4, "The Puzzle", 1], ["cretoxyrhina", "Cretoxyrhina", 4, "The Ace", 1], ["ptychodus", "Ptychodus", 4, "The Gentle Strongman", 0],
+].map(([id, name, tier, arch, first]) => ({ id, name, tier, arch, first: !!first }));
+const SHARK = Object.fromEntries(SHARKS.map(s => [s.id, s]));
+
+// tier: smallest tier that eats it (null: never prey). len: length in studs. haz: who it hurts.
+const PREY = {
+  "shrimp-swarm": { name: "Shrimp swarm", tier: 0, len: 3, sp: 1.2, gain: .025, where: "The Lagoon" },
+  "reef-fish": { name: "Reef fish", tier: 0, len: 1.6, sp: 2.2, gain: .035, where: "Rainbow Reef, the Lagoon" },
+  "hermit-crab": { name: "Hermit crab", tier: 0, len: 1.4, sp: .4, gain: .03, floor: 1, where: "The Lagoon floor" },
+  "seagull": { name: "Seagull", tier: 0, len: 2, sp: 3, gain: .04, where: "The surface" },
+  "sardine": { name: "Sardine", tier: 0, len: 1.2, sp: 3, gain: .02, school: 5, where: "Kelpwood" },
+  "squid": { name: "Squid", tier: 0, len: 2.6, sp: 2.4, gain: .05, faces: -1, where: "Kelpwood", note: "Escapes in an ink cloud" },
+  "tuna": { name: "Tuna", tier: 1, len: 3.5, sp: 4, gain: .05, school: 3, where: "The open shelf" },
+  "stingray": { name: "Stingray", tier: 1, len: 3, sp: 1.2, gain: .05, floor: 1, where: "Turtle Flats", haz: "Its barb hurts S" },
+  "pufferfish": { name: "Pufferfish", tier: 2, len: 1.8, sp: 1, gain: .05, where: "Rainbow Reef", haz: "Its spines hurt sharks below L" },
+  "barracuda": { name: "Barracuda", tier: null, len: 4.5, sp: 3, where: "Kelpwood, the reef", haz: "Hunts S and M sharks" },
+  "sea-turtle": { name: "Sea turtle", tier: 1, len: 3.5, sp: 1.2, gain: .06, where: "Turtle Flats" },
+  "electric-eel": { name: "Electric eel", tier: 1, len: 5, sp: 1.5, gain: .06, where: "Drowned District", haz: "Shocks S" },
+  "giant-crab": { name: "Giant crab", tier: 1, len: 6, sp: .5, gain: .07, floor: 1, where: "Drowned District", haz: "Pinches smaller sharks" },
+  "jellyfish": { name: "Jellyfish", tier: 2, len: 3, sp: .5, gain: .05, where: "The Abyss", haz: "Stings, and glows in the deep" },
+  "lionfish": { name: "Lionfish", tier: 3, len: 2.2, sp: .8, gain: .06, where: "Rainbow Reef", haz: "Fires beams at S to L" },
+  "orca": { name: "Orca", tier: null, len: 22, sp: 4, where: "The open shelf", haz: "Hunts L and XL sharks" },
+  "ocean-sunfish": { name: "Ocean sunfish", tier: 3, len: 10, sp: .8, gain: .08, where: "The open shelf" },
+  "giant-squid": { name: "Giant squid", tier: 3, len: 30, sp: 1.5, gain: .1, faces: -1, where: "The Abyss", haz: "Fights back" },
+  "volt-jelly": { name: "Volt jelly", tier: 4, len: 6, sp: .5, gain: .08, where: "The Abyss", haz: "Shocks M to XL" },
+  "leedsichthys": { name: "Leedsichthys", tier: 4, len: 40, sp: 1, gain: .12, where: "The open shelf" },
+};
+const GUIDE_ORDER = Object.keys(PREY);
+
+// fog colours from wiki/systems/map.md; depths in studs.
+const BIOMES = {
+  lagoon: { name: "The Lagoon", fog: [98, 224, 228], d0: 20, dmin: 6, dmax: 24, range: "4–7 m", floor: "sand", prey: ["reef-fish", "shrimp-swarm", "hermit-crab", "reef-fish"], count: 9 },
+  reef: { name: "Rainbow Reef", fog: [62, 198, 232], d0: 30, dmin: 8, dmax: 82, range: "3–23 m", floor: "coral", prey: ["reef-fish", "reef-fish", "shrimp-swarm", "pufferfish", "lionfish"], count: 10 },
+  kelp: { name: "Kelpwood", fog: [122, 178, 108], d0: 96, dmin: 70, dmax: 116, range: "24–32 m", floor: "kelp", prey: ["sardine", "squid", "reef-fish"], count: 12 },
+  grotto: { name: "Sunless Grotto", fog: [56, 42, 108], d0: 500, dmin: 340, dmax: 540, range: "94–151 m", floor: "crystal", prey: ["jellyfish", "electric-eel", "reef-fish"], count: 7 },
+  abyss: { name: "The Abyss", fog: [26, 46, 98], d0: 730, dmin: 700, dmax: 1100, range: "202–308 m", floor: "deep", prey: ["jellyfish", "giant-squid", "volt-jelly", "jellyfish"], count: 6 },
+  edge: { name: "The Edge", fog: [6, 9, 18], d0: 900, dmin: 760, dmax: 2000, range: "past 210 m", floor: "none", prey: [], count: 0 },
+};
+// Bearings and distances from spawn (the lagoon's centre), from the map's layout table.
+const LANDMARKS = [
+  { name: "Studport", icon: "l-town", bearing: 180, m: 230 },
+  { name: "Lighthouse", icon: "l-light", bearing: 51, m: 252 },
+  { name: "Galleon masts", icon: "l-mast", bearing: 54, m: 558 },
+  { name: "Mount Brimstud", icon: "l-volcano", bearing: 288, m: 687 },
+  { name: "Rusty Rig", icon: "l-rig", bearing: 137.5, m: 600 },
+];
+const DEVICES = {
+  android: { W: 800, H: 360, l: 0, r: 0, b: 0, cut: "hole" },
+  iphone: { W: 844, H: 390, l: 47, r: 47, b: 21, cut: "notch" },
+  big: { W: 932, H: 430, l: 59, r: 59, b: 21, cut: "island" },
+};
+
+// ---------- state ----------
+const S = {
+  dev: DEVICES.android, scale: 1, k: 1,
+  biome: "lagoon", depth: 20, heading: 20, turnRate: 0,
+  joy: { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0 }, keys: { x: 0, y: 0 },
+  boosting: false, boost: 1, dash: 0, speed: 9,
+  health: .96, growth: .62, tier: 0, shark: "lemon-shark",
+  prey: [], snow: [], bits: [], lock: null, lockWas: null,
+  lastEvent: performance.now(), calm: false, shake: 0, biteT: 0, hudAt: 0,
+  alert: null, pending: [], alertLast: {},
+  logged: new Set(["shrimp-swarm", "hermit-crab"]), visited: new Set(["lagoon", "reef"]),
+  goals: [
+    { id: "reef", title: "Eat 10 reef fish", n: 4, of: 10 },
+    { id: "golden", title: "Eat a golden prey", n: 0, of: 1 },
+    { id: "hole", title: "Find the Blue Hole", n: 0, of: 1, place: { bearing: 67, m: 100, name: "Blue Hole" } },
+    { id: "tier", title: "Reach tier M", n: 62, of: 100, pct: 1 },
+  ],
+  pinned: "reef",
+  tagOpen: false, tab: "evolve", evolveTier: 0, guideSel: "reef-fish", mapLayer: "shallows", mapNear: true,
+  set: { blood: true, fade: true, ts: 1, cb: false, noflash: false, swap: false, haptics: true },
+};
+const tierScale = () => Math.pow(TIER_STEP, S.tier);
+
+// ---------- images ----------
+const IMG = {};
+function img(name) {
+  if (!IMG[name]) { const i = new Image(); i.decoding = "async"; i.src = `thumbs/${name}.webp`; IMG[name] = i; }
+  return IMG[name];
+}
+Object.keys(PREY).forEach(img);
+img("follow-lemon-shark");
+const ready = i => i && i.complete && i.naturalWidth > 0;
+const GOLD = {};
+function goldOf(kind, im) { // the render tinted gold once, on its own canvas
+  if (GOLD[kind]) return GOLD[kind];
+  const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext("2d");
+  g.drawImage(im, 0, 0);
+  g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(255,196,48,.62)"; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = "source-over"; g.globalAlpha = .25; g.drawImage(im, 0, 0);
+  return (GOLD[kind] = c);
+}
+
+// ---------- layout and scaling ----------
+function applyDevice(key) {
+  S.dev = DEVICES[key];
+  const d = S.dev;
+  screen.style.width = d.W + "px"; screen.style.height = d.H + "px";
+  screen.style.setProperty("--sl", d.l + "px"); screen.style.setProperty("--sr", d.r + "px"); screen.style.setProperty("--sb", d.b + "px");
+  device.querySelectorAll(".cut").forEach(c => c.remove());
+  const cut = document.createElement("div"); cut.className = "cut";
+  if (d.cut === "hole") Object.assign(cut.style, { left: "20px", top: (12 + d.H / 2 - 6) + "px", width: "12px", height: "12px", borderRadius: "50%" });
+  if (d.cut === "notch") Object.assign(cut.style, { left: "12px", top: (12 + d.H / 2 - 80) + "px", width: "30px", height: "160px", borderRadius: "0 18px 18px 0" });
+  if (d.cut === "island") Object.assign(cut.style, { left: "24px", top: (12 + d.H / 2 - 62) + "px", width: "36px", height: "124px", borderRadius: "18px" });
+  device.appendChild(cut);
+  CAM.F = d.H * .95; CAM.cx = d.W / 2; CAM.cy = d.H * .40;
+  fit(); buildFloor(); drawZones();
+}
+function fit() {
+  const d = S.dev, pad = 12;
+  const avail = stage.clientWidth || d.W;
+  S.scale = Math.min(1.3, avail / (d.W + pad * 2));
+  device.style.transform = `scale(${S.scale})`;
+  stage.style.height = Math.ceil((d.H + pad * 2) * S.scale) + "px";
+  S.k = Math.min(2, (window.devicePixelRatio || 1) * S.scale);
+  canvas.width = Math.round(d.W * S.k); canvas.height = Math.round(d.H * S.k);
+}
+new ResizeObserver(() => fit()).observe(stage);
+function local(e) { const r = screen.getBoundingClientRect(); return { x: (e.clientX - r.left) / S.scale, y: (e.clientY - r.top) / S.scale }; }
+
+// ---------- camera ----------
+const CAM = { F: 342, cx: 400, cy: 144 };
+const SHARK_POS = { x: 0, y: 2.6, z: 12 };
+function project(p) { if (p.z < .6) return null; return { x: CAM.cx + p.x / p.z * CAM.F, y: CAM.cy + p.y / p.z * CAM.F, s: CAM.F / p.z }; }
+
+// ---------- world: prey ----------
+function spawn(kind, o = {}) {
+  const P = PREY[kind], ts = tierScale();
+  const z = o.z ?? rand(70, 135);
+  const p = {
+    kind, z, x: o.x ?? rand(-.85, .85) * z * .9,
+    y: o.y ?? (P.floor ? rand(.3, .4) * z : rand(-.26, .3) * z),
+    dir: o.dir ?? (Math.random() < .5 ? -1 : 1), sp: rand(.6, 1.3) * P.sp,
+    len: P.len / ts, golden: !!o.golden, puff: 0, t: rand(0, 10), alive: true, hunter: !!o.hunter,
+    state: "chase", life: 9, fleeT: 0,
+  };
+  S.prey.push(p);
+  return p;
+}
+function spawnFromBiome(o = {}) {
+  const B = BIOMES[S.biome]; if (!B.prey.length) return;
+  const kind = B.prey[Math.floor(Math.random() * B.prey.length)];
+  const n = PREY[kind].school || 1;
+  const z = o.z ?? rand(70, 135), x = rand(-.75, .75) * z * .9, y = PREY[kind].floor ? rand(.3, .38) * z : rand(-.22, .26) * z, dir = Math.random() < .5 ? -1 : 1;
+  for (let i = 0; i < n; i++) spawn(kind, { z: z + rand(-3, 3), x: x + rand(-4, 4), y: y + rand(-1.5, 1.5), dir });
+}
+function populate() {
+  S.prey = [];
+  const B = BIOMES[S.biome];
+  for (let i = 0; i < B.count; i++) spawnFromBiome({ z: rand(26, 130) });
+  if (B.prey.includes("reef-fish")) spawn("reef-fish", { z: 21, x: 1.2, y: .4, dir: 1 });
+}
+
+// ---------- world: floor ----------
+const FLOOR_COLS = {
+  sand: ["#d8c89a", "#cdb985", "#e4d6ad"], coral: ["#ff7b6b", "#ffb35c", "#c46bff", "#5fd3a8", "#ff9ec4"],
+  kelp: ["#55603f", "#4a5537"], crystal: ["#2b2350", "#352a62"], deep: ["#16233f", "#1b2a49"], none: [],
+};
+let FLOOR = { far: [], near: [], kelp: [], crystals: [] };
+function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function buildFloor() {
+  const B = BIOMES[S.biome], r = seeded(B.name.length * 977 + 13), cols = FLOOR_COLS[B.floor];
+  const L = 2400, mk = (minW, maxW, minH, maxH) => { const out = []; let x = 0; while (x < L) { const w = minW + r() * (maxW - minW); out.push({ x, w, h: minH + r() * (maxH - minH), c: cols[Math.floor(r() * cols.length)] || "#000" }); x += w; } return out; };
+  const coral = B.floor === "coral";
+  FLOOR.far = cols.length ? mk(70, 160, 10, 46) : [];
+  FLOOR.near = cols.length ? mk(coral ? 34 : 60, coral ? 80 : 150, 8, coral ? 60 : 34) : [];
+  FLOOR.kelp = B.floor === "kelp" ? Array.from({ length: 22 }, () => ({ x: r() * L, h: .45 + r() * .45, w: 7 + r() * 6, ph: r() * 6 })) : [];
+  FLOOR.crystals = B.floor === "crystal" ? Array.from({ length: 14 }, () => ({ x: r() * L, h: 18 + r() * 40, w: 8 + r() * 12, c: r() < .5 ? "#9b7bff" : "#5fe6f0" })) : [];
+}
+for (let i = 0; i < 80; i++) S.snow.push({ a: rand(0, Math.PI * 2), r: rand(0, 500), s: rand(.6, 1.6) });
+
+// ---------- colour helpers ----------
+const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+const mixc = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function lightAtLeast(c, minL) {
+  let [r, g, b] = c.map(v => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0, l = (mx + mn) / 2;
+  if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+  l = Math.max(l, minL);
+  const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+}
+function applyTint() {
+  const t = lightAtLeast(BIOMES[S.biome].fog, .7);
+  screen.style.setProperty("--tint", rgb(t));
+  screen.style.setProperty("--stroke", `rgba(${t[0] | 0},${t[1] | 0},${t[2] | 0},.45)`);
+}
+
+// ---------- simulation ----------
+function event() { S.lastEvent = performance.now(); }
+function step(dt, now) {
+  const B = BIOMES[S.biome], ts = tierScale();
+  const jx = S.tagOpen ? 0 : clamp(S.joy.x + S.keys.x, -1, 1), jy = S.tagOpen ? 0 : clamp(S.joy.y + S.keys.y, -1, 1);
+  S.turnRate = lerp(S.turnRate, jx * 75, Math.min(1, dt * 8));
+  S.heading = (S.heading + S.turnRate * dt + 360) % 360;
+  const before = S.depth;
+  S.depth = clamp(S.depth + jy * 16 * dt, B.dmin, B.dmax);
+  const dyU = (S.depth - before) / ts;
+
+  const canBoost = S.boosting && S.boost > 0 && !S.tagOpen;
+  if (canBoost) { S.boost = Math.max(0, S.boost - .3 * dt); event(); }
+  else if (!S.boosting) S.boost = Math.min(1, S.boost + .12 * dt);
+  S.dash = Math.max(0, S.dash - dt);
+  const target = S.tagOpen ? 1.5 : 9 + (canBoost ? 11 : 0) + (S.dash > 0 ? 18 : 0);
+  S.speed = lerp(S.speed, target, Math.min(1, dt * 4));
+
+  const a = S.turnRate * dt * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  for (const p of S.prey) {
+    const x = p.x * c - p.z * s, z = p.x * s + p.z * c; p.x = x; p.z = z;
+    p.y -= dyU;
+    p.t += dt;
+    if (p.hunter) {
+      p.life -= dt;
+      const dx = SHARK_POS.x - p.x, dy = SHARK_POS.y - p.y, dz = SHARK_POS.z - p.z, d = Math.hypot(dx, dy, dz) || 1;
+      if (p.state === "chase") {
+        const sp = canBoost ? 2 : 9;
+        p.x += dx / d * sp * dt; p.y += dy / d * sp * dt; p.z += dz / d * sp * dt; p.dir = dx > 0 ? 1 : -1;
+        if (d < 3.2) { hurt(.28); p.state = "flee"; }
+        else if (p.life <= 0) p.state = "flee";
+        event();
+      } else { p.x += (p.x < 0 ? -16 : 16) * dt; p.z += 12 * dt; p.fleeT += dt; if (p.fleeT > 3) p.alive = false; }
+    } else {
+      p.z -= S.speed * dt;
+      p.x += p.dir * p.sp * dt;
+      p.y += Math.sin(p.t * 1.3) * .015;
+      if (p.kind === "pufferfish" && p.z < 40) p.puff = Math.min(1, p.puff + dt * 2.5);
+    }
+  }
+  S.prey = S.prey.filter(p => p.alive && (p.hunter || (p.z > 4 && p.z < 170 && Math.abs(p.x) < p.z * 1.5 + 20)));
+  const herd = S.prey.filter(p => !p.hunter).length;
+  if (herd < B.count && Math.random() < dt * 3) spawnFromBiome();
+
+  for (const f of S.snow) {
+    f.r += (S.speed * 2.2 + 6) * dt * (f.r / 140 + .25);
+    f.a -= S.turnRate * dt * .004;
+    if (f.r > 620) { f.r = rand(0, 60); f.a = rand(0, Math.PI * 2); }
+  }
+  for (const b of S.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= .96; b.vy *= .96; if (b.bubble) b.vy -= 30 * dt; b.life -= dt; b.rot += b.vr * dt; }
+  S.bits = S.bits.filter(b => b.life > 0);
+  S.shake = Math.max(0, S.shake - dt * 3);
+  S.biteT = Math.max(0, S.biteT - dt * 4);
+
+  // hazards and golden prey raise alerts
+  for (const p of S.prey) {
+    if (p.kind === "pufferfish" && p.puff > .3 && p.z < 45 && S.tier < 2) raise("hazard-puffer", 4, "warn", "Pufferfish: its spines hurt sharks below L", { hold: () => S.prey.some(q => q.kind === "pufferfish" && q.z < 45) });
+    if (p.golden && p.z < 120) raise("golden", 5, "gold", `Golden ${PREY[p.kind].name.toLowerCase()} nearby`, { hold: () => S.prey.some(q => q.golden) });
+  }
+  if (S.health < .9) event();
+  if (S.alert) event();
+}
+
+function hurt(d) {
+  S.health = Math.max(.05, S.health - d);
+  S.shake = reduceMotion ? 0 : 1;
+  const v = $("#vignette"); v.style.transition = "none"; v.style.opacity = S.set.noflash ? ".35" : ".85";
+  requestAnimationFrame(() => { v.style.transition = "opacity .6s"; v.style.opacity = ""; });
+  event();
+  if (S.health < .25) raiseLow();
+  haptic(60);
+}
+function raiseLow() { raise("low", 2, "danger", "Health low. Eat to heal.", { hold: () => S.health < .25 }); }
+function haptic(ms) { if (!S.set.haptics) return; try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(ms); } catch (e) { /* not allowed */ } }
+
+// ---------- biting and eating ----------
+function edible(p) { const t = PREY[p.kind].tier; return t !== null && t <= S.tier; }
+function inBiteZone(p) {
+  if (p.hunter || p.z < 12 || p.z > 34) return null;
+  const pr = project(p); if (!pr) return null;
+  return Math.abs(pr.x - CAM.cx) < 140 && Math.abs(pr.y - (CAM.cy + 12)) < 95 ? pr : null;
+}
+function findLock() {
+  let best = null;
+  for (const p of S.prey) if (p.alive && edible(p) && inBiteZone(p) && (!best || p.z < best.z)) best = p;
+  return best;
+}
+function bite() {
+  if (S.tagOpen) return;
+  S.biteT = 1; event();
+  const btn = $("#bite"); btn.classList.add("press"); setTimeout(() => btn.classList.remove("press"), 110);
+  const t = S.lock;
+  if (t) return eat(t);
+  for (const p of S.prey) {
+    const pr = p.alive && inBiteZone(p);
+    if (pr && !edible(p)) { const tier = PREY[p.kind].tier; popup(pr.x, pr.y - 20, tier === null ? "Too dangerous" : `Needs ${TIERS[tier][0]}`, "dim"); return; }
+  }
+}
+function eat(p) {
+  const pr = project(p) || { x: CAM.cx, y: CAM.cy, s: 20 };
+  p.alive = false;
+  const P = PREY[p.kind];
+  const gain = p.golden ? .14 : P.gain / Math.max(1, (S.tier - P.tier) * .7 + 1);
+  burst(pr.x, pr.y, p.golden);
+  popup(pr.x, pr.y - 16, "+" + Math.max(1, Math.round(gain * 100)), p.golden ? "gold" : "");
+  S.health = Math.min(1, S.health + .06);
+  haptic(25);
+  if (!S.logged.has(p.kind)) { S.logged.add(p.kind); toast(p.kind, "Logged in the Field Guide", P.name); }
+  const g = S.goals;
+  if (p.kind === "reef-fish") bumpGoal("reef");
+  if (p.golden) bumpGoal("golden");
+  grow(gain);
+}
+function bumpGoal(id) {
+  const goal = S.goals.find(x => x.id === id); if (!goal || goal.n >= goal.of) return;
+  goal.n++;
+  if (goal.n >= goal.of) setTimeout(() => toast(null, "Goal complete", goal.title), 900);
+}
+function grow(g) {
+  S.growth += g;
+  if (S.growth >= 1 && S.tier < TIERS.length - 1) tierUp();
+  else S.growth = Math.min(S.growth, 1);
+}
+function burst(x, y, golden) {
+  const n = 12;
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), v = rand(40, 130);
+    S.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, life: rand(.6, 1), max: 1, rot: rand(0, 6), vr: rand(-8, 8), size: rand(3, 6), bubble: !S.set.blood, gold: golden && i % 3 === 0 });
+  }
+}
+
+// ---------- tier up ----------
+function tierUp() {
+  S.tier++; S.growth = .04; event();
+  const badge = $("#badge"); badge.classList.remove("spin"); void badge.offsetWidth; badge.classList.add("spin");
+  if (!S.set.noflash && !reduceMotion) { const b = document.createElement("div"); b.className = "burst"; screen.appendChild(b); setTimeout(() => b.remove(), 1000); }
+  const [badgeL, name] = TIERS[S.tier];
+  const pick = SHARKS.filter(s => s.tier === S.tier && s.first);
+  const el = $("#tierup");
+  el.innerHTML = `<div class="eyebrow">Tier up</div><h3><span class="mono">${badgeL}</span>${name}</h3>
+    <p>${pick.length} sharks unlocked. Pick one to swim as now, or later in the Fin Tag.</p>
+    <div class="pick">${pick.map(s => `<button data-shark="${s.id}"><img src="thumbs/${s.id}.webp" alt=""><b>${s.name}</b><small>${s.arch}</small></button>`).join("")}</div>
+    <button class="later">Later</button>`;
+  el.hidden = false;
+  el.querySelectorAll("[data-shark]").forEach(b => b.addEventListener("click", () => { setShark(b.dataset.shark); closeTier(); }));
+  el.querySelector(".later").addEventListener("click", closeTier);
+  clearTimeout(S.tierTimer); S.tierTimer = setTimeout(closeTier, 8000);
+  const tg = S.goals.find(g => g.id === "tier");
+  if (tg && S.tier === 1) { tg.n = 100; }
+  if (tg && S.tier >= 1) { tg.title = S.tier < TIERS.length - 1 ? `Reach tier ${TIERS[S.tier + 1][0]}` : "Top of the ladder"; tg.n = 4; }
+  S.evolveTier = S.tier;
+  rescalePrey();
+}
+function closeTier() { clearTimeout(S.tierTimer); $("#tierup").hidden = true; }
+function setShark(id) {
+  S.shark = id; img("follow-" + id);
+  $("#sharkName").textContent = SHARK[id].name;
+  toast(id, "Now swimming as", SHARK[id].name);
+}
+function rescalePrey() { const ts = tierScale(); for (const p of S.prey) p.len = PREY[p.kind].len / ts; }
+
+// ---------- alerts: one at a time, by priority ----------
+const ICON = { danger: "#i-danger", warn: "#i-warn", gold: "#i-gold" };
+function raise(key, pri, kind, text, o = {}) {
+  const now = performance.now();
+  if (S.alert && S.alert.key === key) return;
+  if (S.pending.some(a => a.key === key)) return;
+  if (S.alertLast[key] && now - S.alertLast[key] < 30000 && !o.force) return;
+  const a = { key, pri, kind, text, hold: o.hold, persist: !!o.persist, queued: now };
+  if (!S.alert || pri < S.alert.pri) { if (S.alert) S.pending.push(S.alert); show(a); }
+  else S.pending.push(a);
+}
+function show(a) {
+  S.alert = a; a.start = performance.now(); S.alertLast[a.key] = a.start;
+  const el = $("#alert");
+  el.className = "alert" + (a.kind === "danger" ? "" : " " + a.kind) + (a.persist ? " persist" : "");
+  el.querySelector("use").setAttribute("href", ICON[a.kind]);
+  $("#alertTxt").textContent = a.text;
+  el.hidden = false; event();
+}
+function tickAlert(now) {
+  const a = S.alert;
+  if (a && now - a.start > 2500 && !(a.hold && a.hold())) { S.alert = null; $("#alert").hidden = true; }
+  if (!S.alert && S.pending.length) {
+    S.pending = S.pending.filter(p => (p.hold && p.hold()) || now - p.queued < 6000);
+    S.pending.sort((x, y) => x.pri - y.pri);
+    const next = S.pending.shift(); if (next) show(next);
+  }
+}
+function clearAlerts() { S.alert = null; S.pending = []; $("#alert").hidden = true; }
+
+// ---------- popups and toasts ----------
+const pops = Array.from({ length: 6 }, () => { const d = document.createElement("div"); d.className = "pop"; $("#pops").appendChild(d); return d; });
+let popI = 0;
+function popup(x, y, text, kind) {
+  const d = pops[popI++ % pops.length];
+  d.className = "pop" + (kind ? " " + kind : ""); d.textContent = text;
+  d.style.left = x + "px"; d.style.top = y + "px";
+  void d.offsetWidth; d.classList.add("go");
+}
+let toastTimer = 0;
+function toast(thumb, kind, text) {
+  const t = $("#toast");
+  const im = $("#toastImg"); im.hidden = !thumb; if (thumb) im.src = `thumbs/${thumb}.webp`;
+  $("#toastKind").textContent = kind; $("#toastTxt").textContent = text;
+  t.hidden = true; void t.offsetWidth; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3000);
+}
+let titleTimer = 0;
+function biomeTitle() {
+  const B = BIOMES[S.biome]; if (S.biome === "edge") return;
+  $("#btName").textContent = B.name; $("#btRange").textContent = B.range;
+  const el = $("#btitle"); el.classList.add("on");
+  clearTimeout(titleTimer); titleTimer = setTimeout(() => el.classList.remove("on"), 2500);
+}
+
+// ---------- drawing ----------
+function draw(now) {
+  const d = S.dev, W = d.W, H = d.H, B = BIOMES[S.biome], t = now / 1000;
+  ctx.setTransform(S.k, 0, 0, S.k, 0, 0);
+  const sx = S.shake ? (Math.random() - .5) * 8 * S.shake : 0, sy = S.shake ? (Math.random() - .5) * 6 * S.shake : 0;
+  ctx.translate(sx, sy);
+  const dim = 1 - .38 * clamp((S.depth - 40) / 560, 0, 1);
+  const fog = B.fog.map(v => v * dim);
+  const top = mixc(fog, [255, 255, 255], S.depth < 60 ? .22 : .06), mid = fog.map(v => v * .72), bot = fog.map(v => v * .34);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, rgb(top)); g.addColorStop(.45, rgb(mid)); g.addColorStop(1, rgb(bot));
+  ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, H + 20);
+
+  if (S.depth < 60) { // the surface's shimmer from below
+    const k = 1 - S.depth / 60;
+    ctx.strokeStyle = `rgba(255,255,255,${.1 * k})`; ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 20) { const y = 8 + i * 9 + Math.sin(x * .02 + t * 1.4 + i * 1.7 - S.heading * .05) * 4; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+  }
+  if (B.floor === "deep" || B.floor === "crystal") { // glow motes
+    for (let i = 0; i < 18; i++) {
+      const x = ((i * 137 - S.heading * 3) % W + W) % W, y = (i * 61) % (H * .8) + 20 + Math.sin(t + i) * 6;
+      ctx.fillStyle = B.floor === "crystal" ? "rgba(155,123,255,.5)" : "rgba(95,230,240,.35)";
+      ctx.beginPath(); ctx.arc(x, y, 1.6 + (i % 3), 0, 6.28); ctx.fill();
+    }
+  }
+
+  const base = H * .82 - clamp((S.depth - B.d0) * .9, -60, 90);
+  drawFloor(FLOOR.far, base - 24, .72, 2.2, fog, W);
+  drawKelp(base, fog, W, t);
+  drawFloor(FLOOR.near, base + 26, .4, 5, fog, W);
+  drawCrystals(base + 26, W, t);
+
+  // marine snow
+  ctx.fillStyle = "rgba(234,248,255,.35)";
+  for (const f of S.snow) {
+    const x = CAM.cx + Math.cos(f.a) * f.r, y = CAM.cy + Math.sin(f.a) * f.r * .7;
+    if (x < 0 || x > W || y < 0 || y > H) continue;
+    ctx.beginPath(); ctx.arc(x, y, (.5 + f.r / 260) * f.s, 0, 6.28); ctx.fill();
+  }
+
+  // prey, far first
+  const list = S.prey.filter(p => p.alive && p.z > .6).sort((a, b) => b.z - a.z);
+  for (const p of list) {
+    const pr = project(p); if (!pr) continue;
+    const im = IMG[p.kind]; if (!ready(im)) continue;
+    const P = PREY[p.kind];
+    let w = p.len * pr.s * (1 + p.puff * .6); w = Math.max(w, 6);
+    const h = w * im.naturalHeight / im.naturalWidth;
+    if (pr.x + w < -40 || pr.x - w > W + 40) continue;
+    ctx.save();
+    ctx.globalAlpha = clamp(1 - (p.z - 40) / 110, .12, 1);
+    ctx.translate(pr.x, pr.y + Math.sin(p.t * 3) * 1.5);
+    const facing = (P.faces || 1) * p.dir;
+    if (facing < 0) ctx.scale(-1, 1);
+    if (p.golden) { ctx.shadowColor = "rgba(255,212,92,.95)"; ctx.shadowBlur = 16; }
+    ctx.drawImage(p.golden ? goldOf(p.kind, im) : im, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+
+  // the player's shark, from behind
+  const sk = IMG["follow-" + S.shark];
+  if (ready(sk)) {
+    const jx = clamp(S.joy.x + S.keys.x, -1, 1);
+    const sw = Math.min(W * .22, 190), sh = sw * sk.naturalHeight / sk.naturalWidth;
+    const bob = Math.sin(t * (S.speed > 12 ? 9 : 4)) * 2.5;
+    ctx.save();
+    ctx.translate(CAM.cx + S.turnRate * .25, H * .72 + bob - S.biteT * 10);
+    ctx.rotate(S.turnRate * .0028);
+    const sc = 1 + S.biteT * .06;
+    ctx.scale(sc, sc);
+    ctx.drawImage(sk, -sw / 2, -sh / 2, sw, sh);
+    ctx.restore();
+  }
+
+  // eat bits: blocky red, or bubbles
+  for (const b of S.bits) {
+    ctx.save(); ctx.globalAlpha = clamp(b.life / .6, 0, 1); ctx.translate(b.x, b.y);
+    if (b.bubble) { ctx.strokeStyle = "rgba(234,248,255,.85)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, b.size * .8, 0, 6.28); ctx.stroke(); }
+    else { ctx.rotate(b.rot); ctx.fillStyle = b.gold ? "#ffd45c" : (b.size > 4.5 ? "#c81e3a" : "#ef3b52"); ctx.fillRect(-b.size / 2, -b.size / 2, b.size, b.size); }
+    ctx.restore();
+  }
+  if (S.biome === "edge") { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(0, 0, W, H); }
+}
+function drawFloor(blocks, y0, haze, par, fog, W) {
+  const L = 2400, off = ((-S.heading * par) % L + L) % L;
+  for (const b of blocks) {
+    let x = (b.x + off) % L; if (x > W) x -= L; if (x + b.w < 0 || x > W) continue;
+    const c = mixc(hex(b.c), fog.map(v => v * .55), haze), y = y0 - b.h;
+    ctx.fillStyle = rgb(c); ctx.fillRect(x, y, b.w + 1, 400);
+    ctx.fillStyle = rgb(mixc(c, [255, 255, 255], .18)); ctx.fillRect(x, y, b.w + 1, 3);
+    ctx.fillStyle = rgb(mixc(c, [255, 255, 255], .22));
+    const step = par > 3 ? 16 : 10, ry = par > 3 ? 2.4 : 1.4, rx = par > 3 ? 5 : 3;
+    for (let sx = x + step / 2; sx < x + b.w - 2; sx += step) { ctx.beginPath(); ctx.ellipse(sx, y - ry * .6, rx, ry, 0, 0, 6.28); ctx.fill(); }
+  }
+}
+function drawKelp(base, fog, W, t) {
+  if (!FLOOR.kelp.length) return;
+  const L = 2400, off = ((-S.heading * 3.6) % L + L) % L;
+  ctx.lineCap = "round";
+  for (const k of FLOOR.kelp) {
+    let x = (k.x + off) % L; if (x > W + 40) x -= L; if (x < -60 || x > W + 60) continue;
+    const top = base - S.dev.H * k.h;
+    ctx.strokeStyle = rgb(mixc([86, 140, 60], fog.map(v => v * .6), .45)); ctx.lineWidth = k.w;
+    ctx.beginPath(); ctx.moveTo(x, base + 30);
+    ctx.quadraticCurveTo(x + Math.sin(t * .8 + k.ph) * 18, (base + top) / 2, x + Math.sin(t * .8 + k.ph + 1) * 26, top);
+    ctx.stroke();
+  }
+}
+function drawCrystals(base, W, t) {
+  if (!FLOOR.crystals.length) return;
+  const L = 2400, off = ((-S.heading * 5) % L + L) % L;
+  for (const c of FLOOR.crystals) {
+    let x = (c.x + off) % L; if (x > W + 40) x -= L; if (x < -40 || x > W + 40) continue;
+    ctx.save(); ctx.shadowColor = c.c; ctx.shadowBlur = 14 + Math.sin(t * 2 + c.x) * 4; ctx.fillStyle = c.c; ctx.globalAlpha = .85;
+    ctx.beginPath(); ctx.moveTo(x - c.w / 2, base); ctx.lineTo(x, base - c.h); ctx.lineTo(x + c.w / 2, base); ctx.fill(); ctx.restore();
+  }
+}
+
+// ---------- HUD (12 Hz) and world markers (every frame) ----------
+const lockEl = $("#lock"), gmarkEl = $("#gmark");
+const threatEls = Array.from({ length: 3 }, () => { const d = document.createElement("div"); d.className = "mk threat"; d.hidden = true; d.innerHTML = `<svg><use href="#i-arrow"/></svg><b></b>`; $("#threats").appendChild(d); return d; });
+function markers() {
+  const W = S.dev.W, H = S.dev.H;
+  S.lock = S.tagOpen ? null : findLock();
+  if (S.lock) {
+    const pr = project(S.lock), P = PREY[S.lock.kind];
+    const size = clamp(S.lock.len * pr.s * 1.05, 34, 130);
+    lockEl.hidden = false; lockEl.style.width = lockEl.style.height = size + "px";
+    lockEl.style.transform = `translate(${pr.x - size / 2}px, ${pr.y - size / 2}px)`;
+    lockEl.classList.toggle("gold", S.lock.golden);
+    if (S.lockWas !== S.lock) { lockEl.classList.remove("acq"); void lockEl.offsetWidth; lockEl.classList.add("acq"); }
+  } else lockEl.hidden = true;
+  S.lockWas = S.lock;
+  $("#bite").classList.toggle("ready", !!S.lock);
+
+  const gold = S.prey.find(p => p.alive && p.golden && p.z < 120 && p.z > .6);
+  const gp = gold && project(gold);
+  if (gp && gp.x > 0 && gp.x < W && gold !== S.lock) { gmarkEl.hidden = false; gmarkEl.style.transform = `translate(${gp.x - 9}px, ${gp.y - gold.len * gp.s * .5 - 26}px)`; }
+  else gmarkEl.hidden = true;
+
+  const hunters = S.prey.filter(p => p.hunter && p.state === "chase");
+  threatEls.forEach((el, i) => {
+    const p = hunters[i]; if (!p) { el.hidden = true; return; }
+    const pr = p.z > .6 ? project(p) : null;
+    const on = pr && pr.x > 20 && pr.x < W - 20 && pr.y > 60 && pr.y < H - 20;
+    if (on) { el.hidden = true; return; }
+    const ang = pr ? Math.atan2(pr.y - H / 2, pr.x - W / 2) : Math.atan2(p.y * .3, p.x || -1);
+    const x = W / 2 + Math.cos(ang) * W * .36, y = H / 2 + Math.sin(ang) * H * .3;
+    el.hidden = false; el.style.transform = `translate(${x}px, ${y}px)`;
+    el.querySelector("svg").style.transform = `rotate(${ang}rad)`;
+    const m = Math.hypot(p.x, p.y - SHARK_POS.y, p.z - SHARK_POS.z) * tierScale() * 7.9 / 8 * M_PER_STUD;
+    el.querySelector("b").textContent = Math.max(1, Math.round(m)) + " m";
+  });
+}
+
+// compass
+const ctrack = $("#ctrack"), cmarks = $("#cmarks");
+(function buildCompass() {
+  const LET = { 0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW" };
+  let html = "";
+  for (let deg = -360; deg <= 720; deg += 15) {
+    const n = ((deg % 360) + 360) % 360, x = (deg + 360) * 2.5;
+    html += `<i class="ctick${n % 45 === 0 ? " major" : ""}" style="left:${x}px"></i>`;
+    if (LET[n] !== undefined) html += `<span class="clet${n === 0 ? " n" : ""}" style="left:${x}px">${LET[n]}</span>`;
+  }
+  ctrack.innerHTML = html;
+})();
+function compassMarks() {
+  const g = S.goals.find(x => x.id === S.pinned);
+  const list = LANDMARKS.map(l => ({ ...l })).concat(g && g.place && g.n < g.of ? [{ name: g.place.name, icon: "l-goal", bearing: g.place.bearing, m: g.place.m, goal: true }] : []);
+  cmarks.innerHTML = list.map(l => `<div class="cmark${l.goal ? " goalmark" : ""}" data-b="${l.bearing}" data-m="${l.m}"><svg><use href="#${l.icon}"/></svg><span class="cl">${l.name}</span><span class="cd">${l.m} m</span></div>`).join("");
+}
+function compass() {
+  ctrack.style.transform = `translateX(${150 - (S.heading + 360) * 2.5}px)`;
+  let best = null, bestD = 99;
+  const els = cmarks.children;
+  for (const el of els) {
+    const delta = ((+el.dataset.b - S.heading + 540) % 360) - 180;
+    el.hidden = Math.abs(delta) > 58;
+    el.style.left = (150 + delta * 2.5) + "px";
+    el.classList.remove("focus");
+    const score = Math.abs(delta) + (+el.dataset.m) / 1000;
+    if (Math.abs(delta) < 12 && score < bestD) { bestD = score; best = el; }
+  }
+  if (best) best.classList.add("focus");
+}
+
+function hud(now) {
+  const C = 182.21;
+  $("#gring").style.strokeDashoffset = C * (1 - S.growth);
+  const bt = $("#badgeTxt"); bt.textContent = TIERS[S.tier][0]; bt.classList.toggle("long", TIERS[S.tier][0].length > 2);
+  $("#growTxt").innerHTML = S.tier < TIERS.length - 1 ? `${Math.floor(S.growth * 100)}% <span>to ${TIERS[S.tier + 1][0]}</span>` : `${Math.floor(S.growth * 100)}% <span>top tier</span>`;
+  $("#hfill").style.width = (S.health * 100) + "%";
+  $("#hbar").classList.toggle("low", S.health < .25);
+  $("#vignette").classList.toggle("low", S.health < .25);
+  $("#bring").style.strokeDashoffset = 257.6 * (1 - S.boost);
+  $("#boost").classList.toggle("warn", S.boost < .25);
+  $("#depthVal").textContent = Math.round(S.depth * M_PER_STUD) + " m";
+  const tg = S.goals.find(g => g.id === "tier");
+  if (tg && S.tier < TIERS.length - 1) { tg.n = Math.floor(S.growth * 100); tg.of = 100; }
+  const g = S.goals.find(x => x.id === S.pinned), el = $("#goal");
+  if (g) {
+    el.hidden = false; $("#goalTitle").textContent = g.title;
+    $("#goalNum").textContent = g.pct ? g.n + "%" : `${g.n}/${g.of}`;
+    $("#goalBar").style.width = (g.n / g.of * 100) + "%";
+    el.classList.toggle("done", g.n >= g.of);
+  } else el.hidden = true;
+
+  // calm fade
+  const idle = (now - S.lastEvent) / 1000;
+  S.calm = S.set.fade && idle > 6 && !S.tagOpen;
+  screen.classList.toggle("calm", S.calm);
+  $("#calmline").innerHTML = !S.set.fade ? "Calm fade is off in Settings" : S.calm ? "<b>Calm:</b> HUD faded to 35%" : `Calm fade in <b>${Math.max(0, 6 - idle).toFixed(1)} s</b>`;
+}
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  step(dt, now);
+  draw(now);
+  markers();
+  compass();
+  if (now - S.hudAt > 1000 / 12) { S.hudAt = now; hud(now); }
+  tickAlert(now);
+  requestAnimationFrame(frame);
+}
+
+// ---------- input ----------
+const joyEl = $("#joy"), knob = $("#knob");
+function joyHome() {
+  const d = S.dev, x = S.set.swap ? d.W - d.r - 100 : d.l + 100, y = d.H - d.b - 92;
+  joyEl.style.left = x + "px"; joyEl.style.top = y + "px"; knob.style.transform = "";
+}
+screen.addEventListener("pointerdown", e => {
+  screen.focus({ preventScroll: true });
+  if (S.tagOpen || e.target.closest("button")) return;
+  const p = local(e), left = S.set.swap ? p.x > S.dev.W / 2 : p.x < S.dev.W / 2;
+  if (!left || p.y < 60) return;
+  S.joy = { on: true, id: e.pointerId, ox: p.x, oy: p.y, x: 0, y: 0 };
+  joyEl.style.left = p.x + "px"; joyEl.style.top = p.y + "px"; joyEl.classList.add("on");
+  screen.setPointerCapture(e.pointerId);
+});
+screen.addEventListener("pointermove", e => {
+  if (!S.joy.on || e.pointerId !== S.joy.id) return;
+  const p = local(e); let dx = p.x - S.joy.ox, dy = p.y - S.joy.oy; const d = Math.hypot(dx, dy), R = 44;
+  if (d > R) { dx *= R / d; dy *= R / d; }
+  knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  S.joy.x = dx / R; S.joy.y = dy / R;
+});
+const joyEnd = e => { if (!S.joy.on || e.pointerId !== S.joy.id) return; S.joy = { on: false, x: 0, y: 0 }; joyEl.classList.remove("on"); joyHome(); };
+screen.addEventListener("pointerup", joyEnd); screen.addEventListener("pointercancel", joyEnd);
+
+const biteBtn = $("#bite"), boostBtn = $("#boost");
+biteBtn.addEventListener("pointerdown", e => { e.preventDefault(); bite(); });
+biteBtn.addEventListener("click", e => { if (e.detail === 0) bite(); });
+function boostOn() { if (S.boosting || S.tagOpen) return; S.boosting = true; if (S.boost > .08) { S.dash = .35; S.boost -= .08; } boostBtn.classList.add("press"); event(); }
+function boostOff() { S.boosting = false; boostBtn.classList.remove("press"); }
+boostBtn.addEventListener("pointerdown", e => { e.preventDefault(); boostBtn.setPointerCapture(e.pointerId); boostOn(); });
+["pointerup", "pointercancel", "lostpointercapture"].forEach(t => boostBtn.addEventListener(t, boostOff));
+
+const KEYS = { ArrowLeft: ["x", -1], KeyA: ["x", -1], ArrowRight: ["x", 1], KeyD: ["x", 1], ArrowUp: ["y", -1], KeyW: ["y", -1], ArrowDown: ["y", 1], KeyS: ["y", 1] };
+const held = new Set();
+screen.addEventListener("keydown", e => {
+  if (KEYS[e.code]) { held.add(e.code); syncKeys(); e.preventDefault(); return; }
+  if (e.code === "Space" && !e.repeat) { if (e.target === screen) { bite(); e.preventDefault(); } return; }
+  if (e.key === "Shift") { boostOn(); return; }
+  if (e.code === "KeyF" && !e.repeat) { S.tagOpen ? closeTag() : openTag(); return; }
+  if (e.key === "Escape" && S.tagOpen) closeTag();
+});
+screen.addEventListener("keyup", e => { if (KEYS[e.code]) { held.delete(e.code); syncKeys(); } if (e.key === "Shift") boostOff(); });
+screen.addEventListener("blur", () => { held.clear(); syncKeys(); boostOff(); });
+function syncKeys() { S.keys.x = 0; S.keys.y = 0; for (const k of held) S.keys[KEYS[k][0]] += KEYS[k][1]; S.keys.x = clamp(S.keys.x, -1, 1); S.keys.y = clamp(S.keys.y, -1, 1); }
+
+// ---------- the Fin Tag ----------
+function openTag(tab) { if (tab) S.tab = tab; S.tagOpen = true; screen.classList.add("tag"); $("#fintag").hidden = false; renderTag(); boostOff(); event(); }
+function closeTag() { S.tagOpen = false; screen.classList.remove("tag"); $("#fintag").hidden = true; screen.focus({ preventScroll: true }); event(); }
+$("#openTag").addEventListener("click", () => { $(".tp .dot").hidden = true; openTag(); });
+$("#closeTag").addEventListener("click", closeTag);
+$("#fintag").addEventListener("pointerdown", e => { if (e.target.id === "fintag") closeTag(); });
+$("#ftTabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; S.tab = b.dataset.tab; renderTag(); });
+
+function renderTag() {
+  document.querySelectorAll("#ftTabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === S.tab));
+  const body = $("#ftBody");
+  body.innerHTML = ({ evolve: tabEvolve, guide: tabGuide, map: tabMap, goals: tabGoals, settings: tabSettings })[S.tab]();
+  body.scrollTop = 0;
+  wireTag(body);
+}
+function tabEvolve() {
+  const tiers = TIERS.map(([b], i) => `${i ? `<i class="${i <= S.tier ? "got" : ""}"></i>` : ""}<button data-et="${i}" class="${i <= S.tier ? "got" : "locked"}" aria-pressed="${i === S.evolveTier}" aria-label="Tier ${b}">${b}</button>`).join("");
+  const cards = SHARKS.filter(s => s.tier === S.evolveTier).map(s => {
+    const swimming = s.id === S.shark, open = s.tier <= S.tier;
+    const state = swimming ? "Swimming" : open ? "Swim as" : `Reach ${TIERS[s.tier][0]}`;
+    return `<button class="card ${swimming ? "swimming" : open ? "open" : "locked"}" data-swim="${open ? s.id : ""}"><img src="thumbs/${s.id}.webp" alt=""><b>${s.name}</b><small>${s.arch}</small><span class="state">${state}</span></button>`;
+  }).join("");
+  return `<div class="ft-row"><span class="ft-h">Size tier · ${TIERS[S.evolveTier][1]}</span><span class="chip" title="Placeholder: the currency isn't designed"><svg><use href="#i-tooth"/></svg>1,240 teeth</span></div>
+    <div class="ladder">${tiers}<span class="soon">SP and up later</span></div>
+    <div class="cards">${cards}</div>`;
+}
+function tabGuide() {
+  const n = GUIDE_ORDER.filter(k => S.logged.has(k)).length;
+  const cells = GUIDE_ORDER.map(k => { const known = S.logged.has(k); return `<button class="gcell${known ? "" : " unk"}" data-g="${k}" aria-pressed="${k === S.guideSel}"><img src="thumbs/${k}.webp" alt=""><b>${known ? PREY[k].name : "???"}</b></button>`; }).join("");
+  const k = S.guideSel, P = PREY[k], known = S.logged.has(k);
+  const detail = known ? `<img src="thumbs/${k}.webp" alt=""><h4>${P.name}</h4><dl><dt>Lives in</dt><dd>${P.where}</dd><dt>Eaten from</dt><dd>${P.tier === null ? "—" : TIERS[P.tier][0] + ", " + TIERS[P.tier][1]}</dd>${P.haz ? `<dt>Careful</dt><dd class="haz">${P.haz}</dd>` : ""}${P.note ? `<dt>Note</dt><dd>${P.note}</dd>` : ""}</dl>`
+    : `<img src="thumbs/${k}.webp" alt="" style="filter:brightness(0) opacity(.45)"><h4 class="mono">???</h4><dl><dt>Hint</dt><dd>${P.where}</dd></dl><small style="color:var(--ink-dim)">Eat one to log it.</small>`;
+  return `<div class="guide"><div style="display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0"><div class="ft-row"><span class="ft-h">Logged ${n} of ${GUIDE_ORDER.length}</span></div><div class="ggrid">${cells}</div></div><div class="gdetail">${detail}</div></div>`;
+}
+const MAP_LAYERS = {
+  shallows: { name: "Shallows", range: "0–23 m", has: ["lagoon", "reef", "island", "islet", "flats"] },
+  shelf: { name: "Shelf", range: "14–43 m", has: ["kelp", "wrecks", "sunken", "flats", "shelf", "volcano"] },
+  deep: { name: "Deep", range: "39–308 m", has: ["drop", "abyss"] },
+  grotto: { name: "Grotto", range: "94–151 m", has: ["grotto"] },
+};
+function tabMap() {
+  const L = MAP_LAYERS[S.mapLayer], on = id => L.has.includes(id);
+  const vis = id => ({ lagoon: "lagoon", reef: "reef", kelp: "kelp", grotto: "grotto", abyss: "abyss", drop: "abyss" })[id];
+  const seen = id => { const v = vis(id); return !v || S.visited.has(v); };
+  const shape = (id, svg, col) => {
+    const active = on(id), known = seen(id);
+    const fill = known ? col : "url(#unseen)";
+    return svg.replace("FILL", fill).replace("OP", active ? (known ? 1 : .8) : .18);
+  };
+  const B = c => rgb(c);
+  const z = S.mapNear ? 2.4 : 1, u = 1 / Math.sqrt(z); // icons shrink less than the map when zoomed in
+  const you = S.mapLayer === "grotto" && S.biome !== "grotto" ? "" : `<g transform="translate(0 300) rotate(${S.heading}) scale(${u * 1.3})"><circle r="120" fill="rgba(95,230,240,.25)"/><path d="M0 -110 L70 80 L0 40 L-70 80z" fill="#5fe6f0" stroke="#061626" stroke-width="20"/></g>`;
+  const lm = (x, y, icon, label) => `<g transform="translate(${x} ${y}) scale(${u * 1.5})"><circle r="95" fill="#061626" stroke="rgba(234,248,255,.6)" stroke-width="14"/><use href="#${icon}" x="-70" y="-70" width="140" height="140" color="#eaf8ff"/><text y="230" text-anchor="middle" font-size="150" fill="#eaf8ff" font-family="Titillium Web, sans-serif" font-weight="600" paint-order="stroke" stroke="#061626" stroke-width="34">${label}</text></g>`;
+  const vw = 5600 / z, vh = 5250 / z, vx = S.mapNear ? 0 - vw / 2 : -2800, vy = S.mapNear ? 300 - vh / 2 : -2800;
+  return `<div class="mapwrap"><svg viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of Brickwater Bay, ${L.name} layer">
+    <defs><pattern id="unseen" width="160" height="160" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="160" height="160" fill="#0d2234"/><rect width="60" height="160" fill="#13304a"/></pattern></defs>
+    <rect x="-2800" y="-2800" width="5600" height="5250" rx="160" fill="#030810"/>
+    ${shape("shelf", `<rect x="-2740" y="-1300" width="5480" height="3650" fill="FILL" opacity="OP"/>`, B(BIOMES.reef.fog.map(v => v * .55)))}
+    ${shape("drop", `<rect x="-2740" y="-1500" width="5480" height="200" fill="FILL" opacity="OP"/>`, "rgb(40,102,170)")}
+    ${shape("abyss", `<rect x="-2740" y="-2740" width="5480" height="1240" fill="FILL" opacity="OP"/>`, B(BIOMES.abyss.fog))}
+    ${shape("kelp", `<circle cx="-1120" cy="-900" r="600" fill="FILL" opacity="OP"/>`, B(BIOMES.kelp.fog))}
+    ${shape("wrecks", `<circle cx="1620" cy="-860" r="640" fill="FILL" opacity="OP"/>`, "rgb(82,138,152)")}
+    ${shape("flats", `<circle cx="1380" cy="640" r="520" fill="FILL" opacity="OP"/>`, "rgb(92,202,178)")}
+    ${shape("sunken", `<rect x="-1700" y="420" width="920" height="940" rx="60" fill="FILL" opacity="OP"/>`, "rgb(112,148,216)")}
+    ${shape("volcano", `<circle cx="-2330" cy="-470" r="450" fill="FILL" opacity="OP"/>`, "rgb(124,94,78)")}
+    ${shape("reef", `<ellipse cx="0" cy="300" rx="780" ry="610" fill="FILL" opacity="OP"/>`, B(BIOMES.reef.fog))}
+    ${shape("lagoon", `<ellipse cx="0" cy="300" rx="640" ry="470" fill="FILL" opacity="OP"/>`, B(BIOMES.lagoon.fog))}
+    ${shape("lagoon", `<circle cx="330" cy="160" r="86" fill="#0b1f3a" opacity="OP"/>`, "")}
+    ${shape("island", `<ellipse cx="0" cy="1120" rx="940" ry="400" fill="FILL" opacity="OP"/>`, "rgb(216,200,154)")}
+    ${shape("islet", `<circle cx="700" cy="-265" r="130" fill="FILL" opacity="OP"/>`, "rgb(150,150,140)")}
+    ${S.mapLayer === "grotto" ? shape("grotto", `<ellipse cx="330" cy="170" rx="330" ry="270" fill="FILL" opacity="OP" stroke="#9b7bff" stroke-width="16"/>`, B(BIOMES.grotto.fog)) : ""}
+    <rect x="-2740" y="-2740" width="5480" height="5090" fill="none" stroke="rgba(255,77,94,.5)" stroke-width="18" stroke-dasharray="80 60"/>
+    ${lm(0, 1120, "l-town", "Studport")}${lm(700, -265, "l-light", "Lighthouse")}${lm(-2330, -470, "l-volcano", "Mt Brimstud")}${lm(1450, 1880, "l-rig", "Rusty Rig")}${lm(1620, -860, "l-mast", "Galleon")}
+    ${you}
+  </svg>
+  <div class="mapside"><div class="seg"><button data-near="1" aria-pressed="${S.mapNear}">Around me</button><button data-near="0" aria-pressed="${!S.mapNear}">Whole bay</button></div><span class="ft-h">Layer</span><div class="layers">${Object.entries(MAP_LAYERS).map(([k, v]) => `<button data-layer="${k}" aria-pressed="${k === S.mapLayer}">${v.name}<small>${v.range}</small></button>`).join("")}</div>
+    <div class="legend"><span><i style="background:#5fe6f0"></i>You, facing ${Math.round(S.heading)}°</span><span><i style="background:${B(BIOMES.reef.fog)}"></i>Visited</span><span><i style="background:url(#)#13304a;background-image:repeating-linear-gradient(45deg,#0d2234 0 3px,#13304a 3px 6px)"></i>Not visited yet</span><span><i style="background:none;border:1.5px dashed rgba(255,77,94,.8)"></i>The Edge</span></div></div></div>`;
+}
+function tabGoals() {
+  return `<div class="goals">${S.goals.map(g => `<div class="grow${g.id === S.pinned ? " pinned" : ""}"><div><b>${g.title}<span>${g.pct ? g.n + "%" : `${g.n}/${g.of}`}</span></b><div class="gb"><i style="width:${g.n / g.of * 100}%"></i></div></div><button data-pin="${g.id}" aria-label="${g.id === S.pinned ? "Unpin" : "Pin"} ${g.title}"><svg><use href="#i-pin"/></svg></button></div>`).join("")}</div>`;
+}
+function tabSettings() {
+  const sw = (k, label, help) => `<div class="set"><div><b>${label}</b><small>${help}</small></div><button class="switch" role="switch" data-set="${k}" aria-checked="${S.set[k]}" aria-label="${label}"></button></div>`;
+  const ts = [1, 1.15, 1.3].map(v => `<button data-ts="${v}" aria-pressed="${S.set.ts === v}">${Math.round(v * 100)}%</button>`).join("");
+  return `<div class="sets">
+    ${sw("blood", "Blood", "Blocky red bits when you eat. Off shows bubbles.")}
+    ${sw("fade", "Fade HUD when calm", "Fades to 35% after 6 s with nothing happening.")}
+    <div class="set"><div><b>Text size</b><small>HUD and menus.</small></div><div class="seg">${ts}</div></div>
+    ${sw("cb", "Colour-blind mode", "Danger turns magenta, health light blue.")}
+    ${sw("noflash", "Reduce flashing", "No screen flash, red pulse or tier-up burst.")}
+    ${sw("swap", "Swap thumbs", "Joystick on the right, Bite and Boost on the left.")}
+    ${sw("haptics", "Haptics", "A pulse on every eat.")}
+  </div>`;
+}
+function wireTag(body) {
+  body.querySelectorAll("[data-et]").forEach(b => b.addEventListener("click", () => { S.evolveTier = +b.dataset.et; renderTag(); }));
+  body.querySelectorAll("[data-swim]").forEach(b => b.addEventListener("click", () => { if (b.dataset.swim && b.dataset.swim !== S.shark) { setShark(b.dataset.swim); renderTag(); } }));
+  body.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => { S.guideSel = b.dataset.g; renderTag(); }));
+  body.querySelectorAll("[data-near]").forEach(b => b.addEventListener("click", () => { S.mapNear = b.dataset.near === "1"; renderTag(); }));
+  body.querySelectorAll("[data-layer]").forEach(b => b.addEventListener("click", () => { S.mapLayer = b.dataset.layer; renderTag(); }));
+  body.querySelectorAll("[data-pin]").forEach(b => b.addEventListener("click", () => { S.pinned = S.pinned === b.dataset.pin ? null : b.dataset.pin; compassMarks(); renderTag(); hud(performance.now()); }));
+  body.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => { S.set[b.dataset.set] = !S.set[b.dataset.set]; applySettings(); renderTag(); }));
+  body.querySelectorAll("[data-ts]").forEach(b => b.addEventListener("click", () => { S.set.ts = +b.dataset.ts; applySettings(); renderTag(); }));
+}
+function applySettings() {
+  screen.style.setProperty("--ts", S.set.ts);
+  screen.classList.toggle("cb", S.set.cb);
+  screen.classList.toggle("noflash", S.set.noflash);
+  screen.classList.toggle("swap", S.set.swap);
+  joyHome(); drawZones();
+}
+
+// ---------- biome, moments, review controls ----------
+function setBiome(id) {
+  S.biome = id; const B = BIOMES[id];
+  S.depth = B.d0; S.visited.add(id);
+  $("#biomeName").textContent = B.name;
+  applyTint(); buildFloor(); populate();
+  clearAlerts();
+  if (id === "edge") raise("edge", 1, "danger", "Turn back. Nothing lives past here.", { hold: () => S.biome === "edge", persist: true, force: true });
+  else biomeTitle();
+  document.querySelectorAll("#biomeSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.biome === id));
+  if (S.tagOpen) renderTag();
+  event();
+}
+const BIOME_BTNS = [["lagoon", "Lagoon"], ["reef", "Reef"], ["kelp", "Kelpwood"], ["grotto", "Grotto"], ["abyss", "Abyss"], ["edge", "The Edge"]];
+$("#biomeSeg").innerHTML = BIOME_BTNS.map(([k, n]) => `<button data-biome="${k}" aria-pressed="${k === S.biome}">${n}</button>`).join("");
+$("#biomeSeg").addEventListener("click", e => { const b = e.target.closest("[data-biome]"); if (b) setBiome(b.dataset.biome); });
+
+const MOMENTS = {
+  hunt() {
+    if (!["lagoon", "reef"].includes(S.biome)) setBiome("reef");
+    for (let i = 0; i < 3; i++) spawn("reef-fish", { z: rand(26, 40), x: rand(-6, 6), y: rand(-2, 3) });
+    spawn("reef-fish", { z: 34, x: -3, y: 1, golden: true, dir: 1 });
+    spawn("shrimp-swarm", { z: 30, x: 5, y: 2 });
+  },
+  hunter() {
+    if (S.tier > 1) { toast("barracuda", "Barracuda hunt S and M", "Your shark is too big for them"); return; }
+    spawn("barracuda", { hunter: true, z: -4, x: -24, y: 1.5, dir: 1 });
+    raise("hunter", 3, "danger", "Barracuda hunting you", { hold: () => S.prey.some(p => p.hunter && p.state === "chase"), force: true });
+  },
+  hazard() {
+    if (!["lagoon", "reef"].includes(S.biome)) setBiome("reef");
+    S.prey = S.prey.filter(p => p.kind !== "pufferfish");
+    spawn("pufferfish", { z: 30, x: 4, y: 1.5, dir: -1 });
+    delete S.alertLast["hazard-puffer"];
+  },
+  tier() { if (S.tier < TIERS.length - 1) grow(1 - S.growth + .001); },
+  low() { S.health = .18; hurt(0); raiseLow(); },
+  calm() {
+    S.prey = S.prey.filter(p => !p.hunter); clearAlerts();
+    S.health = Math.max(S.health, .95); S.lastEvent = performance.now() - 6100;
+  },
+};
+document.querySelectorAll("[data-moment]").forEach(b => b.addEventListener("click", () => { MOMENTS[b.dataset.moment](); }));
+$("#deviceSel").addEventListener("change", e => { applyDevice(e.target.value); joyHome(); });
+
+const zonesEl = $("#zones");
+$("#zonesSw").addEventListener("click", e => { const on = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", on); zonesEl.hidden = !on; });
+function drawZones() {
+  const d = S.dev, sw = S.set.swap;
+  const box = (cls, l, t, w, h, label) => `<div class="${cls}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px">${label ? `<span>${label}</span>` : ""}</div>`;
+  const joyL = sw ? d.W / 2 : d.l, joyW = d.W / 2 - (sw ? d.r : d.l);
+  const btnL = sw ? d.l + 8 : d.W - d.r - 8 - 214, btnT = d.H - d.b - 8 - 152;
+  zonesEl.innerHTML =
+    (d.l ? box("inset", 0, 0, d.l, d.H, "") : "") + (d.r ? box("inset", d.W - d.r, 0, d.r, d.H, "") : "") + (d.b ? box("inset", 0, d.H - d.b, d.W, d.b, "") : "") +
+    box("area", 0, 0, d.W, 58, "Topbar row: Roblox's buttons, the Fin Tag icon and the compass. ~58 px") +
+    box("area", joyL, 140, joyW, d.H - d.b - 140, "Joystick: appears where the thumb lands") +
+    box("area", btnL, btnT, 214, 152, (sw ? "Bite, Boost" : "Bite, Boost")) +
+    box("tgt", d.l + 116, 7, 44, 44, "") +
+    (d.l || d.r ? box("", d.l ? 4 : d.W - d.r + 4, d.H / 2 - 60, 40, 120, "") : "") +
+    `<div style="left:${d.l + 8}px;bottom:${d.b + 6}px;top:auto"><span>${d.l || d.r ? `Red: outside the device safe area (${d.l} px sides, ${d.b} px bottom)` : "No side insets on this phone"}</span></div>`;
+}
+
+// ---------- start ----------
+applyDevice("android");
+applyTint(); populate(); compassMarks(); applySettings(); joyHome(); hud(performance.now());
+setTimeout(biomeTitle, 300);
+requestAnimationFrame(frame);
+})();
+</script>

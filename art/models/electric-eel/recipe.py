@@ -1,4 +1,4 @@
-"""Electric eel v2, "The Short Fuse": prey from M; it shocks T to S sharks.
+"""Electric eel v2, "The Short Fuse": prey from M; it shocks S sharks.
 
 Remade in the coordinator's review (2026-10-31): v1 read as a stiff, straight khaki log with stickers on it,
 and its long flat head, jutting jaw and two fangs read as a crocodile's. v2 is drawn from what Wikipedia
@@ -528,3 +528,8 @@ DETAILS = [
 # The hero: from above and ahead, three-quarters, swimming in a deep S.
 HERO = dict(pose=pose({"Root": (-6, 0, 40)}, swim(30, 270), snap(5)), focus=(0, -0.95, 0.0),
             camera=dict(distance=8.8, height=6.8), phone_px=(96, 48))
+
+# ---------------------------------------------------------------- insides
+
+# What's under its skin when it's bitten apart (studkit.parts, wiki: sections-and-skeletons).
+INSIDES = {'kind': 'serpent', 'vertebrae': 26, 'rib_end': 0.26, 'rib_pairs': 5, 'skull_end': 0.09, 'fins': 1}
